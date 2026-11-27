@@ -1112,6 +1112,65 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
+    // ── maple_raidquitok_ / maple_raidquitcancel_：先檢查這兩個，避免被下面的 maple_raidquit_ 誤吃 ──
+    if (cid.rfind("maple_raidquitok_", 0) == 0) {
+        std::string rest = cid.substr(17);
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+        std::string room_id = rest.substr(sep + 1);
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        bool ok = false;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            MapleRaidRoom* room = maple_find_raid_room(room_id);
+            if (room && maple_raid_room_is_leader(*room, uid) && room->state == "fighting") {
+                for (auto& m : room->members) maple_data[m.uid].raid_room_id.clear();
+                maple_raid_rooms.erase(room_id);
+                ok = true;
+            }
+        }
+        if (!ok) {
+            ev.reply(dpp::ir_update_message, dpp::message("❌ 這場討伐已經結束了！").set_flags(dpp::m_ephemeral)); return;
+        }
+        save_maple_raid_rooms();
+        save_maple_data();
+        ev.reply(dpp::ir_update_message, dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral));
+        return;
+    }
+    if (cid.rfind("maple_raidquitcancel_", 0) == 0) {
+        ev.reply(dpp::ir_update_message, dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral));
+        return;
+    }
+
+    // ── maple_raidquit_：隊長請求放棄討伐 → 顯示確認視窗 ───────────────────────
+    if (cid.rfind("maple_raidquit_", 0) == 0) {
+        std::string rest = cid.substr(15);
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+        std::string room_id = rest.substr(sep + 1);
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            MapleRaidRoom* room = maple_find_raid_room(room_id);
+            if (!room || room->state != "fighting") {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到這場討伐！").set_flags(dpp::m_ephemeral)); return;
+            }
+            if (!maple_raid_room_is_leader(*room, uid)) {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有隊長可以放棄討伐！").set_flags(dpp::m_ephemeral)); return;
+            }
+        }
+        ev.reply(dpp::ir_channel_message_with_source, make_maple_raid_quit_confirm_msg(uid, room_id));
+        return;
+    }
+
     if (cid.rfind("maple_raidkickopen_", 0) == 0) {
         std::string rest = cid.substr(19);
         size_t sep = rest.find('_');

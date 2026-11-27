@@ -237,7 +237,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
 
         const RaidBoss* boss = find_raid_boss(room.boss_key);
         RaidGame g;
-        g.channel_id = ch; g.boss_key = boss->key; g.boss_name = boss->name;
+        g.channel_id = ch; g.host_uid = room.host_uid; g.boss_key = boss->key; g.boss_name = boss->name;
         g.boss_image = boss->image; g.boss_hp = boss->hp; g.boss_max_hp = boss->hp;
         g.boss_atk = boss->atk; g.boss_def = boss->def;
         g.started_at = time(nullptr); g.round = 1; g.boss_turn = false;
@@ -333,6 +333,60 @@ void handle_raid_button(const dpp::button_click_t& ev)
                     g_bot->message_edit(old_edit);
                 }
             });
+        return;
+    }
+
+    // ── raid_quit_ok_{ch} / raid_quit_cancel_{ch}：先檢查這兩個，避免被下面的 raid_quit_ 誤吃 ──
+    if (cid.rfind("raid_quit_ok_", 0) == 0) {
+        dpp::snowflake ch(std::stoull(cid.substr(13)));
+        dpp::snowflake mid = 0; std::string boss_name; std::vector<dpp::snowflake> player_uids;
+        bool practice = false, found = false;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto it = raid_games.find(ch);
+            if (it == raid_games.end()) { ev.reply(dpp::ir_update_message, dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
+            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral)); return; }
+            if (it->second.timer_id) g_bot->stop_timer(it->second.timer_id);
+            mid = it->second.msg_id; boss_name = it->second.boss_name; practice = it->second.practice_mode;
+            for (auto& p : it->second.players) player_uids.push_back(p.uid);
+            raid_games.erase(it);
+            found = true;
+        }
+        if (!found) return;
+        if (!practice) {
+            { std::lock_guard<std::mutex> lk(data_mutex);
+              for (auto puid : player_uids) {
+                  auto& pet = pet_data[puid]; bool already = false;
+                  for (auto& s : pet.statuses) if (s == "受傷") { already = true; break; }
+                  if (!already) pet.statuses.push_back("受傷");
+              }
+            }
+            save_pet_data();
+        }
+        if (mid) {
+            dpp::embed e; e.set_title("🏳️ 放棄討伐").set_color(0x808080).set_description("房長放棄了這場討伐，討伐失敗，無獎勵。");
+            dpp::message edit_m; edit_m.id = mid; edit_m.channel_id = ch; edit_m.add_embed(e);
+            g_bot->message_edit(edit_m);
+        }
+        g_bot->message_create(dpp::message(ch, "🏳️ **" + dn + "** 放棄了討伐 **" + boss_name + "**，討伐失敗。"));
+        ev.reply(dpp::ir_update_message, dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral));
+        return;
+    }
+    if (cid.rfind("raid_quit_cancel_", 0) == 0) {
+        ev.reply(dpp::ir_update_message, dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral));
+        return;
+    }
+
+    // ── raid_quit_{ch}：房長請求放棄討伐 → 顯示確認視窗 ───────────────────────
+    if (cid.rfind("raid_quit_", 0) == 0) {
+        dpp::snowflake ch(std::stoull(cid.substr(10)));
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto it = raid_games.find(ch);
+            if (it == raid_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
+            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral)); return; }
+        }
+        ev.reply(dpp::ir_channel_message_with_source, make_raid_quit_confirm_msg(ch));
         return;
     }
 

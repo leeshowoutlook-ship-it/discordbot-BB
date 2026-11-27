@@ -5415,6 +5415,10 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
         }
         row.add_component(dpp::component().set_type(dpp::cot_button)
             .set_label("🔄 刷新").set_id("maple_raidstatus_" + uid_s + "_" + room_id).set_style(dpp::cos_secondary));
+        if (!defeated && is_leader)
+            row.add_component(dpp::component().set_type(dpp::cot_button)
+                .set_label("放棄討伐").set_id("maple_raidquit_" + uid_s + "_" + room_id)
+                .set_style(dpp::cos_danger).set_emoji("🏳️", 0));
         msg.add_component_v2(row);
     }
 
@@ -5423,6 +5427,22 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
         .set_label("↩ 返回大廳").set_id("maple_home_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row2);
     return msg;
+}
+
+// 放棄討伐的確認視窗：只有隊長會看到「放棄討伐」按鈕，按下後跳這個視窗二次確認
+static dpp::message make_maple_raid_quit_confirm_msg(dpp::snowflake uid, const std::string& room_id) {
+    std::string uid_s = std::to_string((uint64_t)uid);
+    dpp::message m("⚠️ 確定要放棄這場討伐嗎？目前累計的進度會全部消失，房間直接解散，沒有任何獎勵。");
+    m.set_flags(dpp::m_ephemeral);
+    dpp::component row; row.set_type(dpp::cot_action_row);
+    row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("✅ 確認放棄").set_id("maple_raidquitok_" + uid_s + "_" + room_id)
+        .set_style(dpp::cos_danger));
+    row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("❌ 取消").set_id("maple_raidquitcancel_" + uid_s + "_" + room_id)
+        .set_style(dpp::cos_secondary));
+    m.add_component(row);
+    return m;
 }
 
 // 俄羅斯輪盤對決畫面：只有 room.rd_uid 本人能操作，其他人看到的是只讀訊息（引導回戰況頁看進度）

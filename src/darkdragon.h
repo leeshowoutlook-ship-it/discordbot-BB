@@ -209,9 +209,28 @@ static dpp::message make_dd_combat_msg(const DDGame& g) {
     ref_row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("🔄 刷新狀態").set_id("dd_refresh_" + ch_s)
         .set_style(dpp::cos_secondary));
+    ref_row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("放棄討伐").set_id("dd_quit_" + ch_s)
+        .set_style(dpp::cos_danger).set_emoji("🏳️", 0));
     msg.add_component(ref_row);
 
     return msg;
+}
+
+// ─── Abandon confirmation ───────────────────────────────────────────────────────
+
+static dpp::message make_dd_quit_confirm_msg(dpp::snowflake ch) {
+    dpp::message m("⚠️ 確定要放棄這場討伐嗎？放棄後直接判定討伐失敗，隊員會進入「受傷」狀態，且不會有任何獎勵。");
+    m.set_flags(dpp::m_ephemeral);
+    dpp::component row; row.set_type(dpp::cot_action_row);
+    row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("✅ 確認放棄").set_id("dd_quit_ok_" + std::to_string((uint64_t)ch))
+        .set_style(dpp::cos_danger));
+    row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("❌ 取消").set_id("dd_quit_cancel_" + std::to_string((uint64_t)ch))
+        .set_style(dpp::cos_secondary));
+    m.add_component(row);
+    return m;
 }
 
 // ─── End message ──────────────────────────────────────────────────────────────

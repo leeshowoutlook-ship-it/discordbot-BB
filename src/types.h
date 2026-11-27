@@ -414,6 +414,7 @@ struct RaidRoom {
 struct RaidGame {
     dpp::snowflake              channel_id;
     dpp::snowflake              msg_id         = 0;
+    dpp::snowflake              host_uid       = 0; // 開房者：唯一能按「放棄討伐」的人
     std::string                 boss_key;
     std::string                 boss_name;
     std::string                 boss_image;
@@ -494,6 +495,7 @@ struct DDPlayer {
 struct DDGame {
     dpp::snowflake            channel_id;
     dpp::snowflake            msg_id         = 0;
+    dpp::snowflake            host_uid       = 0; // 開房者：唯一能按「放棄討伐」的人
     std::vector<DDPlayer>     players;
     std::array<DDHead, 3>     heads;         // [0]=左頭 [1]=中頭 [2]=右頭
     int                       altar_hp       = 3;    // 祭壇血量（0=毀滅）

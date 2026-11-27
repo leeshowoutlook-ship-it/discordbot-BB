@@ -207,7 +207,7 @@ static void sk_add_result_grid(dpp::message& msg, const ScratchGame& g) {
 
 static const int SK_MAX_EXTRA = 4; // 3 mandatory + 4 extra = 7 total max
 
-static dpp::message make_scratch_play_msg(const ScratchGame& g) {
+static dpp::message make_scratch_play_msg(const ScratchGame& g, bool resumed = false) {
     std::string sid = std::to_string((uint64_t)g.uid);
     bool choosing   = (g.safe_scratches >= 3 && !g.extra_mode);
     bool early_exit = (g.safe_scratches >= 1 && g.safe_scratches < 3 && !g.extra_mode);
@@ -257,7 +257,7 @@ static dpp::message make_scratch_play_msg(const ScratchGame& g) {
     sk_set_user(e, g);
 
     dpp::message msg;
-    msg.set_content(sk_grid_text(g));
+    msg.set_content((resumed ? std::string("🎴 目前已有進行中的刮刮樂，為你導向該場！\n") : std::string()) + sk_grid_text(g));
     msg.add_embed(e);
 
     // 3×3 button grid — disabled only in choosing state (safe_scratches>=3, not extra_mode)
@@ -470,9 +470,7 @@ static dpp::message handle_scratch_start(dpp::snowflake uid, dpp::snowflake ch, 
         auto it = scratch_games.find(uid);
         if (it != scratch_games.end()) {
             if (time(nullptr) - it->second.created_at < SCRATCH_STALE_SECS) {
-                return dpp::message().add_embed(
-                    dpp::embed().set_title("⚠️  你有未完成的刮刮樂！").set_color(0xE67E22)
-                        .set_description("請先刮完或點「💰 收手」結算後再買新的。"));
+                return make_scratch_play_msg(it->second, true);
             }
             // 卡住超過10分鐘：視為殘留，退還已花費的籌碼並清除，讓這次呼叫直接開新的一局
             stale_refund = it->second.total_paid;

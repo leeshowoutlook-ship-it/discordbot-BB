@@ -239,10 +239,13 @@ static dpp::message make_hunt_diff_msg(dpp::snowflake uid, const std::string& di
 
 static dpp::message make_combat_msg(const MonsterHuntGame& g,
                                     const std::string& display_name,
-                                    const std::string& avatar_url) {
+                                    const std::string& avatar_url,
+                                    bool resumed = false) {
     std::string uid_s = std::to_string((uint64_t)g.uid);
 
-    std::string content = "## ⚔️ 狩獵中：" + g.monster_name + "　回合 " + std::to_string(g.turn) + "\n";
+    std::string content;
+    if (resumed) content += "⚔️ 目前已有進行中的狩獵，為你導向該場戰鬥！\n\n";
+    content += "## ⚔️ 狩獵中：" + g.monster_name + "　回合 " + std::to_string(g.turn) + "\n";
     content += "**👹 " + g.monster_name + "**\n";
     content += "❤️ " + hp_bar(g.monster_hp, g.monster_max_hp) + "\n";
     if (g.atk_down_turns > 0)

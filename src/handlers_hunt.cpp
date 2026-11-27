@@ -50,6 +50,26 @@ static dpp::embed make_hunt_rules_embed() {
     return e;
 }
 
+// 已有進行中的狩獵時，把訊息導向該場戰鬥，不要再顯示選怪主選單
+static bool hunt_resume_if_active(dpp::snowflake uid, const std::string& dn, const std::string& av,
+                                  dpp::message& out) {
+    MonsterHuntGame g; bool found = false;
+    { std::lock_guard<std::mutex> lk(data_mutex);
+      auto it = monster_hunt_games.find(uid);
+      if (it != monster_hunt_games.end()) { g = it->second; found = true; }
+    }
+    if (!found) return false;
+    out = make_combat_msg(g, dn, av, true);
+    return true;
+}
+
+// 把逾時計時器要編輯的訊息換成玩家目前實際看到的這一則（避免逾時時編輯到舊視窗）
+static void hunt_rebind_active_msg(dpp::snowflake uid, dpp::snowflake msg_id, dpp::snowflake ch) {
+    std::lock_guard<std::mutex> lk(data_mutex);
+    auto it = monster_hunt_games.find(uid);
+    if (it != monster_hunt_games.end()) { it->second.msg_id = msg_id; it->second.channel_id = ch; }
+}
+
 // ─── Message handler ──────────────────────────────────────────────────────────
 
 void handle_hunt_message(const dpp::message_create_t& ev, const std::string& content,
@@ -59,6 +79,20 @@ void handle_hunt_message(const dpp::message_create_t& ev, const std::string& con
         std::string dn = ev.msg.member.get_nickname().empty()
                        ? ev.msg.author.username : ev.msg.member.get_nickname();
         std::string av = ev.msg.author.get_avatar_url();
+
+        dpp::message resume_msg;
+        if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
+            resume_msg.channel_id = ch;
+            g_bot->message_create(resume_msg, [uid, ch](const dpp::confirmation_callback_t& cb) {
+                if (!cb.is_error()) {
+                    auto mid = std::get<dpp::message>(cb.value).id;
+                    { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[mid] = uid; }
+                    hunt_rebind_active_msg(uid, mid, ch);
+                }
+            });
+            return;
+        }
+
         Pet pet;
         { std::lock_guard<std::mutex> lk(data_mutex);
           pet_resolve_onsen_locked(uid);
@@ -421,6 +455,12 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     if (cid.rfind("hunt_main_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(10)));
         if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        dpp::message resume_msg;
+        if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
+            ev.reply(dpp::ir_update_message, resume_msg);
+            hunt_rebind_active_msg(uid, ev.command.message_id, ev.command.channel_id);
+            return;
+        }
         Pet pet2; { std::lock_guard<std::mutex> lk(data_mutex); auto it = pet_data.find(uid); if (it != pet_data.end()) pet2 = it->second; }
         ev.reply(dpp::ir_update_message, make_hunt_main_msg(uid, pet2, dn, av));
         return;
@@ -446,12 +486,13 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         auto* md = find_monster(mkey);
         if (!md) return;
 
-        { std::lock_guard<std::mutex> lk(data_mutex);
-          if (monster_hunt_games.count(uid)) {
-            ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 你已有進行中的狩獵！請先完成或等待逾時。").set_flags(dpp::m_ephemeral));
-            return;
-          }
+        {
+            dpp::message resume_msg;
+            if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
+                ev.reply(dpp::ir_update_message, resume_msg);
+                hunt_rebind_active_msg(uid, ev.command.message_id, ev.command.channel_id);
+                return;
+            }
         }
 
         bool has_scroll = false;
@@ -748,6 +789,16 @@ void handle_hunt_slash(const dpp::slashcommand_t& ev, const std::string& cmd_nam
     std::string av = user.get_avatar_url();
 
     if (cmd_name == "怪物狩獵" || cmd_name == "hunt") {
+        dpp::message resume_msg;
+        if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
+            ev.reply(dpp::ir_channel_message_with_source, resume_msg,
+                [uid](const dpp::confirmation_callback_t& cb) {
+                    if (!cb.is_error())
+                        hunt_rebind_active_msg(uid, std::get<dpp::message>(cb.value).id,
+                                               std::get<dpp::message>(cb.value).channel_id);
+                });
+            return;
+        }
         Pet pet2;
         { std::lock_guard<std::mutex> lk(data_mutex);
           pet_resolve_onsen_locked(uid);

@@ -5,12 +5,25 @@
 
 // ─── !21 / /21 共用：開局邏輯 ────────────────────────────────────────────────
 
-struct BJStartResult { BJGame game; std::string status; };
+struct BJStartResult { BJGame game; std::string status; bool resumed = false; };
 
 static BJStartResult bj_start_game(dpp::snowflake uid, dpp::snowflake ch, int64_t bet,
                                     const std::string& avatar, const std::string& uname)
 {
-    // Kill any existing game for this player
+    // 已經有一場「還在進行中」的 21 點：不要砍掉重開（砍掉的話那把下注就憑空消失了），
+    // 直接把那一場現況回傳，讓呼叫端導向過去即可，不扣新的注、也不開新局。
+    {
+        std::lock_guard<std::mutex> lk(data_mutex);
+        auto it = user_bj.find(uid);
+        if (it != user_bj.end()) {
+            auto git = bj_games.find(it->second);
+            if (git != bj_games.end() && !git->second.game_over) {
+                return {git->second, "⚠️ 你已有進行中的 21 點，已為你導向該局！", true};
+            }
+        }
+    }
+
+    // Kill any existing（已結束或殘留的）game for this player
     BJGame old_g; bool had_old = false;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
@@ -52,11 +65,29 @@ static BJStartResult bj_start_game(dpp::snowflake uid, dpp::snowflake ch, int64_
     return {g, status};
 }
 
+// 已有進行中的 21 點時，直接把那場現況回傳，不要再驗證新的下注金額
+static bool bj_resume_if_active(dpp::snowflake uid, dpp::message& out) {
+    std::lock_guard<std::mutex> lk(data_mutex);
+    auto it = user_bj.find(uid);
+    if (it == user_bj.end()) return false;
+    auto git = bj_games.find(it->second);
+    if (git == bj_games.end() || git->second.game_over) return false;
+    out = make_bj_msg(git->second, "⚠️ 你已有進行中的 21 點，已為你導向該局！");
+    return true;
+}
+
 // ─── !21 訊息指令 ────────────────────────────────────────────────────────────
 
 void handle_bj_message(const dpp::message_create_t& ev, const std::string& content,
                         dpp::snowflake uid, dpp::snowflake ch)
 {
+    {
+        dpp::message resume_msg;
+        if (bj_resume_if_active(uid, resume_msg)) {
+            resume_msg.set_reference(ev.msg.id); resume_msg.channel_id = ch;
+            g_bot->message_create(resume_msg); return;
+        }
+    }
     std::string rest = content.size() > 4 ? content.substr(4) : "";
     std::string rest_lo = rest; for (auto& c2 : rest_lo) c2 = (char)std::tolower((unsigned char)c2);
     bool is_all = (rest_lo == "all");
@@ -78,9 +109,10 @@ void handle_bj_message(const dpp::message_create_t& ev, const std::string& conte
         g_bot->message_create(m); return;
     }
 
-    auto [g, status] = bj_start_game(uid, ch, bet, ev.msg.author.get_avatar_url(), ev.msg.author.username);
+    auto [g, status, resumed] = bj_start_game(uid, ch, bet, ev.msg.author.get_avatar_url(), ev.msg.author.username);
     dpp::message bj_msg = make_bj_msg(g, status);
     bj_msg.set_reference(ev.msg.id); bj_msg.channel_id = ch;
+    if (resumed) { g_bot->message_create(bj_msg); return; } // 導向既有的那場，不是新開的局，不用更新 msg_id
     g_bot->message_create(bj_msg, [uid, gid = g.id](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             auto& m = std::get<dpp::message>(cb.value);
@@ -122,7 +154,8 @@ void handle_bj_button(const dpp::button_click_t& ev)
             }
         }
         const dpp::user& u = ev.command.get_issuing_user();
-        auto [g, status] = bj_start_game(uid, ev.command.channel_id, bet, u.get_avatar_url(), u.username);
+        auto [g, status, resumed] = bj_start_game(uid, ev.command.channel_id, bet, u.get_avatar_url(), u.username);
+        (void)resumed; // 理論上這裡不會發生（舊局在 game_over 時已被清掉），保留只是為了讓回傳值照常導向現況
         ev.reply(dpp::ir_channel_message_with_source, make_bj_msg(g, status));
         ev.get_original_response([uid, gid = g.id](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
@@ -183,6 +216,12 @@ void handle_bj_slash(const dpp::slashcommand_t& ev, const std::string& cmd_name,
                      dpp::snowflake uid, dpp::snowflake ch)
 {
     (void)cmd_name;
+    {
+        dpp::message resume_msg;
+        if (bj_resume_if_active(uid, resume_msg)) {
+            ev.reply(dpp::ir_channel_message_with_source, resume_msg); return;
+        }
+    }
     int64_t bet = 0;
     auto bp = ev.get_parameter("籌碼");
     std::string bet_str = std::holds_alternative<std::string>(bp) ? std::get<std::string>(bp) : "";
@@ -206,7 +245,8 @@ void handle_bj_slash(const dpp::slashcommand_t& ev, const std::string& cmd_name,
     }
 
     const dpp::user& u = ev.command.get_issuing_user();
-    auto [g, status] = bj_start_game(uid, ch, bet, u.get_avatar_url(), u.username);
+    auto [g, status, resumed] = bj_start_game(uid, ch, bet, u.get_avatar_url(), u.username);
+    (void)resumed; // 已經在上面先檢查過進行中的局了，這裡實際上不會是 true
     ev.reply(dpp::ir_channel_message_with_source, make_bj_msg(g, status));
     ev.get_original_response([uid, gid = g.id](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
