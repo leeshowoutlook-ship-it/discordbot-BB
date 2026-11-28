@@ -369,7 +369,7 @@ struct MapleCharacter {
     time_t         created_at = 0;
     std::string    companion_buff;     // 假人夥伴目前「使用中」的buff key，空字串＝沒有使用
     std::map<std::string, time_t> companion_owned; // 已購買的假人buff key -> 到期時間；每個buff各自購買、各自計時7天，期限內可以隨意切換使用
-    int            job4_stage = 0;       // 四轉任務進度：0＝第一階段；1＝第二階段；2＝第三階段（付女神使徒五百萬）；3＝第三階段已完成
+    int            job4_stage = 0;       // 四轉任務進度：0＝第一階段；1＝第二階段；2＝第三階段（付女神使徒五百萬）；3＝第四階段（上交方塊濃縮液）；4＝第四階段已完成
     std::string    job4_medium;          // 四轉任務第二階段上交的媒介道具key（神偷可選不同媒介，會決定轉職結果）
 };
 
@@ -815,6 +815,12 @@ inline std::atomic<uint64_t> maple_raid_room_seq{1};
 inline std::vector<PurchaseRecord>              purchase_records;
 inline std::atomic<uint64_t>                    purchase_counter{1};
 inline std::map<dpp::snowflake, Pet>            pet_data;
+// 加負面狀態用：沒有寵物的人回傳一隻丟棄用的假寵物，不會因為 pet_data[uid] 自動生出空白蛋（需持有 data_mutex）
+inline Pet& pet_or_discard(dpp::snowflake uid) {
+    auto it = pet_data.find(uid);
+    if (it != pet_data.end()) return it->second;
+    static Pet discard; discard = Pet{}; return discard;
+}
 inline std::map<dpp::snowflake, std::map<std::string,int>> inventory_data;
 inline std::map<uint64_t, int>                              gacha_pity_data; // 一般池保底計數器
 inline std::map<uint64_t, int>                              gacha_hero_pity_data; // 俠客之路池保底計數器（獨立計算）

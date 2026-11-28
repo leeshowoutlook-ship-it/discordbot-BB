@@ -4288,8 +4288,11 @@ static dpp::message make_maple_job4_quest_msg(dpp::snowflake uid, bool apostle =
     } else if (c.job4_stage == 2) {
         text += "　第三階段\n女神使徒知道了你的來意，但是做為每款遊戲都會出現的貪官汙吏，"
                 "他需要先跟你收取五百萬的費用才告訴你接下來該怎麼做";
+    } else if (c.job4_stage == 3) {
+        text += "　第四階段\n你終於知道要用甚麼去萃取出介質上的力量，你需要的是方塊濃縮液!!!!";
+        needs = {"etc_cube_essence"};
     } else {
-        text += "\n你將五百萬瘋幣交給了女神使徒，他滿意地收下了...\n\n"
+        text += "\n你將方塊濃縮液交了出去...\n\n"
                 "📜 後續的轉職任務尚未開放，敬請期待";
     }
 

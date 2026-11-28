@@ -3627,6 +3627,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             std::vector<std::string> allowed;
             if (cur == 0) allowed = {"etc_hunter_hat"};
             else if (cur == 1) allowed = maple_job4_mediums(c.job);
+            else if (cur == 3) allowed = {"etc_cube_essence"};
             auto eit = c.equipment.find(key);
             if (!maple_can_fourth_job(c)) err = "還不能四轉！";
             else if (stage != cur || std::find(allowed.begin(), allowed.end(), key) == allowed.end())

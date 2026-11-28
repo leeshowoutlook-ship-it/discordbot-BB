@@ -192,7 +192,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
             if (vg.pet_hp <= 0) {
                 vg.pet_hp = 0;
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
                   if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -211,7 +211,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
               tg = it->second; village_games.erase(it);
             }
             { std::lock_guard<std::mutex> lk(data_mutex);
-              auto& p = pet_data[uid]; bool already = false;
+              auto& p = pet_or_discard(uid); bool already = false;
               for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
               bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -309,7 +309,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 if (!vdrops.empty()) save_inventory();
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -385,7 +385,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 if (!vdrops.empty()) save_inventory();
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -436,7 +436,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 if (!vdrops.empty()) save_inventory();
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -551,7 +551,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
             if (g.pet_hp <= 0) {
                 g.pet_hp = 0;
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -575,7 +575,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
             }
             if (!found2) return;
             { std::lock_guard<std::mutex> lk(data_mutex);
-              auto& p = pet_data[uid]; bool already = false;
+              auto& p = pet_or_discard(uid); bool already = false;
               for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
               bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -631,7 +631,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 ev.reply(dpp::ir_update_message, make_combat_end_msg(true, g, reward, first_clear, hunt_drops, dn, av));
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -685,7 +685,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 ev.reply(dpp::ir_update_message, make_combat_end_msg(true, g, reward, first_clear, hunt_drops2, dn, av));
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
@@ -738,7 +738,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 ev.reply(dpp::ir_update_message, make_combat_end_msg(true, g, reward, first_clear, hunt_drops3, dn, av));
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
-                  auto& p = pet_data[uid]; bool already = false;
+                  auto& p = pet_or_discard(uid); bool already = false;
                   for (auto& s : p.statuses) if (s == "受傷") { already = true; break; }
                   bool has_clock_ring = equipped_data.count(uid) && equipped_data[uid].ring == "EQ_R_CLOCK";
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");

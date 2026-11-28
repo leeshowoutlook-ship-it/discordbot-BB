@@ -108,7 +108,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     for (auto puid : player_uids) {
-                        auto& pet2 = pet_data[puid]; bool already = false;
+                        auto& pet2 = pet_or_discard(puid); bool already = false;
                         for (auto& s : pet2.statuses) if (s == "受傷") { already = true; break; }
                         if (!already) pet2.statuses.push_back("受傷");
                     }
@@ -155,7 +155,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
             }
             if (!dg.practice_mode) {
                 for (auto& p : dg.players) {
-                    auto& pet2 = pet_data[p.uid]; bool al = false;
+                    auto& pet2 = pet_or_discard(p.uid); bool al = false;
                     for (auto& s : pet2.statuses) if (s == "受傷") { al = true; break; }
                     if (!al) pet2.statuses.push_back("受傷");
                 }
@@ -209,7 +209,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
             if (!practice) {
                 { std::lock_guard<std::mutex> lk(data_mutex);
                   for (auto puid : player_uids) {
-                      auto& pet2 = pet_data[puid]; bool already = false;
+                      auto& pet2 = pet_or_discard(puid); bool already = false;
                       for (auto& s : pet2.statuses) if (s == "受傷") { already = true; break; }
                       if (!already) pet2.statuses.push_back("受傷");
                   }

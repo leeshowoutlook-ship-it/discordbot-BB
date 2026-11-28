@@ -2007,7 +2007,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
             // 保底重骰／額外判定過程中也可能再骰到狀態詞條，所以要等所有重骰都結束才套用，不然後面骰到的會被漏掉
             if (!status_hits.empty()) {
-                auto& p = pet_data[uid];
+                auto& p = pet_or_discard(uid);
                 for (auto& st : status_hits) {
                     bool already = false;
                     for (auto& s : p.statuses) if (s == st) { already = true; break; }
@@ -2052,7 +2052,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             if (g.pet_along) {
                 static std::mt19937 homesick_rng(std::random_device{}());
                 if (std::uniform_int_distribution<int>(1, 1000)(homesick_rng) <= 45) {
-                    auto& p = pet_data[uid];
+                    auto& p = pet_or_discard(uid);
                     bool already = false;
                     for (auto& s : p.statuses) if (s == "思鄉病") { already = true; break; }
                     if (!already) { p.statuses.push_back("思鄉病"); homesick_triggered = true; }

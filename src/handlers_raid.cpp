@@ -22,6 +22,9 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral));
             return;
         }
+        { std::lock_guard<std::mutex> lk(data_mutex);
+          auto pit = pet_data.find(uid);
+          if (pit == pet_data.end() || pit->second.stage == 0) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 需要已孵化的寵物才能組隊遠征！").set_flags(dpp::m_ephemeral)); return; } }
         ev.reply(dpp::ir_update_message, make_raid_boss_select_msg(uid, dn, av));
         return;
     }
@@ -182,6 +185,8 @@ void handle_raid_button(const dpp::button_click_t& ev)
         if (room.msg_id == 0) room.msg_id = ev.command.message_id;
         if (room.member_uids.size() >= 4) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 房間已滿（4 人）！").set_flags(dpp::m_ephemeral)); return; }
         for (auto& m : room.member_uids) if (m == uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你已在房間內！").set_flags(dpp::m_ephemeral)); return; }
+        { auto pit = pet_data.find(uid);
+          if (pit == pet_data.end() || pit->second.stage == 0) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 需要已孵化的寵物才能加入組隊！").set_flags(dpp::m_ephemeral)); return; } }
         room.member_uids.push_back(uid);
         room.member_names[uid] = dn; room.member_avatars[uid] = av;
         ev.reply(dpp::ir_update_message, make_raid_room_msg(room));
@@ -290,7 +295,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     for (auto puid : player_uids) {
-                        auto& pet = pet_data[puid]; bool already = false;
+                        auto& pet = pet_or_discard(puid); bool already = false;
                         for (auto& s : pet.statuses) if (s == "受傷") { already = true; break; }
                         if (!already) pet.statuses.push_back("受傷");
                     }
@@ -356,7 +361,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
         if (!practice) {
             { std::lock_guard<std::mutex> lk(data_mutex);
               for (auto puid : player_uids) {
-                  auto& pet = pet_data[puid]; bool already = false;
+                  auto& pet = pet_or_discard(puid); bool already = false;
                   for (auto& s : pet.statuses) if (s == "受傷") { already = true; break; }
                   if (!already) pet.statuses.push_back("受傷");
               }
@@ -427,7 +432,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     for (auto& p : cryt_snap.players) {
-                        auto& pet2 = pet_data[p.uid]; bool already = false;
+                        auto& pet2 = pet_or_discard(p.uid); bool already = false;
                         for (auto& s : pet2.statuses) if (s == "受傷") { already = true; break; }
                         if (!already) pet2.statuses.push_back("受傷");
                     }
@@ -522,7 +527,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     for (auto& p : g_snap.players) {
-                        auto& pet2 = pet_data[p.uid]; bool already = false;
+                        auto& pet2 = pet_or_discard(p.uid); bool already = false;
                         for (auto& s : pet2.statuses) if (s == "受傷") { already = true; break; }
                         if (!already) pet2.statuses.push_back("受傷");
                     }
