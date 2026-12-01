@@ -3638,6 +3638,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                 if (eit->second <= 0) c.equipment.erase(eit);
                 if (cur == 1) c.job4_medium = key;
                 c.job4_stage = cur + 1;
+                if (c.job4_stage == 4) { c.bonus_sp += 5; c.bonus_ap += 5; } // 完成四轉任務獎勵
             }
         }
         if (!err.empty()) {

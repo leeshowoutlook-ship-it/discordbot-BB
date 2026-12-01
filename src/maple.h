@@ -171,7 +171,7 @@ static int maple_apply_exp(MapleCharacter& c, int64_t exp_gain) {
 // ─── 能力值分配 ─────────────────────────────────────────────────────────────
 // 基礎每項能力值 4 點，每升一級可自由分配 5 點。
 
-static int maple_total_ap(const MapleCharacter& c) { return (c.level - 1) * 5; }
+static int maple_total_ap(const MapleCharacter& c) { return (c.level - 1) * 5 + c.bonus_ap; }
 static int maple_spent_ap(const MapleCharacter& c) {
     return (c.str_stat - 4) + (c.dex_stat - 4) + (c.int_stat - 4) + (c.luk_stat - 4);
 }
@@ -277,6 +277,20 @@ static std::vector<std::string> maple_job4_mediums(const std::string& job) {
     if (job == "dagger_kid")  return {"etc_poison_shroom", "etc_nameless_sword"};
     if (job == "bishop")      return {"etc_holy_whip"};
     return {};
+}
+
+// 四轉完成敘述：依三轉職業（神偷依上交的媒介再分支）決定「XX之力」跟轉職後的職業名
+static std::pair<std::string,std::string> maple_job4_result(const std::string& job, const std::string& medium) {
+    if (job == "xbow_ranger") return {"火炎", "烈炎獵手"};
+    if (job == "ranger")      return {"冰寒", "寒冰射手"};
+    if (job == "il_wizard")   return {"毒素", "元素魔導士"};
+    if (job == "dart_kid")    return {"極意", "夜使者"};
+    if (job == "crusader")    return {"劍心", "英雄"};
+    if (job == "knight")      return {"聖劍", "聖騎士"};
+    if (job == "bishop")      return {"聖光", "主教"};
+    if (job == "dagger_kid")  return (medium == "etc_nameless_sword") ? std::make_pair(std::string("極意"), std::string("暗夜行者"))
+                                                                        : std::make_pair(std::string("毒素"), std::string("蝮蛇"));
+    return {"神秘", "???"};
 }
 
 // ─── 技能 ───────────────────────────────────────────────────────────────────
@@ -472,6 +486,40 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}, "", {}},
     {"xbow_ranger_retreat", "戰場脫離", "戰鬥中隨時脫離戰場，冒險時擊殺後的休息時間縮短（每級 -4%）", "xbow_ranger", 10, "buff_pct",
         {4,8,12,16,20,24,28,32,36,40}, "", {}},
+
+    // 四轉：所有四轉職業共用（不分職業），完成四轉任務後解鎖。只加成「自己分配的能力值」部分，不含裝備等外部加成
+    {"god_blessing", "女神祝福", "女神的祝福由內而外增強了你的四維，提升「自己分配的能力值」（每級 +0.5%，滿級 +10%，無條件捨去）",
+        "job4", 20, "buff_pct", {0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10}, "", {}},
+
+    // 四轉：狙擊手(xbow_ranger) → 烈炎獵手 專屬技能
+    {"xbow_ranger4_speed", "最終極速",
+        "快！快！快！我不想看到任何同伴出事！\n"
+        "1級：自身攻速+1階\n2級：自身+1階，隊友+1階\n3級：自身+2階，但攻擊間隔額外+8秒，隊友+1階\n"
+        "4級：自身+2階，隊友+1階\n5級：自身與隊友皆+2階",
+        "xbow_ranger4", 5, "buff_pct", {1,2,3,4,5}, "", {}}, // values僅供顯示級數，實際效果查表另算（見 maple_final_velocity_* 系列函式）
+    {"xbow_ranger4_rest", "戰場脫離+",
+        "轉身不看爆炸，才是藝術。每一級讓現有的冒險休息時間再減少10%，滿級(10)完全移除休息時間",
+        "xbow_ranger4", 10, "buff_pct", {10,20,30,40,50,60,70,80,90,100}, "", {}},
+    {"xbow_ranger4_crit", "會心之眼",
+        "長年的戰場經驗使你可以更容易看到敵人的弱點...全隊（取最高等級）使用攻擊技能時，技能係數本身額外 +8%（滿級+80%），一般冒險也生效",
+        "xbow_ranger4", 10, "buff_pct", {8,16,24,32,40,48,56,64,72,80}, "", {}},
+    {"xbow_ranger4_snipe", "烈炎神狙",
+        "用最短的時間，打最多的傷害，我、即是、光。召喚烈炎灌注弩箭貫穿敵人，技能係數如上", "xbow_ranger4", 10,
+        "damage_coef", {470,490,510,530,550,570,590,610,630,650}, "", {"弩"}},
+
+    // 四轉：遊俠(ranger) → 寒冰射手 專屬技能
+    {"ranger4_deathmark", "閃。索命",
+        "索命咒？野外首領／突襲首領戰中，每下攻擊額外造成一次攻擊傷害的20%~100%（每級+20%，只在野王/突襲生效，不與隊友共享）",
+        "ranger4", 5, "buff_pct", {20,40,60,80,100}, "", {}},
+    {"ranger4_reload", "換彈加速",
+        "只要少一顆子彈，我就要換一次彈夾。冒險中打死怪物時，把這一下傷害的10%~100%帶到下一隻怪物身上（每級+10%，滿級100%）",
+        "ranger4", 10, "buff_pct", {10,20,30,40,50,60,70,80,90,100}, "", {}},
+    {"ranger4_crit", "會心之眼",
+        "長年的戰場經驗使你可以更容易看到敵人的弱點...全隊（取最高等級）使用攻擊技能時，技能係數本身額外 +8%（滿級+80%），一般冒險也生效",
+        "ranger4", 10, "buff_pct", {8,16,24,32,40,48,56,64,72,80}, "", {}},
+    {"ranger4_snipe", "冰霜射擊",
+        "畢竟我是寒冰射手嘛。連射三箭貫穿冰霜之力，技能係數如上，共可攻擊3下", "ranger4", 10,
+        "damage_coef", {86,92,98,104,110,116,122,128,134,140}, "", {"弓"}, 3},
 };
 
 static const MapleSkillDef* maple_find_skill(const std::string& key) {
@@ -502,13 +550,26 @@ static double maple_buff_value(const MapleCharacter& c, const std::string& key) 
 static bool maple_equip_unlocked(const MapleCharacter& c) { return maple_skill_maxed(c, "free_equip"); }
 static bool maple_ap_unlocked(const MapleCharacter& c)    { return maple_skill_maxed(c, "free_ap"); }
 
-static int maple_sp_total(const MapleCharacter& c) { return c.level - 1; }
+static int maple_sp_total(const MapleCharacter& c) { return c.level - 1 + c.bonus_sp; }
 static int maple_sp_spent(const MapleCharacter& c) {
     int total = 0;
     for (auto& [k, v] : c.skill_levels) total += v;
     return total;
 }
 static int maple_sp_unspent(const MapleCharacter& c) { return maple_sp_total(c) - maple_sp_spent(c); }
+
+// 四轉：三轉職業key → 該職業專屬四轉技能組的job key（還沒設計的職業回傳空字串，只會看到通用的「job4」那組）
+static std::string maple_job4_class_key(const std::string& job3) {
+    if (job3 == "xbow_ranger") return "xbow_ranger4";
+    if (job3 == "ranger")      return "ranger4";
+    return "";
+}
+// 四轉技能組的顯示名稱（給技能頁分組標題、下拉選單用）
+static std::string maple_job4_class_name(const std::string& key) {
+    if (key == "xbow_ranger4") return "烈炎獵手";
+    if (key == "ranger4")      return "寒冰射手";
+    return key;
+}
 
 // 轉職後仍要看得到之前職業的技能：一律顯示初心者技能，加上目前一轉父職業的技能（武器共用的技能掛在父職業上），
 // 二轉後再加上該二轉職業自己專屬的技能，三轉後再加上該三轉職業自己專屬的技能
@@ -521,6 +582,11 @@ static std::vector<std::string> maple_visible_skill_jobs(const MapleCharacter& c
         out.push_back(j.key);
         const MapleJobDef* j2 = maple_find_job(j.parent);   // 二轉父職業
         if (j2) { out.push_back(j2->key); if (!j2->parent.empty()) out.push_back(j2->parent); }
+    }
+    if (c.job4_stage >= 4) {
+        out.push_back("job4"); // 四轉：所有職業共用的「女神祝福」
+        std::string k = maple_job4_class_key(c.job);
+        if (!k.empty()) out.push_back(k); // 四轉：該職業專屬技能組
     }
     return out;
 }
@@ -757,9 +823,26 @@ static int maple_atk_speed_one_tier_faster(int sec) {
     return sec;
 }
 
+// 最終極速（四轉，狙擊手線）：5級各自獨立的效果表，不是平滑公式
+// 自身攻速階數（1~5級分別：1/1/2/2/2 階）
+static int maple_final_velocity_self_stages(int lvl) {
+    static const int T[6] = {0,1,1,2,2,2};
+    if (lvl < 0) lvl = 0; if (lvl > 5) lvl = 5;
+    return T[lvl];
+}
+// 隊友攻速階數（1~5級分別：0/1/1/1/2 階）
+static int maple_final_velocity_team_stages(int lvl) {
+    static const int T[6] = {0,0,1,1,1,2};
+    if (lvl < 0) lvl = 0; if (lvl > 5) lvl = 5;
+    return T[lvl];
+}
+// 3級限定的代價：自身攻擊間隔額外 +8 秒（4級起這個代價就消失了）
+static int maple_final_velocity_penalty(int lvl) { return lvl == 3 ? 8 : 0; }
+
 // 目前裝備武器的攻速（秒／下）；未裝備武器則用預設；點滿「快速武器」永久快一階；
-// 冰雷點滿「魔力強化」再額外快一階（跟快速法杖疊加）
-static int maple_atk_speed_sec(const MapleCharacter& c) {
+// 冰雷點滿「魔力強化」再額外快一階（跟快速法杖疊加）；最終極速：自身／隊友取較高階數再疊加（階梯封頂30秒不變）
+// team_fv_lvl：首領突襲戰／野外首領團隊用，隊伍裡最終極速的最高等級，沒有就傳0（自己吃自己的就好）
+static int maple_atk_speed_sec(const MapleCharacter& c, double team_fv_lvl = 0.0) {
     const MapleItemDef* w = maple_find_item(maple_equipped_key(c, "weapon"));
     int base = (w && w->slot == "weapon") ? w->atk_speed_sec : MAPLE_ATK_SPEED_DEFAULT_SEC;
     std::string tk = maple_current_weapon_type_key(c);
@@ -771,6 +854,9 @@ static int maple_atk_speed_sec(const MapleCharacter& c) {
     // 狼牙：裝備這把拳套時，使用「雙飛閃」攻速額外快一階
     if (c.adv_atk_skill == "double_throw" && maple_equipped_key(c, "weapon") == "wpn_wolf_fang")
         base = maple_atk_speed_one_tier_faster(base);
+    int fv_stages = std::max(maple_final_velocity_self_stages(maple_skill_level(c, "xbow_ranger4_speed")),
+                             maple_final_velocity_team_stages((int)team_fv_lvl));
+    for (int i = 0; i < fv_stages; i++) base = maple_atk_speed_one_tier_faster(base);
     return base;
 }
 
@@ -822,18 +908,26 @@ static int maple_weapon_enlighten_bonus(const MapleCharacter& c, const std::stri
     return 0;
 }
 
-// 能力值總和（自己分配 + 裝備加成 + 武器領悟 + 潛能「隨機屬性%」，力/敏/智/幸四選一）
+// 女神祝福：只對「自己分配的能力值」加成（不含裝備等外部加成），無條件捨去
+static int maple_god_blessing_bonus(const MapleCharacter& c, const std::string& stat) {
+    double pct = maple_buff_value(c, "god_blessing");
+    if (pct <= 0) return 0;
+    return (int)(maple_stat_alloc(c, stat) * pct / 100.0);
+}
+
+// 能力值總和（自己分配 + 裝備加成 + 武器領悟 + 女神祝福 + 潛能「隨機屬性%」，力/敏/智/幸四選一）
 static int maple_stat_value(const MapleCharacter& c, const std::string& stat) {
-    int base = maple_stat_alloc(c, stat) + maple_equip_stat_bonus(c, stat) + maple_weapon_enlighten_bonus(c, stat);
+    int base = maple_stat_alloc(c, stat) + maple_equip_stat_bonus(c, stat) + maple_weapon_enlighten_bonus(c, stat)
+             + maple_god_blessing_bonus(c, stat);
     double pct = maple_pot_stat_value(maple_equipped_enh(c, "offhand"), POT_RANDSTAT_PCT, maple_pot_sub_for_stat(stat));
     if (pct > 0) base = (int)std::ceil(base * (1.0 + pct / 100.0));
     return base;
 }
 
-// 顯示用：「總和 (自己+裝備)」；沒有額外加成時只顯示總和
+// 顯示用：「總和 (自己+裝備)」；女神祝福歸在「裝備」那一側顯示，不列入自己分配的那個數字裡；沒有額外加成時只顯示總和
 static std::string maple_stat_breakdown(const MapleCharacter& c, const std::string& stat) {
     int a = maple_stat_alloc(c, stat);
-    int e = maple_equip_stat_bonus(c, stat) + maple_weapon_enlighten_bonus(c, stat);
+    int e = maple_equip_stat_bonus(c, stat) + maple_weapon_enlighten_bonus(c, stat) + maple_god_blessing_bonus(c, stat);
     if (e == 0) return std::to_string(a);
     return std::to_string(a + e) + " (" + std::to_string(a) + "+" + std::to_string(e) + ")";
 }
@@ -887,6 +981,7 @@ static const std::vector<MapleCompanionBuffDef> MAPLE_COMPANION_BUFFS = {
     {"knight_magic_break", "魔防消除", "總傷害 +10%（魔防消除滿級效果的一半，只有法師系可以租借，只在冒險生效）", 260000, true},
     {"snow_crystal",       "飄雪結晶", "攻擊力 +20（固定值，加的是攻擊力不是傷害%，只在冒險生效）",    60000,  false},
     {"crusader_encourage", "激勵",     "首領傷害 +10%、攻擊力 +5（激勵滿級效果的一半，首領傷害只在突襲首領生效，其餘效果只在冒險生效）", 260000, false},
+    {"xbow_ranger4_crit",  "會心之眼", "攻擊技能係數額外 +40%（會心之眼滿級效果的一半，只在冒險生效）", 300000, false},
 };
 // 擁有者帳號（NOTIFY_USER_ID）租借假人夥伴免費
 static bool maple_companion_is_free(dpp::snowflake uid) {
@@ -950,6 +1045,11 @@ static double maple_companion_encourage_override(const MapleCharacter& c) {
     const MapleCompanionBuffDef* b = maple_companion_active(c);
     return (b && b->key == "crusader_encourage") ? 10.0 : -1.0;
 }
+// 冒險用：會心之眼租借時的覆寫「數值」（滿級80%的一半＝+40%；這裡傳的是數值不是等級，見 maple_crit_eye_own_value 的註解）
+static double maple_companion_crit_eye_override(const MapleCharacter& c) {
+    const MapleCompanionBuffDef* b = maple_companion_active(c);
+    return (b && b->key == "xbow_ranger4_crit") ? 40.0 : -1.0;
+}
 
 // ─── 技能點數投入的等級限制 ─────────────────────────────────────────────────
 // 這技能是不是「二轉技能」：武器精通/領悟/快速武器（wm_/we_/wq_ 開頭，共用武器所以掛在一轉父職業上顯示）
@@ -994,9 +1094,13 @@ static const int MAPLE_TIER1_UNLOCK_BEGINNER_SP = 6;  // 一轉技能：初心�
 static const int MAPLE_TIER2_UNLOCK_TIER1_SP     = 20; // 二轉技能：一轉技能至少投入20點（滿級）才能點
 // 二轉技能（含武器三技能）每個職業都是 40 點（冰雷 45 點），點滿 40 點才能點三轉
 static const int MAPLE_TIER3_UNLOCK_TIER2_SP     = 40; // 三轉技能：二轉技能至少投入40點才能點
+static const int MAPLE_TIER4_UNLOCK_TOTAL_SP     = 116; // 四轉技能：總技能點數（不分轉職層級）至少投入116點才能點
 // 這個技能目前是否可以投入點數（除了「還有剩餘點數、還沒滿級」以外的額外限制）
 static bool maple_skill_unlockable(const MapleCharacter& c, const MapleSkillDef& sd) {
     if (sd.job == "beginner") return true;
+    // 四轉：完成「上交方塊濃縮液」且總共投入至少116點技能點才能點（通用的job4，或自己三轉職業專屬的那組）
+    if (sd.job == "job4" || sd.job == maple_job4_class_key(c.job))
+        return c.job4_stage >= 4 && maple_sp_spent(c) >= MAPLE_TIER4_UNLOCK_TOTAL_SP;
     if (maple_skill_is_tier3(sd))
         return maple_job_of(c).tier == 3 && maple_tier2_sp_spent(c) >= MAPLE_TIER3_UNLOCK_TIER2_SP;
     if (maple_skill_is_tier2(sd))
@@ -1104,10 +1208,31 @@ static double maple_job_dmg_pct_bonus(const MapleCharacter& c) {
                + maple_buff_value(c, "dart_kid_clone");
     return pct / 100.0;
 }
+// 「會心之眼」系列：每個四轉職業各自有一份同名同效果的技能（目前：狙擊手線 xbow_ranger4_crit、遊俠線 ranger4_crit），
+// 每級讓「目前使用的攻擊技能」係數本身 +8 個百分點（滿級+80%），不算在 maple_job_dmg_pct_bonus 那個「最終傷害乘區」裡。
+// 之後每設計一個職業、如果也有這個技能，就把 key 加進這個列表。
+static const std::vector<std::string>& maple_crit_eye_skill_keys() {
+    static const std::vector<std::string> KEYS = {"xbow_ranger4_crit", "ranger4_crit"};
+    return KEYS;
+}
+// 回傳的是「數值」（已經是 level×8 的%，跟 maple_buff_value 的單位一致），不是等級——
+// 因為 crit_eye_override 也是從 maple_buff_value／team_skill_max_locked 拿到的數值，兩邊單位要對齊，
+// 不然會變成數值又被誤當等級再乘一次 8（之前真的因為這樣多算了快10倍，拿實際王的DPM測出來才抓到）。
+static double maple_crit_eye_own_value(const MapleCharacter& c) {
+    double best = 0.0;
+    for (auto& k : maple_crit_eye_skill_keys()) best = std::max(best, maple_buff_value(c, k));
+    return best;
+}
 // 魔力強化：每級讓「魔力爪」的技能係數本身 +10 個百分點（滿級230%+100%=330%），只在目前選用魔力爪時生效
-static double maple_skill_coef_bonus_pct(const MapleCharacter& c, const std::string& skill_key) {
-    if (skill_key == "magic_claw") return maple_skill_level(c, "mana_boost_ice") * 10.0;
-    return 0.0;
+// crit_eye_override：首領突襲戰／野外首領團隊用，隊伍裡（含假人夥伴）會心之眼的最高數值，一般情境不傳就是自己的數值
+static double maple_skill_coef_bonus_pct(const MapleCharacter& c, const std::string& skill_key,
+                                         double crit_eye_override = -1.0) {
+    double bonus = 0.0;
+    if (skill_key == "magic_claw") bonus += maple_skill_level(c, "mana_boost_ice") * 10.0;
+    double crit_eye = maple_crit_eye_own_value(c);
+    if (crit_eye_override > crit_eye) crit_eye = crit_eye_override;
+    bonus += crit_eye;
+    return bonus;
 }
 // 二轉／三轉職業技能對「攻擊力」的固定加成（魔力強化／天使祝福／續能激發／鬥氣集中／屬性附魔／激勵）
 // angel_override／encourage_override：首領突襲戰用，隊伍裡天使祝福／激勵的最高等級（比自己高才會生效），一般情境不傳就是自己的等級
@@ -1168,12 +1293,48 @@ static int64_t maple_atk_power_base_min(const MapleCharacter& c) {
     return (int64_t)std::ceil((maple_primary_coef(c) * 0.9 * mastery * primary + j.secondary_coef * secondary) * maple_effective_equip_atk(c) / 100.0);
 }
 
+// 戰鬥基礎攻擊力（技能係數套用之前那一步），給「閃。索命」這種不是取代主攻擊技能、而是額外多打一下的被動用，
+// 跟 maple_atk_power_max/min 開頭那段公式完全一樣，獨立拆出來是因為那兩個函式裡面那段沒有單獨給外部呼叫
+static int64_t maple_combat_base_atk_max(const MapleCharacter& c, double angel_override, int extra_wpn_atk, double encourage_override) {
+    const MapleJobDef& j = maple_job_of(c);
+    double primary   = maple_stat_value(c, j.primary_stat);
+    double secondary = maple_stat_value(c, j.secondary_stat);
+    return (int64_t)std::ceil((maple_primary_coef(c) * primary + j.secondary_coef * secondary)
+                              * maple_combat_wpn_atk(c, angel_override, encourage_override, extra_wpn_atk) / 100.0);
+}
+static int64_t maple_combat_base_atk_min(const MapleCharacter& c, double angel_override, int extra_wpn_atk, double encourage_override) {
+    const MapleJobDef& j = maple_job_of(c);
+    double primary   = maple_stat_value(c, j.primary_stat);
+    double secondary = maple_stat_value(c, j.secondary_stat);
+    double mastery = maple_eff_weapon_mastery(c);
+    return (int64_t)std::ceil((maple_primary_coef(c) * 0.9 * mastery * primary + j.secondary_coef * secondary)
+                              * maple_combat_wpn_atk(c, angel_override, encourage_override, extra_wpn_atk) / 100.0);
+}
+// 閃。索命（四轉，遊俠線）：boss限定，不是取代主攻擊技能，是「像攻擊技能一樣」額外多打一下——
+// 用自己的係數（20~100%）乘基礎攻擊力，主技能打幾下就跟著打幾下；不吃會心之眼（那是加在「主攻擊技能」係數上的），
+// 但吃 maple_job_dmg_pct_bonus（跟主傷害共用同一套總傷害%加成），回傳的是「額外加上去的傷害」，呼叫端自己加進 min/max_dmg
+static void maple_deathmark_extra_dmg(const MapleCharacter& c, double angel_override, int extra_wpn_atk,
+                                      double encourage_override, double& extra_min, double& extra_max) {
+    extra_min = extra_max = 0.0;
+    int lvl = maple_skill_level(c, "ranger4_deathmark");
+    if (lvl <= 0) return;
+    const MapleSkillDef* dm = maple_find_skill("ranger4_deathmark");
+    if (!dm || lvl > (int)dm->values.size()) return;
+    double coef = dm->values[lvl - 1];
+    const MapleSkillDef* main_sd = maple_current_atk_skill(c);
+    int hits = main_sd ? maple_effective_hits(c, *main_sd) : 1;
+    double pct_bonus = 1.0 + maple_job_dmg_pct_bonus(c);
+    extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
+    extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
+}
+
 // 戰鬥用（冒險/野王/突襲傷害計算）：攻擊力是一個範圍：最大＝主屬性係數全開；
 // 最小＝主屬性係數只算 0.9*熟練度（基礎10%，武器精通每級+5%）。兩者最後都要 /100。
 // 若玩家選擇了攻擊技能：damage_coef 套用技能係數取代基礎100%；
 // damage_fixed 直接固定傷害（不吃屬性，最大最小相同）。算完後再疊加二轉職業技能的固定/百分比/倍率加成。
 // extra_wpn_atk：額外的武器攻擊力（陣營攻擊力，只有冒險會傳），跟裝備攻擊力一起乘上屬性係數
-static int64_t maple_atk_power_max(const MapleCharacter& c, double angel_override = -1.0, int extra_wpn_atk = 0, double encourage_override = -1.0) {
+static int64_t maple_atk_power_max(const MapleCharacter& c, double angel_override = -1.0, int extra_wpn_atk = 0,
+                                   double encourage_override = -1.0, double crit_eye_override = -1.0) {
     const MapleJobDef& j = maple_job_of(c);
     double primary   = maple_stat_value(c, j.primary_stat);
     double secondary = maple_stat_value(c, j.secondary_stat);
@@ -1184,7 +1345,7 @@ static int64_t maple_atk_power_max(const MapleCharacter& c, double angel_overrid
     if (!sd) result = base;
     else {
         int lvl = maple_skill_level(c, sd->key);
-        double coef = sd->values[lvl-1] + maple_skill_coef_bonus_pct(c, sd->key);
+        double coef = sd->values[lvl-1] + maple_skill_coef_bonus_pct(c, sd->key, crit_eye_override);
         int hits = maple_effective_hits(c, *sd);
         result = (sd->type == "damage_fixed") ? (int64_t)sd->values[lvl-1] * hits
                                                : (int64_t)std::ceil(base * coef / 100.0 * hits);
@@ -1192,7 +1353,8 @@ static int64_t maple_atk_power_max(const MapleCharacter& c, double angel_overrid
     result = (int64_t)std::ceil(result * (1.0 + maple_job_dmg_pct_bonus(c)));
     return result;
 }
-static int64_t maple_atk_power_min(const MapleCharacter& c, double angel_override = -1.0, int extra_wpn_atk = 0, double encourage_override = -1.0) {
+static int64_t maple_atk_power_min(const MapleCharacter& c, double angel_override = -1.0, int extra_wpn_atk = 0,
+                                   double encourage_override = -1.0, double crit_eye_override = -1.0) {
     const MapleJobDef& j = maple_job_of(c);
     double primary   = maple_stat_value(c, j.primary_stat);
     double secondary = maple_stat_value(c, j.secondary_stat);
@@ -1204,7 +1366,7 @@ static int64_t maple_atk_power_min(const MapleCharacter& c, double angel_overrid
     if (!sd) result = base;
     else {
         int lvl = maple_skill_level(c, sd->key);
-        double coef = sd->values[lvl-1] + maple_skill_coef_bonus_pct(c, sd->key);
+        double coef = sd->values[lvl-1] + maple_skill_coef_bonus_pct(c, sd->key, crit_eye_override);
         int hits = maple_effective_hits(c, *sd);
         result = (sd->type == "damage_fixed") ? (int64_t)sd->values[lvl-1] * hits
                                                : (int64_t)std::ceil(base * coef / 100.0 * hits);
@@ -1212,8 +1374,10 @@ static int64_t maple_atk_power_min(const MapleCharacter& c, double angel_overrid
     result = (int64_t)std::ceil(result * (1.0 + maple_job_dmg_pct_bonus(c)));
     return result;
 }
-static double maple_atk_power_avg(const MapleCharacter& c, double angel_override = -1.0, int extra_wpn_atk = 0, double encourage_override = -1.0) {
-    return (maple_atk_power_min(c, angel_override, extra_wpn_atk, encourage_override) + maple_atk_power_max(c, angel_override, extra_wpn_atk, encourage_override)) / 2.0;
+static double maple_atk_power_avg(const MapleCharacter& c, double angel_override = -1.0, int extra_wpn_atk = 0,
+                                  double encourage_override = -1.0, double crit_eye_override = -1.0) {
+    return (maple_atk_power_min(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override)
+          + maple_atk_power_max(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override)) / 2.0;
 }
 
 // ─── 卷軸商店 ───────────────────────────────────────────────────────────────
@@ -1592,8 +1756,9 @@ static const int64_t MAPLE_ADV_REST_SEC = 60;
 // ─── buff 技能效果 ─────────────────────────────────────────────────────────
 // 有效攻擊間隔（秒）：底攻速 − 瞬間移動/速度激發/衝鋒 縮減；下限固定 10 秒（所有職業統一）
 // team_haste_lvl：隊伍（同一場首領突襲戰的所有人）裡最高的速度激發等級數值，沒有就傳0（自己吃自己的就好）
-static int maple_eff_atk_interval(const MapleCharacter& c, double team_haste_lvl = 0.0) {
-    double base = maple_atk_speed_sec(c);
+// team_fv_lvl：隊伍裡最終極速的最高等級，沒有就傳0
+static int maple_eff_atk_interval(const MapleCharacter& c, double team_haste_lvl = 0.0, double team_fv_lvl = 0.0) {
+    double base = maple_atk_speed_sec(c, team_fv_lvl);
     double haste_lvl = std::max(maple_buff_value(c, "haste"), team_haste_lvl); // 速度激發是全體技能，隊伍裡最高的算數
     // 米伽勒的平底鍋：不吃瞬間移動、蓄能強化的攻擊間隔減免（快速法杖等「快一階」照常）
     bool is_pan = maple_equipped_key(c, "weapon") == "wpn_michael_pan";
@@ -1606,6 +1771,7 @@ static int maple_eff_atk_interval(const MapleCharacter& c, double team_haste_lvl
     double floor_v = 10.0; // 攻擊間隔下限：所有職業統一最快 10 秒
     double v = base - cut;
     if (v < floor_v) v = floor_v;
+    v += maple_final_velocity_penalty(maple_skill_level(c, "xbow_ranger4_speed")); // 最終極速3級限定代價：自身+8秒，不受下限保護
     return (int)llround(v);
 }
 // 有效休息秒數：MAPLE_ADV_REST_SEC 秒 − 自身強化/衝鋒/無形之弓弩 的百分比縮減（合計上限 70%），
@@ -1621,6 +1787,10 @@ static int maple_eff_rest_sec(const MapleCharacter& c) {
     double v = MAPLE_ADV_REST_SEC * (1.0 - pct / 100.0) - maple_buff_value(c, "energy_boost") // 續能激發：每級 -1 秒
              - maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_REST_SEC); // 潛能「冒險休息時間」
     if (v < 5.0) v = 5.0;
+    // 戰場脫離+（四轉，狙擊手線）：在上面算完、套用5秒下限之後，再把「現有」休息時間乘上 (1-等級×10%)，
+    // 滿級(10)=×0 完全移除；用 std::max 保底避免萬一哪裡算錯跑出負數
+    double xb2_lvl = maple_skill_level(c, "xbow_ranger4_rest");
+    if (xb2_lvl > 0) v = std::max(0.0, v * (1.0 - xb2_lvl * 0.10));
     return (int)llround(v);
 }
 // 爆擊平均加成倍率（霸王箭／強力投擲／天使祝福）：爆擊率 p、爆擊 2 倍傷害 → 平均 = 1 + p
@@ -1695,16 +1865,25 @@ static int maple_hits_to_kill_from_dist(double min_dmg, double max_dmg, double c
 static int maple_adv_hits_to_kill(const MapleCharacter& c, const MapleAdvRegionDef& region) {
     double angel_override = maple_companion_angel_override(c);
     double encourage_override = maple_companion_encourage_override(c);
+    double crit_eye_override = maple_companion_crit_eye_override(c);
     int extra_wpn_atk = maple_faction_atk_bonus(c) + maple_companion_snowcrystal_bonus(c);
     double mult = maple_adv_region_job_mult(c, region)
                  * region.all_dmg_mult
                  * maple_adv_underlevel_mult(c, region)
                  * maple_adv_dmg_pct_bonus(c)
                  * (1.0 + maple_companion_magicbreak_pct(c) / 100.0); // 假人夥伴租借「魔防消除」
-    double min_dmg = maple_atk_power_min(c, angel_override, extra_wpn_atk, encourage_override) * mult;
-    double max_dmg = maple_atk_power_max(c, angel_override, extra_wpn_atk, encourage_override) * mult;
+    double min_dmg = maple_atk_power_min(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override) * mult;
+    double max_dmg = maple_atk_power_max(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override) * mult;
     double crit_p  = maple_crit_avg_mult(c, angel_override) - 1.0;
-    return maple_hits_to_kill_from_dist(min_dmg, max_dmg, crit_p, region.monster.def, region.monster.hp);
+    // 換彈加速（四轉，遊俠線）：打死上一隻怪物時，把那一下的傷害帶一部分（每級10%，滿級100%）到下一隻怪物身上。
+    // 這裡沒有真的模擬「連續擊殺」的鏈式狀態，近似成：穩態下每次擊殺前，HP 池先被「上一下期望傷害 × 帶傷%」扣掉一次。
+    double reload_pct = maple_buff_value(c, "ranger4_reload") / 100.0;
+    double eff_hp = (double)region.monster.hp;
+    if (reload_pct > 0) {
+        double avg_hit = (min_dmg + max_dmg) / 2.0 * (1.0 + crit_p);
+        eff_hp = std::max(1.0, eff_hp - avg_hit * reload_pct);
+    }
+    return maple_hits_to_kill_from_dist(min_dmg, max_dmg, crit_p, region.monster.def, eff_hp);
 }
 // 純攻擊時間（不含休息）
 static int64_t maple_adv_attack_secs(const MapleCharacter& c, const MapleAdvRegionDef& region) {
@@ -2183,6 +2362,12 @@ static double maple_wb_team_skill_max_locked(const std::string& region_key, cons
     }
     return best;
 }
+// 「會心之眼」系列隊伍最高等級：不同職業各自的同名技能(見 maple_crit_eye_skill_keys)取最高
+static double maple_wb_team_crit_eye_max_locked(const std::string& region_key) {
+    double best = 0.0;
+    for (auto& k : maple_crit_eye_skill_keys()) best = std::max(best, maple_wb_team_skill_max_locked(region_key, k));
+    return best;
+}
 
 // 打贏這隻首領需要多少秒：跟冒險同一套「平均傷害＋爆擊期望」模型算完一次（不含休息，一次性戰鬥）。
 // 詛咒術／法力抗性：對首領傷害加成，直接縮短需要的攻擊次數；遇強則強／偽裝術：找到首領後可挑戰時間延長，直接縮短總耗時。
@@ -2197,6 +2382,8 @@ static int64_t maple_wb_kill_secs(const MapleCharacter& c, const MapleWbRegionDe
     double team_encourage = teamed ? maple_wb_team_skill_max_locked(c.wb_region, "crusader_encourage") : 0.0;
     double team_prayer    = teamed ? maple_wb_team_skill_max_locked(c.wb_region, "bishop_prayer")      : 0.0;
     double team_magic_break = teamed ? maple_wb_team_skill_max_locked(c.wb_region, "knight_magic_break") : 0.0;
+    double team_crit_eye = teamed ? maple_wb_team_crit_eye_max_locked(c.wb_region) : 0.0;
+    double team_fv       = teamed ? maple_wb_team_skill_max_locked(c.wb_region, "xbow_ranger4_speed") : 0.0;
 
     // 刺客／俠盜的詛咒術視為同一個技能，不疊加，全隊只取最高
     double boss_dmg_bonus = std::max({maple_buff_value(c, "curse_assassin"), maple_buff_value(c, "curse_bandit"),
@@ -2209,11 +2396,13 @@ static int64_t maple_wb_kill_secs(const MapleCharacter& c, const MapleWbRegionDe
     if (maple_base_job(c) == "mage" || maple_tier2_base_job(c) == "page") boss_dmg_bonus += team_magic_break;
 
     double mult = (1.0 + boss_dmg_bonus / 100.0) * maple_underlevel_mult(c.level, region.suggested_level);
-    double min_dmg = maple_atk_power_min(c, team_angel, 0, team_encourage) * mult;
-    double max_dmg = maple_atk_power_max(c, team_angel, 0, team_encourage) * mult;
+    double dm_extra_min = 0.0, dm_extra_max = 0.0;
+    maple_deathmark_extra_dmg(c, team_angel, 0, team_encourage, dm_extra_min, dm_extra_max); // 閃。索命：boss限定的額外一下
+    double min_dmg = (maple_atk_power_min(c, team_angel, 0, team_encourage, team_crit_eye) + dm_extra_min) * mult;
+    double max_dmg = (maple_atk_power_max(c, team_angel, 0, team_encourage, team_crit_eye) + dm_extra_max) * mult;
     double crit_p  = maple_crit_avg_mult(c, team_angel) - 1.0;
     int hits = maple_hits_to_kill_from_dist(min_dmg, max_dmg, crit_p, 0.0, (double)boss.hp);
-    int64_t secs = (int64_t)hits * maple_eff_atk_interval(c, team_haste);
+    int64_t secs = (int64_t)hits * maple_eff_atk_interval(c, team_haste, team_fv);
 
     double time_bonus = maple_buff_value(c, "strong_berserker") + maple_buff_value(c, "strong_page")
                        + maple_buff_value(c, "disguise_brawler");
@@ -2533,6 +2722,12 @@ static double maple_raid_team_skill_max_locked(const MapleRaidRoom& room, const 
     }
     return best;
 }
+// 「會心之眼」系列隊伍最高等級：不同職業各自的同名技能(見 maple_crit_eye_skill_keys)取最高
+static double maple_raid_team_crit_eye_max_locked(const MapleRaidRoom& room) {
+    double best = 0.0;
+    for (auto& k : maple_crit_eye_skill_keys()) best = std::max(best, maple_raid_team_skill_max_locked(room, k));
+    return best;
+}
 // 單一成員在這個房間隊伍加成下的 DPS（速度激發／詛咒術／天使祝福取隊伍最高）；呼叫前必須持有 data_mutex
 static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleRaidRoom& room) {
     double team_haste   = maple_raid_team_skill_max_locked(room, "haste");
@@ -2542,6 +2737,8 @@ static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleR
     double team_encourage = maple_raid_team_skill_max_locked(room, "crusader_encourage");
     double team_prayer    = maple_raid_team_skill_max_locked(room, "bishop_prayer");
     double team_magic_break = maple_raid_team_skill_max_locked(room, "knight_magic_break");
+    double team_crit_eye = maple_raid_team_crit_eye_max_locked(room);
+    double team_fv       = maple_raid_team_skill_max_locked(room, "xbow_ranger4_speed");
 
     // 刺客／俠盜的詛咒術視為同一個技能，不疊加，全隊只取最高
     double boss_dmg_bonus = std::max({maple_buff_value(c, "curse_assassin"), maple_buff_value(c, "curse_bandit"),
@@ -2554,9 +2751,12 @@ static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleR
     if (maple_base_job(c) == "mage" || maple_tier2_base_job(c) == "page") boss_dmg_bonus += team_magic_break;
     const MapleRaidBossDef* boss = maple_find_raid_boss(room.boss_key);
     double ul_mult = boss ? maple_underlevel_mult(c.level, boss->suggested_level) : 1.0;
-    double avg_dmg = std::max(1.0, maple_atk_power_avg(c, team_angel, 0, team_encourage) * maple_crit_avg_mult(c, team_angel)
+    double dm_extra_min = 0.0, dm_extra_max = 0.0;
+    maple_deathmark_extra_dmg(c, team_angel, 0, team_encourage, dm_extra_min, dm_extra_max); // 閃。索命：boss限定的額外一下
+    double avg_dmg = std::max(1.0, (maple_atk_power_avg(c, team_angel, 0, team_encourage, team_crit_eye) + (dm_extra_min + dm_extra_max) / 2.0)
+                                  * maple_crit_avg_mult(c, team_angel)
                                   * (1.0 + boss_dmg_bonus / 100.0) * ul_mult);
-    int interval = maple_eff_atk_interval(c, team_haste);
+    int interval = maple_eff_atk_interval(c, team_haste, team_fv);
     double dps = avg_dmg / interval;
     // 遇強則強／續能激發：討伐所需時間縮短，換算成等比例的 DPS 加成（跟野外首領那邊的算法一致）
     double time_bonus = maple_buff_value(c, "strong_berserker") + maple_buff_value(c, "strong_page")
@@ -3059,6 +3259,8 @@ static void save_maple_data() {
                 {"companion_owned",   c.companion_owned},
                 {"job4_stage",        c.job4_stage},
                 {"job4_medium",       c.job4_medium},
+                {"bonus_sp",          c.bonus_sp},
+                {"bonus_ap",          c.bonus_ap},
             };
         }
     }
@@ -3141,6 +3343,8 @@ static void load_maple_data() {
             c.companion_buff    = v.value("companion_buff",    std::string());
             c.job4_stage        = v.value("job4_stage",        0);
             c.job4_medium       = v.value("job4_medium",       std::string());
+            c.bonus_sp          = v.value("bonus_sp",           0);
+            c.bonus_ap          = v.value("bonus_ap",           0);
             if (v.contains("companion_owned") && v["companion_owned"].is_object()) {
                 for (auto& [k, t] : v["companion_owned"].items())
                     if (t.is_number()) c.companion_owned[k] = (time_t)t.get<int64_t>();
@@ -3442,6 +3646,20 @@ static std::string maple_skill_value_text(const MapleSkillDef& sd, int level) {
         if (sd.key.rfind("we_", 0) == 0) return "主屬性 +" + s + "、副屬性 +" + std::to_string((int)(v/2)); // 領悟：主2副1
         if (sd.key.rfind("wq_", 0) == 0) return level >= sd.max_level ? "✅ 已解鎖：永久快一階攻速" : "滿級（5）後解鎖";
         if (sd.key == "il_wizard_thunder") return level >= sd.max_level ? "✅ 已解鎖：冰雷合擊額外多打一下" : "滿級（5）後解鎖：冰雷合擊額外多打一下";
+        if (sd.key == "god_blessing") return "自己分配的能力值 +" + s + "%（無條件捨去，不含裝備等外部加成）";
+        if (sd.key == "xbow_ranger4_speed") {
+            int self_st = maple_final_velocity_self_stages(level);
+            int team_st = maple_final_velocity_team_stages(level);
+            int pen = maple_final_velocity_penalty(level);
+            std::string t = "自身攻速+" + std::to_string(self_st) + "階、隊友攻速+" + std::to_string(team_st) + "階";
+            if (pen > 0) t += "，但自身攻擊間隔額外+" + std::to_string(pen) + "秒";
+            return t;
+        }
+        if (sd.key == "xbow_ranger4_rest") return "現有冒險休息時間再 -" + s + "%（滿級完全移除）";
+        if (sd.key == "xbow_ranger4_crit" || sd.key == "ranger4_crit")
+            return "全隊（取最高）使用攻擊技能時，技能係數額外 +" + s + "%（一般冒險也生效）";
+        if (sd.key == "ranger4_deathmark") return "野王/突襲首領戰中，像額外的攻擊技能一樣，用 " + s + "% 係數多打一下（主技能打幾下就跟著打幾下）";
+        if (sd.key == "ranger4_reload") return "打死怪物時，把這一下傷害的 " + s + "% 帶到下一隻怪物身上";
         return "效果 +" + s + "%";
     }
     if (sd.type == "unlock") return level >= sd.max_level ? "✅ 已解鎖" : "滿級後解鎖";
@@ -3511,8 +3729,14 @@ static dpp::message make_maple_atktype_msg(dpp::snowflake uid) {
 // 0轉／1轉／2轉技能分開顯示（下拉選單切換），避免單一畫面塞太多元件被 Discord 拒收
 // （曾經發生過全部塞在一起導致二轉後打不開技能畫面的問題）。tab 是要顯示的轉職層級（"0"/"1"/"2"），
 // 空字串＝預設顯示玩家目前最高的轉職層級（剛二轉的人一進來就看到二轉技能）。
+// 是否為四轉技能組的job key：通用的「job4」，或任何職業專屬的四轉組（目前只有 xbow_ranger4，之後每設計一個職業就加一個）
+static bool maple_is_job4_group(const std::string& job) {
+    static const std::set<std::string> KEYS = {"job4", "xbow_ranger4", "ranger4"};
+    return KEYS.count(job) > 0;
+}
 static int maple_skill_tab_of(const MapleSkillDef& sd) {
     if (sd.job == "beginner") return 0;
+    if (maple_is_job4_group(sd.job)) return 4;
     if (maple_skill_is_tier3(sd)) return 3;
     return maple_skill_is_tier2(sd) ? 2 : 1;
 }
@@ -3521,7 +3745,7 @@ static dpp::message make_maple_skill_msg(dpp::snowflake uid, const std::string& 
     std::string uid_s = std::to_string((uint64_t)uid);
 
     const MapleJobDef& j = maple_job_of(c);
-    int max_tier = j.tier; // 0＝尚未轉職／1／2／3
+    int max_tier = j.tier; // 0＝尚未轉職／1／2／3（四轉目前沒有實際職業，用 job4_stage 另外判斷）
     std::string job1_key, job2_key, job3_key;
     if (max_tier == 1) job1_key = j.key;
     else if (max_tier == 2) { job1_key = j.parent; job2_key = j.key; }
@@ -3531,6 +3755,7 @@ static dpp::message make_maple_skill_msg(dpp::snowflake uid, const std::string& 
         const MapleJobDef* j2 = maple_find_job(job2_key);
         job1_key = j2 ? j2->parent : "";
     }
+    if (max_tier == 3 && c.job4_stage >= 4) max_tier = 4; // 完成四轉任務後，開放「女神祝福」分頁
     int cur_tier = max_tier;
     if (!tab.empty()) { try { cur_tier = std::stoi(tab); } catch (...) {} }
     if (cur_tier < 0 || cur_tier > max_tier) cur_tier = max_tier; // 防呆：不能選超過目前能點的轉職層級
@@ -3551,6 +3776,10 @@ static dpp::message make_maple_skill_msg(dpp::snowflake uid, const std::string& 
         head += "\n🔒 轉職成三轉職業、且二轉技能投入滿 " + std::to_string(MAPLE_TIER3_UNLOCK_TIER2_SP) + " 點後才能點三轉技能";
     else if (maple_tier2_sp_spent(c) < MAPLE_TIER3_UNLOCK_TIER2_SP)
         head += "\n🔒 二轉技能投入滿 " + std::to_string(MAPLE_TIER3_UNLOCK_TIER2_SP) + " 點後才能點三轉技能";
+    else if (max_tier < 4)
+        head += "\n🔒 完成四轉任務後才能點四轉技能";
+    else if (maple_sp_spent(c) < MAPLE_TIER4_UNLOCK_TOTAL_SP)
+        head += "\n🔒 總技能點數投入滿 " + std::to_string(MAPLE_TIER4_UNLOCK_TOTAL_SP) + " 點後才能點四轉技能";
     container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(head));
 
     // 依目前選的轉職層級（0/1/2/3）組出要顯示的技能組：
@@ -3570,16 +3799,22 @@ static dpp::message make_maple_skill_msg(dpp::snowflake uid, const std::string& 
             if (maple_skill_is_tier2(*sd)) wpn_skills.push_back(sd);
         if (!wpn_skills.empty()) show_groups.push_back({job1_key, wpn_skills});
         show_groups.push_back({job2_key, maple_skills_for_job(job2_key)});
-    } else {
+    } else if (cur_tier == 3) {
         show_groups.push_back({job3_key, maple_skills_for_job(job3_key)});
+    } else {
+        show_groups.push_back({"job4", maple_skills_for_job("job4")});
+        std::string k4 = maple_job4_class_key(j.key);
+        if (!k4.empty()) show_groups.push_back({k4, maple_skills_for_job(k4)});
     }
 
     for (auto& [skill_job, skills] : show_groups) {
         const MapleJobDef* jd = maple_find_job(skill_job);
+        std::string group_name = jd ? jd->name
+                                : (skill_job == "job4" ? "四轉｜女神祝福" : "四轉｜" + maple_job4_class_name(skill_job));
         container.add_component_v2(dpp::component().set_type(dpp::cot_separator)
             .set_spacing(dpp::sep_small).set_divider(true));
         container.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
-            .set_content("**── " + (jd ? jd->name : skill_job) + " ──**"));
+            .set_content("**── " + group_name + " ──**"));
         for (auto* sd : skills) {
             int lvl = maple_skill_level(c, sd->key);
             bool maxed = lvl >= sd->max_level;
@@ -3614,9 +3849,12 @@ static dpp::message make_maple_skill_msg(dpp::snowflake uid, const std::string& 
             const MapleJobDef* j2 = maple_find_job(job2_key);
             sel.add_select_option(dpp::select_option("2轉 " + (j2 ? j2->name : job2_key), "2").set_default(cur_tier == 2));
         }
-        if (max_tier == 3) {
+        if (max_tier >= 3) {
             const MapleJobDef* j3 = maple_find_job(job3_key);
             sel.add_select_option(dpp::select_option("3轉 " + (j3 ? j3->name : job3_key), "3").set_default(cur_tier == 3));
+        }
+        if (max_tier >= 4) {
+            sel.add_select_option(dpp::select_option("4轉 女神祝福", "4").set_default(cur_tier == 4));
         }
         sel_row.add_component(sel);
         msg.add_component_v2(sel_row);
@@ -4292,8 +4530,9 @@ static dpp::message make_maple_job4_quest_msg(dpp::snowflake uid, bool apostle =
         text += "　第四階段\n你終於知道要用甚麼去萃取出介質上的力量，你需要的是方塊濃縮液!!!!";
         needs = {"etc_cube_essence"};
     } else {
-        text += "\n你將方塊濃縮液交了出去...\n\n"
-                "📜 後續的轉職任務尚未開放，敬請期待";
+        auto [power, result] = maple_job4_result(c.job, c.job4_medium);
+        text += "\n你將方塊濃縮液交了出去...神官將女神調配好的能力液交給你，一口喝下，"
+                "感受到**" + power + "之力**由內到外誕生，恭喜轉職成為 **" + result + "** ! !";
     }
 
     dpp::component container;
