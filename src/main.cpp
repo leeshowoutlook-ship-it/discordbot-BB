@@ -35,6 +35,7 @@
 #include "enhance.h"
 #include "stock.h"
 #include "announcement.h"
+#include "devmsg.h"
 #include "officer.h"
 #include "settings.h"
 #include "handler_decls.h"
@@ -102,9 +103,20 @@ static std::string drop_event_apply(int mult, const std::string& date_arg) {
 // ─── 禁止領取的討論串 ──────────────────────────────────────────────────────────
 // 這個討論串裡 !領取／/領取 直接拒絕，而且自動記一次警告。回傳 true 代表已經擋下來，
 // out_msg 填好要回覆的訊息；呼叫端收到 true 就不要再呼叫 handle_claim()。
-static bool claim_blocked_warn(dpp::snowflake uid, dpp::snowflake ch, dpp::message& out_msg) {
+// 停用警告的伺服器：不能新增警告（!警告、/警告、禁止領取討論串的自動警告都不記），警告榜單照常可以看
+static bool warn_disabled_guild(dpp::snowflake gid) {
+    static const std::set<uint64_t> DISABLED = { 1383364102826496000ULL }; // 一起瘋之谷
+    return DISABLED.count((uint64_t)gid) > 0;
+}
+static const char* WARN_DISABLED_MSG = "🔒 本伺服器未開放警告功能";
+
+static bool claim_blocked_warn(dpp::snowflake uid, dpp::snowflake ch, dpp::message& out_msg, dpp::snowflake gid = 0) {
     if (cfg.claim_blocked_thread_id.empty() || std::to_string((uint64_t)ch) != cfg.claim_blocked_thread_id)
         return false;
+    if (warn_disabled_guild(gid)) { // 照樣擋下領取，但不記警告
+        out_msg = dpp::message("❌ 這個討論串禁止使用 !領取／/領取");
+        return true;
+    }
     std::string target_name = "<@" + std::to_string((uint64_t)uid) + ">";
     out_msg = handle_warn(uid, target_name, "在禁止領取的討論串使用 !領取／/領取");
     return true;
@@ -933,6 +945,7 @@ int main(int argc, char* argv[]) {
     load_stock_market();
     load_stock_holdings();
     load_announcement();
+    load_dev_questions();
     load_settings();
     load_nn_stats();
     load_numbomb();
@@ -1090,7 +1103,7 @@ int main(int argc, char* argv[]) {
         }
         else if (content == "!領取") {
             dpp::message blocked_msg;
-            if (claim_blocked_warn(uid, ch, blocked_msg)) {
+            if (claim_blocked_warn(uid, ch, blocked_msg, ev.msg.guild_id)) {
                 blocked_msg.set_reference(ev.msg.id); blocked_msg.channel_id = ch;
                 bot.message_create(blocked_msg); return;
             }
@@ -1457,7 +1470,10 @@ int main(int argc, char* argv[]) {
         // !警告 @mention [原因]
         else if (content.rfind("!警告", 0) == 0 && content.find('@') != std::string::npos) {
             dpp::snowflake target = parse_mention(content);
-            if (!target) {
+            if (warn_disabled_guild(ev.msg.guild_id)) {
+                dpp::message m; m.set_content(WARN_DISABLED_MSG);
+                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
+            } else if (!target) {
                 dpp::message m; m.set_content("用法：`!警告 @對象`  或  `!警告 @對象 原因`");
                 m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
             } else {
@@ -1797,6 +1813,7 @@ int main(int argc, char* argv[]) {
         bool               adm  = is_admin(ev.command);
 
       try {
+        if (devmsg_handle_button(ev)) return;
         if (nn_handle_button(ev)) return;
         if (nb_handle_button(ev)) return;
         // ── 幫助翻頁 ──────────────────────────────────────────────────────────
@@ -3084,6 +3101,7 @@ int main(int argc, char* argv[]) {
 
         if (cid.rfind("maple_raidguessm_", 0) == 0 || cid.rfind("maple_factionptsm_", 0) == 0) { handle_maple_modal(ev); return; }
         if (nb_handle_form(ev)) return;
+        if (devmsg_handle_form(ev)) return;
 
         // Pet rename modal
         if (cid.rfind("pet_rename_modal_", 0) == 0 || cid.rfind("pet_release_modal_", 0) == 0) {
@@ -3819,7 +3837,7 @@ int main(int argc, char* argv[]) {
         }
         else if (cmd_name == "領取" || cmd_name == "claim") {
             dpp::message blocked_msg;
-            if (claim_blocked_warn(uid, ch, blocked_msg)) {
+            if (claim_blocked_warn(uid, ch, blocked_msg, ev.command.guild_id)) {
                 ev.reply(dpp::ir_channel_message_with_source, blocked_msg); return;
             }
             bool claimed = false, challenged = false; uint64_t claim_token = 0;
@@ -3982,6 +4000,10 @@ int main(int argc, char* argv[]) {
             handle_bj_slash(ev, cmd_name, uid, ch); return;
         }
         else if (cmd_name == "警告" || cmd_name == "warn") {
+            if (warn_disabled_guild(ev.command.guild_id)) {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message(WARN_DISABLED_MSG).set_flags(dpp::m_ephemeral));
+                return;
+            }
             dpp::snowflake target = std::get<dpp::snowflake>(ev.get_parameter("對象"));
             std::string reason;
             auto rp = ev.get_parameter("原因");

@@ -766,6 +766,11 @@ static dpp::message make_lobby_msg(dpp::snowflake uid,
         .set_label("🏛️ 拍賣").set_id("auction_home_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row3);
 
+    dpp::component row4; row4.set_type(dpp::cot_action_row);
+    row4.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("💌 想跟開發者說的話").set_id("devmsg_open_" + uid_s).set_style(dpp::cos_secondary));
+    msg.add_component_v2(row4);
+
     return msg;
 }
 

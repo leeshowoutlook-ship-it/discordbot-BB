@@ -64,7 +64,7 @@ static const char* const DATA_FILES[] = {
     "rlstats.json","rocketstats.json","rpsstats.json","scratch_games.json","scratchstats.json",
     "settings.json","shootstats.json","stock_holdings.json",
     "stock_market.json","uc_stats.json","warnings.json","wolfplayerstats.json",
-    "niuniu_stats.json","numbomb.json", nullptr
+    "niuniu_stats.json","numbomb.json","devmsg.json", nullptr
 };
 
 static inline bool json_file_valid(const std::filesystem::path& p) {

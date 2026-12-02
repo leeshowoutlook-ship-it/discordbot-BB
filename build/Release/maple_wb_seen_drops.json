@@ -9,6 +9,7 @@
  ],
  "cactus_desert": [
   "oh_bible_30",
+  "oh_grimoire_30",
   "oh_shield_30",
   "sc_wpn_dagger20",
   "sc_wpn_dagger60",
@@ -103,7 +104,17 @@
   "wpn_spore_sword"
  ],
  "kressel_manor1": [
+  "sc_curse_shield",
+  "sc_kressel_cleanwhite25",
   "sc_kressel_wpn10"
+ ],
+ "kressel_manor2": [
+  "sc_curse_shield",
+  "sc_equip_cleanwhite15",
+  "sc_kressel_cleanwhite25",
+  "sc_kressel_equip10",
+  "sc_kressel_wpn10",
+  "sc_ring_atk_curse50"
  ],
  "memory_road5": [
   "sc_clothes20",
@@ -111,6 +122,7 @@
   "sc_equip_cleanwhite10",
   "sc_helmet20",
   "sc_helmet_curse50",
+  "sc_wpn_cleanwhite10",
   "wpn_dark_red_brick_rifle",
   "wpn_frozen_tuna_sniper",
   "wpn_red_katana"
@@ -119,6 +131,7 @@
   "oh_bible_10",
   "oh_dart_10",
   "oh_dualblade_10",
+  "oh_grimoire_10",
   "oh_shield_10",
   "sc_curse_shield",
   "sc_equip_cleanwhite15",
@@ -134,6 +147,7 @@
   "wpn_michael_pan"
  ],
  "night_market7_1": [
+  "oh_dualblade_10",
   "oh_grimoire_10",
   "oh_scope_10",
   "oh_shield_10",

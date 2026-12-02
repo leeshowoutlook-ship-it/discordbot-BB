@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "accum_dmg": 584145.0,
+    "accum_secs": 1500,
+    "boss_key": "ice_wolf_king",
+    "channel_id": 1517890241673953511,
+    "checkin_pending": [],
+    "checkin_turn": 0,
+    "created_at": 1796172003,
+    "dmg_disabled_uids": [],
+    "dmg_disabled_until_secs": -1,
+    "dmg_mult_until_secs": -1,
+    "dmg_mult_x10": 10,
+    "fullcheckin_pending": [],
+    "guess_active": false,
+    "guess_history": [],
+    "guess_note": "",
+    "guess_secret": "",
+    "guess_uid": 0,
+    "has_companion": true,
+    "id": "r1",
+    "leader_uid": 850359830404661258,
+    "members": [
+      {
+        "claim": true,
+        "display_name": "ze.aa",
+        "uid": 850359830404661258
+      }
+    ],
+    "next_guess_secs": 0,
+    "rd_active": false,
+    "rd_bullet_chamber": 0,
+    "rd_chamber5_by_computer": false,
+    "rd_chamber5_shooter": 0,
+    "rd_current_chamber": 1,
+    "rd_first_uid": 0,
+    "rd_is_retry": false,
+    "rd_log": [],
+    "rd_player_turn": true,
+    "rd_shots_this_turn": 0,
+    "rd_uid": 0,
+    "resume_at": 1796215439,
+    "roulette_note": "",
+    "state": "fighting",
+    "team_dps_x100": 38943
+  }
+]
