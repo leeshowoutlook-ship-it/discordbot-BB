@@ -632,6 +632,26 @@ static MapleAdvSettleResult maple_adv_settle_locked(MapleCharacter& c) {
             c.equipment[region->long_drop_key]++;
             r.bonus_drop = ld->name;
         }
+    // 技能書掉落：時數只算整數小時（分鐘捨去）×每小時機率%；全部骰完，中的全部收集起來，最後再從中隨機抽一本
+    // （不是依序骰到第一個中的就停，這樣每本機率才是真的獨立、不會因為排在表格前面而吃到不成比例的優勢）
+    if (region && r.bonus_drop.empty() && !region->book_drops.empty()) {
+        int64_t hours = r.secs / 3600;
+        if (hours > 0) {
+            std::vector<std::string> hits;
+            for (auto& [item_key, pct_per_hour] : region->book_drops) {
+                double chance = hours * pct_per_hour;
+                if (chance > 0 && std::uniform_real_distribution<double>(0.0, 100.0)(maple_wb_rng()) < chance)
+                    hits.push_back(item_key);
+            }
+            if (!hits.empty()) {
+                const std::string& item_key = hits[std::uniform_int_distribution<size_t>(0, hits.size() - 1)(maple_wb_rng())];
+                if (const MapleItemDef* bi = maple_find_item(item_key)) {
+                    c.equipment[item_key]++;
+                    r.bonus_drop = bi->name;
+                }
+            }
+        }
+    }
     // 每升一級陣營+該等級經驗，這裡算出這次總共加了多少（等差級數）方便顯示
     if (r.level_ups > 0 && !c.faction_key.empty()) {
         r.faction_exp_gained = (int64_t)r.level_ups * (2 * c.level - r.level_ups + 1) / 2;
@@ -2704,6 +2724,34 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
+    if (cid.rfind("maple_enchpick_", 0) == 0) {
+        std::string rest = cid.substr(15);
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+        std::string choice_key = rest.substr(sep + 1);
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto& c = maple_data[uid];
+            if (maple_is_adventuring(c)) { ask_end_adv(c, "調整附魔屬性"); return; }
+            if (choice_key == "none") {
+                c.knight4_enchant_choice.clear();
+            } else {
+                static const std::set<std::string> VALID_ENCHANTS = {
+                    "knight_enchant_fire", "knight_enchant_ice", "knight_enchant_lightning", "knight4_holy_enchant"};
+                if (!VALID_ENCHANTS.count(choice_key) || maple_skill_level(c, choice_key) <= 0) return;
+                c.knight4_enchant_choice = choice_key;
+            }
+        }
+        save_maple_data();
+        ev.reply(dpp::ir_update_message, make_maple_atktype_msg(uid));
+        return;
+    }
+
     if (cid.rfind("maple_skreset_", 0) == 0) {
         if (!check_owner("maple_skreset_")) return;
         MapleCharacter c = maple_get_or_create(uid);
@@ -2816,6 +2864,102 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         save_maple_data();
         ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd))));
+        return;
+    }
+
+    // 從背包「雜物」頁直接使用技能書：只給道具ID(item_key)，自己反查對應技能／階層再呼叫同一套解鎖邏輯
+    if (cid.rfind("maple_bookuse_", 0) == 0) {
+        std::string rest = cid.substr(14);
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+        std::string item_key = rest.substr(sep + 1);
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        auto [skill_key, tier] = maple_skill_book_item_target(item_key);
+        if (skill_key.empty()) return;
+        const MapleSkillDef* sd = maple_find_skill(skill_key);
+        if (!sd) return;
+        std::string err; bool success = false; bool is_tier_up = (tier != 0);
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto& c = maple_data[uid];
+            bool ok = is_tier_up ? maple_skill_book_tier_up_locked(c, skill_key, tier, success, err)
+                                  : maple_skill_book_unlock_locked(c, skill_key, err);
+            if (!ok) {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ " + err).set_flags(dpp::m_ephemeral));
+                return;
+            }
+        }
+        save_maple_data();
+        std::string result = is_tier_up
+            ? (success ? ("✅ 使用成功！「" + sd->name + "」上限提升到 " + std::to_string(tier) + " 級！")
+                       : "💨 使用失敗，沒有任何損失（除了那本書），可以再找下一本試試。")
+            : ("✅ 「" + sd->name + "」已解鎖，可以投入技能點數了！");
+        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, "other", 0, "etc"));
+        g_bot->direct_message_create(uid, dpp::message(result));
+        return;
+    }
+
+    if (cid.rfind("maple_bookunlock_", 0) == 0) {
+        std::string rest = cid.substr(17);
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+        std::string skill_key = rest.substr(sep + 1);
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        const MapleSkillDef* sd = maple_find_skill(skill_key);
+        if (!sd) return;
+        std::string err;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto& c = maple_data[uid];
+            if (!maple_skill_book_unlock_locked(c, skill_key, err)) {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ " + err).set_flags(dpp::m_ephemeral));
+                return;
+            }
+        }
+        save_maple_data();
+        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd))));
+        return;
+    }
+
+    if (cid.rfind("maple_booktierup_", 0) == 0) {
+        std::string rest = cid.substr(17);
+        size_t sep1 = rest.find('_');
+        if (sep1 == std::string::npos) return;
+        size_t sep2 = rest.rfind('_');
+        if (sep2 == std::string::npos || sep2 <= sep1) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep1)));
+        std::string skill_key = rest.substr(sep1 + 1, sep2 - sep1 - 1);
+        int target_tier = 0;
+        try { target_tier = std::stoi(rest.substr(sep2 + 1)); } catch (...) { return; }
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        const MapleSkillDef* sd = maple_find_skill(skill_key);
+        if (!sd) return;
+        std::string err; bool success = false;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto& c = maple_data[uid];
+            if (!maple_skill_book_tier_up_locked(c, skill_key, target_tier, success, err)) {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ " + err).set_flags(dpp::m_ephemeral));
+                return;
+            }
+        }
+        save_maple_data();
+        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd))));
+        if (success)
+            g_bot->direct_message_create(uid, dpp::message("✅ 技能書使用成功！「" + sd->name + "」上限提升到 " + std::to_string(target_tier) + " 級！"));
+        else
+            g_bot->direct_message_create(uid, dpp::message("💨 技能書使用失敗，沒有任何損失（除了那本書），可以再找下一本試試。"));
         return;
     }
 

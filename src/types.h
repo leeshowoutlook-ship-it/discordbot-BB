@@ -373,6 +373,10 @@ struct MapleCharacter {
     std::string    job4_medium;          // 四轉任務第二階段上交的媒介道具key（神偷可選不同媒介，會決定轉職結果）
     int            bonus_sp = 0;         // 完成四轉任務獎勵的額外技能點數（+5，不算在等級常規點數裡）
     int            bonus_ap = 0;         // 完成四轉任務獎勵的額外能力值點數（+5，不算在等級常規點數裡）
+    std::string    knight4_enchant_choice; // 騎士線附魔選擇："knight_enchant_fire"(火)／"knight_enchant_ice"(冰)／"knight_enchant_lightning"(雷)／"knight4_holy_enchant"(聖)／空字串(不使用)，同時只有一個生效
+    // 技能書解鎖：key＝技能key，value＝目前解鎖到的上限等級（0或沒有這個key＝完全沒解鎖，不能投點）。
+    // 消耗母書解鎖到 min(10,該技能滿級)；之後要再更高（目前只有女神祝福15/20）要另外用高階技能書，有成功率。
+    std::map<std::string,int> skill_book_cap;
 };
 
 // ─── Raid system ─────────────────────────────────────────────────────────────
