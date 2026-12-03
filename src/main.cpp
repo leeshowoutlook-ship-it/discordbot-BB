@@ -2930,6 +2930,7 @@ int main(int argc, char* argv[]) {
                     dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
             }
             std::string err;
+            AuctionListing done; // 成交的訂單（成交後私訊通知刊登者用）
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = auction_listings.find(lid);
@@ -2949,6 +2950,7 @@ int main(int argc, char* argv[]) {
                             auction_locked_take_item(uid, a.item_key, a.qty);
                             auction_locked_give_item(a.uid, a.item_key, a.qty);
                             auction_locked_add_currency(uid, a.currency, a.price);
+                            done = a;
                             auction_listings.erase(it);
                         }
                     } else {
@@ -2961,6 +2963,7 @@ int main(int argc, char* argv[]) {
                             auction_locked_add_currency(a.uid, a.currency, a.price);
                             if (a.has_enh) mv_locked_put_enh_item(uid, a.enh); // 強化裝備整件交給買家（重新編號）
                             else           auction_locked_give_item(uid, a.item_key, a.qty);
+                            done = a;
                             auction_listings.erase(it);
                         }
                     }
@@ -2972,6 +2975,17 @@ int main(int argc, char* argv[]) {
             }
             auction_save_all();
             ev.reply(dpp::ir_update_message, make_auction_browse_msg(uid, 0));
+            {
+                // 私訊通知刊登者：誰跟他成交、拿到什麼
+                std::string buyer = ev.command.usr.global_name.empty() ? ev.command.usr.username : ev.command.usr.global_name;
+                std::string cur = done.currency == "coins" ? "瘋幣" : "籌碼";
+                std::string text = "🏛️ 你在拍賣行的" + std::string(done.is_buy ? "求售" : "掛售") + "「" + auction_item_name(done)
+                                 + "」×" + std::to_string(done.qty) + " 成交了！\n"
+                                 + "成交對象：**" + buyer + "**\n"
+                                 + (done.is_buy ? "道具已經放進你的背包。"
+                                                : std::to_string(done.price) + " " + cur + " 已經入帳。");
+                g_bot->direct_message_create(done.uid, dpp::message(text));
+            }
         }
         // ── 抽獎：加入 ────────────────────────────────────────────────────────
         else if (cid.rfind("giveaway_join_", 0) == 0 || cid.rfind("giveaway_leave_", 0) == 0) {

@@ -247,3 +247,11 @@
 [1795963321] guild_bulk_command_create 成功，共註冊 87 個指令。
 [1796138974] guild_bulk_command_create 成功，共註冊 87 個指令。
 [1796143659] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796232741] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796256772] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796256924] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796257483] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796257820] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796258165] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796259925] guild_bulk_command_create 成功，共註冊 87 個指令。
+[1796295836] guild_bulk_command_create 成功，共註冊 87 個指令。

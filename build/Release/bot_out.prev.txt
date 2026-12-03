@@ -1,7 +1,56 @@
-[Tue Dec  1 23:29:33 2026] DEBUG: Cluster: 1000 of 1000 session starts remaining
-[Tue Dec  1 23:29:33 2026] INFO: Auto Shard: Bot requires 1 shard
-[Tue Dec  1 23:29:33 2026] DEBUG: Starting with 1 shards...
-[Tue Dec  1 23:29:34 2026] DEBUG: Connecting new session...
-[Tue Dec  1 23:29:34 2026] INFO: Shard id 0 (1/1) ready!
-[Tue Dec  1 23:29:34 2026] DEBUG: Resume URL for session edebbb0a0e8019a0c793942a3bd0681f is wss://gateway-us-east1-b.discord.gg (host: gateway-us-east1-b.discord.gg)
+[Thu Dec  3 09:05:23 2026] DEBUG: Cluster: 994 of 1000 session starts remaining
+[Thu Dec  3 09:05:23 2026] INFO: Auto Shard: Bot requires 1 shard
+[Thu Dec  3 09:05:23 2026] DEBUG: Starting with 1 shards...
+[Thu Dec  3 09:05:23 2026] DEBUG: Connecting new session...
+[Thu Dec  3 09:05:24 2026] INFO: Shard id 0 (1/1) ready!
+[Thu Dec  3 09:05:25 2026] DEBUG: Resume URL for session 87686da8cb952556fff68b12076a23ca is wss://gateway-us-east1-b.discord.gg (host: gateway-us-east1-b.discord.gg)
 Bot 已上線：分類帽
+[Thu Dec  3 09:05:28 2026] DEBUG: Shards started.
+[Thu Dec  3 09:26:59 2026] DEBUG: Receiving exception: Reconnection requested, closing session 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 09:26:59 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec  3 09:27:07 2026] INFO: Reconnecting shard 0
+[Thu Dec  3 09:27:08 2026] DEBUG: Resuming session 87686da8cb952556fff68b12076a23ca with seq=1164
+[Thu Dec  3 09:27:08 2026] DEBUG: Successfully resumed session id 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 10:03:07 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 10:08:01 2026] DEBUG: Receiving exception: Reconnection requested, closing session 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 10:08:01 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec  3 10:08:07 2026] INFO: Reconnecting shard 0
+[Thu Dec  3 10:08:08 2026] DEBUG: Resuming session 87686da8cb952556fff68b12076a23ca with seq=3572
+[Thu Dec  3 10:08:08 2026] DEBUG: Successfully resumed session id 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 10:08:08 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 10:10:13 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 10:15:26 2026] ERROR: Error: 10003: Unknown Channel
+[Thu Dec  3 10:16:47 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 10:51:48 2026] ERROR: Error: 10008: Unknown Message
+[Thu Dec  3 10:53:11 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 10:56:02 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 11:55:15 2026] DEBUG: Receiving exception: Reconnection requested, closing session 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 11:55:15 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec  3 11:55:22 2026] INFO: Reconnecting shard 0
+[Thu Dec  3 11:55:22 2026] DEBUG: Resuming session 87686da8cb952556fff68b12076a23ca with seq=14461
+[Thu Dec  3 11:55:22 2026] DEBUG: Successfully resumed session id 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 11:55:23 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 11:55:23 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 11:55:23 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 12:16:15 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 12:53:30 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 13:23:28 2026] DEBUG: Receiving exception: Reconnection requested, closing session 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 13:23:28 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec  3 13:23:37 2026] INFO: Reconnecting shard 0
+[Thu Dec  3 13:23:38 2026] DEBUG: Resuming session 87686da8cb952556fff68b12076a23ca with seq=19006
+[Thu Dec  3 13:23:38 2026] DEBUG: Successfully resumed session id 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 13:29:04 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec  3 14:15:34 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec  3 14:15:42 2026] INFO: Reconnecting shard 0
+[Thu Dec  3 14:15:43 2026] DEBUG: Resuming session 87686da8cb952556fff68b12076a23ca with seq=22236
+[Thu Dec  3 14:15:43 2026] DEBUG: Successfully resumed session id 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 16:05:45 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec  3 16:05:52 2026] INFO: Reconnecting shard 0
+[Thu Dec  3 16:05:52 2026] DEBUG: Resuming session 87686da8cb952556fff68b12076a23ca with seq=24880
+[Thu Dec  3 16:05:52 2026] DEBUG: Successfully resumed session id 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 17:10:13 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec  3 17:10:22 2026] INFO: Reconnecting shard 0
+[Thu Dec  3 17:10:23 2026] DEBUG: Resuming session 87686da8cb952556fff68b12076a23ca with seq=25954
+[Thu Dec  3 17:10:23 2026] DEBUG: Successfully resumed session id 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 17:47:35 2026] DEBUG: Receiving exception: Reconnection requested, closing session 87686da8cb952556fff68b12076a23ca
+[Thu Dec  3 17:47:35 2026] DEBUG: Lost connection to websocket 
