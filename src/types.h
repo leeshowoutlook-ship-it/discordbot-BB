@@ -786,6 +786,8 @@ struct MapleRaidRoom {
     std::vector<dpp::snowflake> checkin_pending;
     // 聖盾護鎧（主教四轉）：已經跳過幾次簽到關卡了，上限是隊伍裡這個技能的最高等級(1~3)；
     // 跳過那一刻到下一次「真正」簽到完成為止，shield_buff_active=true（全隊首領傷害+10%）
+    // 三人模式（目前只有殘暴炎魔）：房間上限3人（假人也佔1格），輪盤對決只有一輪，輸了不換人重試
+    bool trio_mode           = false;
     int  shield_skips_used   = 0;
     bool shield_buff_active  = false;
     // 猜數字（首領 guess_game，幾A幾B）：每 MAPLE_RAID_GUESS_INTERVAL_SEC 有效秒觸發一次，猜的期間暫停計時

@@ -21,7 +21,7 @@ static const std::vector<int64_t> MAPLE_EXP_TABLE = {
     2360, 3216, 4200, 5460, 7050, 8840, 11040, 13716, 16680, 20216,
     24402, 28980, 34320, 40512, 47216, 54900, 63666, 73080, 83720, 95700,
 };
-static const int MAPLE_LEVEL_CAP = 150;
+static const int MAPLE_LEVEL_CAP = 160;
 
 // 新手加成：角色等級未滿此值時，升級所需經驗打 1/MAPLE_ROOKIE_EXP_MULT 折
 // （不是把囤積的經驗 ×4，避免玩家故意卡等級不領、囤一大包 4 倍經驗的漏洞——
@@ -887,6 +887,16 @@ static double maple_pot_stat_value(const MapleEnhItem* e, int type, int sub) {
     if (e->pot3_type == type && e->pot3_sub == sub) total += e->pot3_value;
     return total;
 }
+// 角色身上「所有開放潛能的部位」（副武器＋頭盔）某詞條的加總：計算效果時一律用這兩個，不要只看副武器
+// （頭盔洗不到攻擊力%/攻擊力/BOSS傷害/攻擊間隔，但用同一個加總函式也不會多算）
+static double maple_pot_total(const MapleCharacter& c, int type) {
+    return maple_pot_line_value(maple_equipped_enh(c, "offhand"), type)
+         + maple_pot_line_value(maple_equipped_enh(c, "helmet"), type);
+}
+static double maple_pot_stat_total(const MapleCharacter& c, int type, int sub) {
+    return maple_pot_stat_value(maple_equipped_enh(c, "offhand"), type, sub)
+         + maple_pot_stat_value(maple_equipped_enh(c, "helmet"), type, sub);
+}
 // 潛能「隨機屬性」系列的 sub：0=力量/1=敏捷/2=智力/3=幸運（四選一，不分職業主副屬性）
 static const char* MAPLE_POT_SUBSTAT_NAME[4] = {"力量", "敏捷", "智力", "幸運"};
 static int maple_pot_sub_for_stat(const std::string& stat) {
@@ -913,7 +923,7 @@ static std::string maple_pot_line_text(int type, double value, int sub) {
 // 基礎售價：商店有賣的裝備＝售價的40%；商店沒賣（首領掉落的特殊裝備）給固定保底價。
 // 能不能賣給遊戲換瘋幣（不能賣的仍可 !交易）：副武器、潛能方塊（避免象徵換方塊再賣變成刷瘋幣）
 static bool maple_item_shop_sellable(const MapleItemDef& it) {
-    return it.slot != "offhand" && it.key != "potential_cube";
+    return it.slot != "offhand" && it.key != "potential_cube" && it.key != "potential_cube_adv";
 }
 static int64_t maple_item_sell_price(const MapleItemDef& it) {
     if (it.key == "earring_snail") return 8000;  // 蝸牛殼耳環：紅寶王3%掉落
@@ -1085,7 +1095,7 @@ static int maple_god_blessing_bonus(const MapleCharacter& c, const std::string& 
 static int maple_stat_value(const MapleCharacter& c, const std::string& stat) {
     int base = maple_stat_alloc(c, stat) + maple_equip_stat_bonus(c, stat) + maple_weapon_enlighten_bonus(c, stat)
              + maple_god_blessing_bonus(c, stat);
-    double pct = maple_pot_stat_value(maple_equipped_enh(c, "offhand"), POT_RANDSTAT_PCT, maple_pot_sub_for_stat(stat));
+    double pct = maple_pot_stat_total(c, POT_RANDSTAT_PCT, maple_pot_sub_for_stat(stat));
     if (pct > 0) base = (int)std::ceil(base * (1.0 + pct / 100.0));
     return base;
 }
@@ -1599,13 +1609,13 @@ static int maple_shield_mastery_extra_atk(const MapleCharacter& c) {
 // 顯示用的裝備攻擊力：所有部位裝備攻擊力加總（含卷軸、潛能「攻擊力+」）× (1 + 潛能「攻擊力%」)；不含任何技能加成
 static int maple_effective_equip_atk(const MapleCharacter& c) {
     int total = maple_total_atk(c);
-    double pct = maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_ATK_PCT);
+    double pct = maple_pot_total(c, POT_ATK_PCT);
     return pct > 0 ? (int)std::ceil(total * (1.0 + pct / 100.0)) : total;
 }
 // 戰鬥用的武器攻擊力（乘區）：裝備攻擊力 × (1 + 潛能攻擊力% + 章魚炮台%) ＋ 陣營/飄雪結晶 ＋ 技能固定攻擊力，
 // 算完再乘上屬性係數與技能係數。技能的「+攻擊力」都在這裡，不是加在終傷。
 static int64_t maple_combat_wpn_atk(const MapleCharacter& c, double angel_override, double encourage_override, int extra_wpn_atk) {
-    double pct = maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_ATK_PCT)
+    double pct = maple_pot_total(c, POT_ATK_PCT)
                + maple_buff_value(c, "octopus_turret"); // 章魚炮台：武器攻擊力 +X%
     int total = maple_total_atk(c);
     int64_t equip = pct > 0 ? (int64_t)std::ceil(total * (1.0 + pct / 100.0)) : total;
@@ -1854,6 +1864,8 @@ static int maple_enh_max_slots(const std::string& slot, const std::string& item_
     };
     if (SPORE_10_SLOT.count(item_key)) return 10;
     if (item_key == "arm_sauna_robe") return 10; // 桑拿服（咕咕鐘掉落）：可強化10次
+    if (item_key == "arm_flame_demon_helmet") return 10; // 殘暴炎魔頭盔（殘暴炎魔掉落）：可強化10次
+    if (item_key == "arm_chaos_flame_demon_helmet") return 10; // 混沌炎魔頭盔（殘暴炎魔 0.1% 掉落）：可強化10次
     if (slot == "weapon") return 7;
     if (slot == "ring" || slot == "ring2" || slot == "necklace") return 3;
     return 5;
@@ -2004,7 +2016,14 @@ static std::string maple_enh_apply(MapleCharacter& c, const std::string& slot,
 // 目前只開放副武器。品質分4階：0普通/1稀有/2史詩/3傳說，洗的時候有機率從目前品質再往上一階
 // （普通→稀有8%、稀有→史詩4%、史詩→傳說2%，傳說是頂），品質決定重骰時每一行詞條各自的「行品質」分布，
 // 行品質再決定這一行能骰到哪些詞條種類、數值多少。可以鎖詞條避免被洗掉，鎖得越多洗一次越貴。
-static const std::set<std::string> MAPLE_POTENTIAL_SLOTS = {"offhand"}; // 目前開放洗潛能的部位，之後開放其他部位往這裡加
+static const std::set<std::string> MAPLE_POTENTIAL_SLOTS = {"offhand", "helmet"}; // 目前開放洗潛能的部位，之後開放其他部位往這裡加
+// 頭盔：只有限制等級 70 以上的頭盔才能洗，而且洗不到攻擊力%／攻擊力／BOSS傷害／攻擊間隔（最好的詞條是屬性%）
+static const int MAPLE_HELMET_POT_MIN_LEVEL = 70;
+static bool maple_pot_type_allowed(const std::string& slot, int type) {
+    if (slot == "helmet")
+        return type != POT_ATK_PCT && type != POT_ATK_FLAT && type != POT_BOSS_DMG && type != POT_ATK_SPEED;
+    return true;
+}
 
 // 骰某一行的「行品質」：依裝備目前的潛能總品質決定分布（見使用者指定的四組機率表）
 static int maple_pot_roll_line_grade(int item_grade, std::mt19937& rng) {
@@ -2030,10 +2049,12 @@ static double maple_pot_roll_value(int type, int line_grade, std::mt19937& /*rng
     return 0;
 }
 // 重骰單一（未鎖定的）行：先骰行品質，再從該行品質能骰到的詞條種類裡均勻選一種，最後骰數值
-static void maple_pot_roll_line(int item_grade, std::mt19937& rng, int& type, double& value, int& sub) {
+static void maple_pot_roll_line(int item_grade, std::mt19937& rng, int& type, double& value, int& sub,
+                                const std::string& slot = "offhand") {
     int line_grade = maple_pot_roll_line_grade(item_grade, rng);
     std::vector<int> eligible;
-    for (int t = 0; t < POT_TYPE_COUNT; t++) if (MAPLE_POT_TYPES[t].min_grade <= line_grade) eligible.push_back(t);
+    for (int t = 0; t < POT_TYPE_COUNT; t++)
+        if (MAPLE_POT_TYPES[t].min_grade <= line_grade && maple_pot_type_allowed(slot, t)) eligible.push_back(t);
     type = eligible[std::uniform_int_distribution<int>(0, (int)eligible.size() - 1)(rng)];
     value = maple_pot_roll_value(type, line_grade, rng);
     sub = (type == POT_RANDSTAT_PCT || type == POT_RANDSTAT_FLAT)
@@ -2051,11 +2072,18 @@ static int maple_pot_locked_count(const MapleEnhItem& e) {
 }
 // 潛能洗裝：消耗 1 顆潛能方塊＋瘋幣（視鎖定行數 1萬/10萬/100萬），有機率提升裝備的潛能總品質，
 // 重骰所有「未鎖定」的行（鎖定的行維持原樣）。呼叫前必須持有 data_mutex。
-static std::string maple_potential_reroll(MapleCharacter& c, const std::string& slot, bool& ok) {
+// adv=true：改用「高級潛能方塊」——品質低於史詩直接升到史詩、史詩以上品質不變（不會再隨機升階），然後洗一次潛能；瘋幣花費一樣
+static std::string maple_potential_reroll(MapleCharacter& c, const std::string& slot, bool& ok, bool adv = false) {
+    const std::string cube_key = adv ? "potential_cube_adv" : "potential_cube";
     ok = false;
     if (!MAPLE_POTENTIAL_SLOTS.count(slot)) return "這個部位目前還不開放洗潛能。";
     std::string base = maple_equipped_key(c, slot);
     if (base.empty() || base == "wooden_sword") return "這個部位沒有裝備。";
+    if (slot == "helmet") {
+        const MapleItemDef* hd = maple_find_item(base);
+        if (!hd || hd->level_req < MAPLE_HELMET_POT_MIN_LEVEL)
+            return "頭盔要限制等級 " + std::to_string(MAPLE_HELMET_POT_MIN_LEVEL) + " 以上才能洗潛能。";
+    }
 
     MapleEnhItem* e = nullptr;
     std::string raw = maple_equipped_raw(c, slot);
@@ -2073,25 +2101,27 @@ static std::string maple_potential_reroll(MapleCharacter& c, const std::string& 
 
     int locked = maple_pot_locked_count(*e);
     int64_t coin_cost = maple_pot_coin_cost(locked);
-    int cube = c.equipment.count("potential_cube") ? c.equipment.at("potential_cube") : 0;
-    if (cube <= 0) return "你沒有潛能方塊。";
+    int cube = c.equipment.count(cube_key) ? c.equipment.at(cube_key) : 0;
+    if (cube <= 0) return adv ? "你沒有高級潛能方塊。" : "你沒有潛能方塊。";
     if (c.coins < coin_cost) return "瘋幣不足（需要 " + std::to_string(coin_cost) + " 瘋幣）。";
 
-    c.equipment["potential_cube"]--;
-    if (c.equipment["potential_cube"] <= 0) c.equipment.erase("potential_cube");
+    c.equipment[cube_key]--;
+    if (c.equipment[cube_key] <= 0) c.equipment.erase(cube_key);
     c.coins -= coin_cost;
     ok = true;
 
     static std::mt19937 pot_rng(std::random_device{}());
     static const int UPGRADE_PCT[4] = {8, 4, 2, 0}; // 普通→稀有8%、稀有→史詩4%、史詩→傳說2%、傳說頂了
     bool upgraded = false;
-    if (e->pot_grade < 3) {
+    if (adv) {
+        if (e->pot_grade < 2) { e->pot_grade = 2; upgraded = true; } // 高級方塊：直接升到史詩；史詩以上不變
+    } else if (e->pot_grade < 3) {
         int roll = std::uniform_int_distribution<int>(1, 100)(pot_rng);
         if (roll <= UPGRADE_PCT[e->pot_grade]) { e->pot_grade++; upgraded = true; }
     }
-    if (!e->pot1_locked) maple_pot_roll_line(e->pot_grade, pot_rng, e->pot1_type, e->pot1_value, e->pot1_sub);
-    if (!e->pot2_locked) maple_pot_roll_line(e->pot_grade, pot_rng, e->pot2_type, e->pot2_value, e->pot2_sub);
-    if (!e->pot3_locked) maple_pot_roll_line(e->pot_grade, pot_rng, e->pot3_type, e->pot3_value, e->pot3_sub);
+    if (!e->pot1_locked) maple_pot_roll_line(e->pot_grade, pot_rng, e->pot1_type, e->pot1_value, e->pot1_sub, slot);
+    if (!e->pot2_locked) maple_pot_roll_line(e->pot_grade, pot_rng, e->pot2_type, e->pot2_value, e->pot2_sub, slot);
+    if (!e->pot3_locked) maple_pot_roll_line(e->pot_grade, pot_rng, e->pot3_type, e->pot3_value, e->pot3_sub, slot);
 
     std::string msg = "🔮 潛能已重新洗出！目前品質：**" + std::string(MAPLE_POT_GRADE_NAME[e->pot_grade]) + "**";
     if (upgraded) msg += "（本次升階！）";
@@ -2212,7 +2242,7 @@ static int maple_eff_atk_interval(const MapleCharacter& c, double team_haste_lvl
                + maple_buff_value(c, "charge")            // 衝鋒：每級約 0.5 秒 → 滿級 -5 秒
                + (is_pan ? 0.0 : maple_buff_value(c, "energy_boost") * 0.5)  // 蓄能強化：每級 0.5 秒（平底鍋不吃）
                + maple_buff_value(c, "ranger_gale_step") * 0.1  // 疾風步：每級 0.1 秒 → 滿級(10級) -2 秒
-               + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_ATK_SPEED); // 潛能「攻擊間隔」
+               + maple_pot_total(c, POT_ATK_SPEED); // 潛能「攻擊間隔」
     double floor_v = 10.0; // 攻擊間隔下限：所有職業統一最快 10 秒
     double v = base - cut;
     if (v < floor_v) v = floor_v;
@@ -2232,7 +2262,7 @@ static int maple_eff_rest_sec(const MapleCharacter& c) {
                + maple_buff_value(c, "xbow_ranger_retreat"); // 戰場脫離：每級 4% → 滿級(10級) 40%
     if (pct > 70.0) pct = 70.0;
     double v = MAPLE_ADV_REST_SEC * (1.0 - pct / 100.0) - maple_buff_value(c, "energy_boost") // 續能激發：每級 -1 秒
-             - maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_REST_SEC); // 潛能「冒險休息時間」
+             - maple_pot_total(c, POT_REST_SEC); // 潛能「冒險休息時間」
     if (v < 5.0) v = 5.0;
     // 戰場脫離+（四轉，狙擊手線）：在上面算完、套用5秒下限之後，再把「現有」休息時間乘上 (1-等級×10%)，
     // 滿級(10)=×0 完全移除；用 std::max 保底避免萬一哪裡算錯跑出負數
@@ -2528,7 +2558,7 @@ static double maple_adv_exp_bonus_pct(const MapleCharacter& c) {
          + std::max(maple_adv_prayer_pct(c),              // 祈禱：滿級(20級) +50%
                     maple_companion_prayer_exp_pct(c))     // 假人夥伴租借「祈禱」+25%：跟自己的祈禱取高，不疊加
          + maple_taunt_bonus_pct(c)                        // 挑釁：×1.03~1.30
-         + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_EXP_PCT); // 潛能「冒險經驗收益」
+         + maple_pot_total(c, POT_EXP_PCT); // 潛能「冒險經驗收益」
 }
 // 每隻平均瘋幣，套用「群體恢復」（每級+1%）＋瘋幣護盾（每級+1%）＋藥劑精通（每級+1%）＋幸運術（每級+2%）
 // －瘋幣炸彈（只要有投點就固定-30%，經驗加成則隨等級慢慢疊加，見 maple_adv_exp_bonus_pct）＋陣營瘋幣加成（每級+1%）
@@ -2542,7 +2572,7 @@ static int64_t maple_adv_coins_per_kill(const MapleCharacter& c, const MapleAdvR
                - coinshield_penalty
                + maple_taunt_bonus_pct(c) // 挑釁：×1.03~1.30
                + maple_faction_coin_bonus_pct(c)
-               + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_COIN_PCT); // 潛能「冒險瘋幣收益」
+               + maple_pot_total(c, POT_COIN_PCT); // 潛能「冒險瘋幣收益」
     double mult = 1.0 + pct / 100.0;
     if (mult < 0.0) mult = 0.0;
     return (int64_t)llround(base * mult);
@@ -3047,7 +3077,7 @@ static int64_t maple_wb_kill_secs(const MapleCharacter& c, const MapleWbRegionDe
                            + maple_skill_level(c, "dart_kid4_invis") * 2.0 // 無形標：自己的首領傷害+2%/級（滿級+10%），不與隊友共享
                            + maple_knight_enchant_boss_bonus_pct(c, region.weak_element, team_resist_hell) // 騎士附魔：首領有對應屬性弱點時+5%/級，抗擊地獄會把結果拉近1.5
                            + maple_il_wizard_boss_weak_bonus_pct(c, region.weak_element, team_resist_hell) // 元素魔導士：打中弱點屬性直接吃滿+50%，抗擊地獄同樣會拉近1.5
-                           + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_BOSS_DMG); // 潛能「BOSS傷害」
+                           + maple_pot_total(c, POT_BOSS_DMG); // 潛能「BOSS傷害」
     // 魔防消除：法師系隊友吃得到，騎士本人（見習騎士／騎士線）也吃得到自己的這份首領傷害加成
     if (maple_base_job(c) == "mage" || maple_tier2_base_job(c) == "page") boss_dmg_bonus += team_magic_break;
 
@@ -3344,14 +3374,28 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
     // 殘暴炎魔：掉落表目前只有象徵兌換道具，其餘尚未設計。
     // 特殊機制：每5分鐘隨機點1人簽到、每12分鐘全員簽到、每10分鐘隨機1人跟電腦玩俄羅斯輪盤
     // （贏了全隊5分鐘雙倍傷害；輸了換另一人重試，兩人都輸則那兩人接下來10分鐘無法輸出；沒有其他人可重試則輸的人自己10分鐘無法輸出）。
-    {"flame_demon", "殘暴炎魔", 100, 10000000, false, 50000, 50, 0, 0, {
+    {"flame_demon", "殘暴炎魔", 100, 45000000, false, 50000, 50, 0, 0, {
         {600, {"mat_flame_demon_token"}},
         {50,  {"etc_book_god_blessing"}},
         {50,  {"etc_book_wrath15", "etc_book_wrath20", "etc_book_triple15"}},
         {25,  {"etc_book_lightning_needle", "etc_book_triple"}},
+        {80,  {"sc_wpn_cleanwhite10", "sc_equip_cleanwhite10"}}, // 潔白 10%（武器／裝備隨機一張）
+        {20,  {"sc_curse_shield"}},                              // 詛咒保護卷
+        {75,  {"potential_cube_adv"}},                           // 高級潛能方塊
+        {150, {"arm_flame_demon_helmet"}},                       // 殘暴炎魔頭盔
+        {30,  {"sc_helmet_curse30"}},                            // 頭盔主屬性詛咒卷軸 30%
+        {1,   {"arm_chaos_flame_demon_helmet"}},                 // 混沌炎魔頭盔 0.1%
     }, false, 1, false, 70, true, true, true}, // 入場需全員Lv70+；還沒做好，暫時關閉（列表隱藏）
 };
 
+// 首領目前是否開放：設定裡 open=true，或已經到了預定的自動開放時間
+// 殘暴炎魔：2026/12/15（週二）早上 08:00（UTC+8）每週更新時自動開放 = 2026-12-15 00:00 UTC
+static const time_t MAPLE_FLAME_DEMON_OPEN_AT = 1797292800;
+static bool maple_raid_boss_open(const MapleRaidBossDef& b) {
+    if (b.open) return true;
+    if (b.key == "flame_demon") return time(nullptr) >= MAPLE_FLAME_DEMON_OPEN_AT;
+    return false;
+}
 static const MapleRaidBossDef* maple_find_raid_boss(const std::string& key) {
     for (auto& b : MAPLE_RAID_BOSSES) if (b.key == key) return &b;
     return nullptr;
@@ -3366,6 +3410,18 @@ static bool maple_raid_room_has_member(const MapleRaidRoom& room, dpp::snowflake
 }
 static bool maple_raid_room_is_leader(const MapleRaidRoom& room, dpp::snowflake uid) {
     return room.leader_uid == uid;
+}
+// 三人模式：房間上限3人（假人也佔1格），輪盤對決只有一輪。目前只開放給殘暴炎魔
+static const int MAPLE_RAID_TRIO_MAX_MEMBERS = 3;
+static bool maple_raid_boss_has_trio(const std::string& boss_key) { return boss_key == "flame_demon"; }
+// 房間總格數（含假人那一格）
+static int maple_raid_room_cap(const MapleRaidRoom& room) {
+    return room.trio_mode ? MAPLE_RAID_TRIO_MAX_MEMBERS : MAPLE_RAID_ROOM_MAX_MEMBERS;
+}
+// 這間房間首領的實際血量：三人模式減半
+static int64_t maple_raid_room_hp(const MapleRaidRoom& room, const MapleRaidBossDef* boss) {
+    if (!boss) return 0;
+    return room.trio_mode ? boss->hp / 2 : boss->hp;
 }
 
 // 假人夥伴在突襲房間裡提供的團隊buff虛擬數值（固定滿級）：只有速度激發／天使祝福／魔防消除／激勵會分享給全隊
@@ -3429,7 +3485,7 @@ static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleR
     if (c.adv_atk_skill == "bishop4_wrath" && boss) {
         double pct = maple_buff_value(c, "bishop4_wrath") / 1000.0 * maple_underlevel_mult(c.level, boss->suggested_level);
         if (pct > 0) {
-            double dps = (double)boss->hp * pct / 100.0 / maple_eff_atk_interval(c, team_haste, team_fv);
+            double dps = (double)maple_raid_room_hp(room, boss) * pct / 100.0 / maple_eff_atk_interval(c, team_haste, team_fv);
             double time_bonus = maple_buff_value(c, "strong_berserker") + maple_buff_value(c, "strong_page")
                                + maple_buff_value(c, "disguise_brawler");
             if (time_bonus > 0) dps /= (1.0 - std::min(70.0, time_bonus) / 100.0);
@@ -3451,7 +3507,7 @@ static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleR
                            + (room.shield_buff_active ? 10.0 : 0.0) // 聖盾護鎧：跳過簽到後到下次真正簽到完成前，全隊+10%
                            + maple_knight_enchant_boss_bonus_pct(c, boss ? boss->weak_element : std::string(), team_resist_hell) // 騎士附魔：首領有對應屬性弱點時+5%/級，抗擊地獄會把結果拉近1.5
                            + maple_il_wizard_boss_weak_bonus_pct(c, boss ? boss->weak_element : std::string(), team_resist_hell) // 元素魔導士：打中弱點屬性直接吃滿+50%，抗擊地獄同樣會拉近1.5
-                           + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_BOSS_DMG); // 潛能「BOSS傷害」
+                           + maple_pot_total(c, POT_BOSS_DMG); // 潛能「BOSS傷害」
     // 魔防消除：法師系隊友吃得到，騎士本人（見習騎士／騎士線）也吃得到自己的這份首領傷害加成
     if (maple_base_job(c) == "mage" || maple_tier2_base_job(c) == "page") boss_dmg_bonus += team_magic_break;
     double ul_mult = boss ? maple_underlevel_mult(c.level, boss->suggested_level) : 1.0;
@@ -3606,12 +3662,15 @@ static void maple_raid_rd_end_player_turn_locked(MapleRaidRoom& room) {
 static void maple_raid_rd_handle_player_loss_locked(MapleRaidRoom& room) {
     if (!room.rd_is_retry) {
         std::vector<dpp::snowflake> pool2;
-        for (auto& m : room.members) if (m.uid != room.rd_first_uid) pool2.push_back(m.uid);
+        // 三人模式只有一輪：輸了不換人重試，直接由輸的人承擔
+        if (!room.trio_mode)
+            for (auto& m : room.members) if (m.uid != room.rd_first_uid) pool2.push_back(m.uid);
         if (pool2.empty()) {
             std::string tag = "<@" + std::to_string((uint64_t)room.rd_first_uid) + ">";
             room.dmg_disabled_uids = {room.rd_first_uid};
             room.dmg_disabled_until_secs = room.accum_secs + MAPLE_RAID_ROULETTE_DEBUFF_SEC;
-            room.roulette_note = "💥 " + tag + " 輸給電腦，沒有其他隊友可以重試，接下來 "
+            room.roulette_note = "💥 " + tag + " 輸給電腦，"
+                                + std::string(room.trio_mode ? "三人模式只有一輪" : "沒有其他隊友可以重試") + "，接下來 "
                                 + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60) + " 分鐘無法輸出";
             room.rd_active = false;
         } else {
@@ -3663,7 +3722,7 @@ static void maple_raid_reach_checkpoint_locked(MapleRaidRoom& room, const MapleR
     room.accum_dmg += (cp - room.accum_secs) * (effective_dps_x100 / 100.0) * (room.dmg_mult_x10 / 10.0);
     room.accum_secs = cp; // 卡在暫停點，多出來的時間不算
     room.resume_at  = 0;
-    if (boss && boss->hp > 0 && room.accum_dmg >= boss->hp) return; // 已經打死了，不用再處理關卡
+    if (boss && boss->hp > 0 && room.accum_dmg >= maple_raid_room_hp(room, boss)) return; // 已經打死了，不用再處理關卡
 
     // buff／debuff 到期收回（要在開新的關卡之前處理，避免跟同一刻新骰到的效果混在一起）
     if (room.dmg_mult_until_secs > 0 && cp >= room.dmg_mult_until_secs) {
@@ -3836,6 +3895,7 @@ static void save_maple_raid_rooms() {
                 {"rd_player_turn", r.rd_player_turn}, {"rd_shots_this_turn", r.rd_shots_this_turn},
                 {"rd_log", r.rd_log},
                 {"has_companion", r.has_companion},
+                {"trio_mode", r.trio_mode},
                 {"shield_skips_used", r.shield_skips_used}, {"shield_buff_active", r.shield_buff_active},
             });
         }
@@ -3896,6 +3956,7 @@ static void load_maple_raid_rooms() {
             if (v.contains("rd_log") && v["rd_log"].is_array())
                 for (auto& s : v["rd_log"]) r.rd_log.push_back(s.get<std::string>());
             r.has_companion = v.value("has_companion", false);
+            r.trio_mode     = v.value("trio_mode", false);
             r.shield_skips_used  = v.value("shield_skips_used", 0);
             r.shield_buff_active = v.value("shield_buff_active", false);
             if (v.contains("members") && v["members"].is_array()) {
@@ -5029,7 +5090,7 @@ static dpp::message make_maple_potential_pick_msg(dpp::snowflake uid) {
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x9B, 0x59, 0xB6));
     container.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
-        .set_content("## 🔮 潛能\n選擇要洗潛能的部位（目前只開放副武器）。每次消耗 1 顆潛能方塊，重新洗出 3 行潛能（攻擊力、屬性、BOSS傷害、攻擊間隔、冒險休息／經驗／瘋幣等詞條隨機）。\n💎 潛能方塊：**" + std::to_string(cubes) + "** 顆"));
+        .set_content("## 🔮 潛能\n選擇要洗潛能的部位（目前開放副武器、頭盔）。每次消耗 1 顆潛能方塊，重新洗出 3 行潛能（攻擊力、屬性、BOSS傷害、攻擊間隔、冒險休息／經驗／瘋幣等詞條隨機）。\n-# 頭盔：限制等級 70 以上才能洗，洗不到攻擊力%／攻擊力／BOSS傷害／攻擊間隔。\n💎 潛能方塊：**" + std::to_string(cubes) + "** 顆"));
     container.add_component_v2(dpp::component().set_type(dpp::cot_separator)
         .set_spacing(dpp::sep_small).set_divider(true));
 
@@ -5045,12 +5106,14 @@ static dpp::message make_maple_potential_pick_msg(dpp::snowflake uid) {
         if (rolled) text += "\n🔮 品質：" + std::string(MAPLE_POT_GRADE_NAME[e->pot_grade]);
         if (!open) text += "\n-# 尚未開放";
         else if (!has_item) text += "\n-# 沒有可洗潛能的裝備";
+        bool helmet_low = open && has_item && slot.key == "helmet" && item->level_req < MAPLE_HELMET_POT_MIN_LEVEL;
+        if (helmet_low) text += "\n-# 限制等級 " + std::to_string(MAPLE_HELMET_POT_MIN_LEVEL) + " 以上的頭盔才能洗";
         container.add_component_v2(dpp::component()
             .set_type(dpp::cot_section)
             .add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(text))
             .set_accessory(dpp::component().set_type(dpp::cot_button)
                 .set_label("洗潛能").set_id("maple_potentialopen_" + uid_s + "_" + slot.key)
-                .set_style(dpp::cos_success).set_disabled(!open || !has_item)));
+                .set_style(dpp::cos_success).set_disabled(!open || !has_item || helmet_low)));
     }
     msg.add_component_v2(container);
 
@@ -5074,6 +5137,7 @@ static dpp::message make_maple_potential_confirm_msg(dpp::snowflake uid, const s
     auto* item = maple_find_item(key);
     const MapleEnhItem* e = maple_equipped_enh(c, slot);
     int cubes = c.equipment.count("potential_cube") ? c.equipment.at("potential_cube") : 0;
+    int adv_cubes = c.equipment.count("potential_cube_adv") ? c.equipment.at("potential_cube_adv") : 0;
     bool has_item = item && !key.empty() && key != "wooden_sword";
     bool rolled = e && (e->pot1_type >= 0 || e->pot2_type >= 0 || e->pot3_type >= 0);
     int locked = e ? maple_pot_locked_count(*e) : 0;
@@ -5098,8 +5162,10 @@ static dpp::message make_maple_potential_confirm_msg(dpp::snowflake uid, const s
     } else {
         head += "這個部位沒有裝備。";
     }
-    head += "\n\n💎 潛能方塊：**" + std::to_string(cubes) + "** 顆　🪙 瘋幣：**" + std::to_string(c.coins) + "**"
-          + "\n這次花費：💎1 顆 ＋ 🪙" + std::to_string(coin_cost) + " 瘋幣"
+    head += "\n\n💎 潛能方塊：**" + std::to_string(cubes) + "** 顆"
+          + (adv_cubes > 0 ? "　🌟 高級潛能方塊：**" + std::to_string(adv_cubes) + "** 顆" : std::string())
+          + "　🪙 瘋幣：**" + std::to_string(c.coins) + "**"
+          + "\n這次花費：💎1 顆（或🌟1 顆）＋ 🪙" + std::to_string(coin_cost) + " 瘋幣"
             + (locked > 0 ? "（已鎖 " + std::to_string(locked) + " 行）" : "");
     if (!result.empty()) head += "\n\n" + result;
     container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(head));
@@ -5112,6 +5178,13 @@ static dpp::message make_maple_potential_confirm_msg(dpp::snowflake uid, const s
         .set_label(cubes <= 0 ? "💎 潛能方塊不足" : (c.coins < coin_cost ? "🪙 瘋幣不足" : "✅ 洗潛能"))
         .set_id("maple_potentialok_" + uid_s + "_" + slot).set_style(dpp::cos_danger)
         .set_disabled(!can_roll));
+    // 高級潛能方塊：品質直接升到史詩（史詩以上不變）再洗一次。原本那排已經5顆按鈕（Discord上限），另外放一排
+    dpp::component adv_row; adv_row.set_type(dpp::cot_action_row);
+    if (adv_cubes > 0)
+        adv_row.add_component(dpp::component().set_type(dpp::cot_button)
+            .set_label(c.coins < coin_cost ? "🪙 瘋幣不足（高級方塊）" : "🌟 用高級潛能方塊洗")
+            .set_id("maple_potentialadv_" + uid_s + "_" + slot).set_style(dpp::cos_success)
+            .set_disabled(!(has_item && open && c.coins >= coin_cost)));
     if (rolled) {
         auto lock_btn = [&](int line, bool line_locked, int line_type) {
             bool can_toggle = line_type >= 0 && (line_locked || locked < 2); // 最多鎖2行
@@ -5128,6 +5201,7 @@ static dpp::message make_maple_potential_confirm_msg(dpp::snowflake uid, const s
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("↩ 返回").set_id("maple_potential_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row);
+    if (adv_cubes > 0) msg.add_component_v2(adv_row);
 
     return msg;
 }
@@ -6165,7 +6239,7 @@ static dpp::message make_maple_raid_boss_list_msg(dpp::snowflake uid) {
         .set_spacing(dpp::sep_small).set_divider(true));
 
     for (auto& b : MAPLE_RAID_BOSSES) {
-        if (!b.open) continue; // 還沒開放的首領（例如殘暴炎魔）直接不顯示
+        if (!maple_raid_boss_open(b)) continue; // 還沒開放的首領（例如殘暴炎魔）直接不顯示
         int open_rooms = 0;
         { std::lock_guard<std::mutex> lk(data_mutex);
           for (auto& [id, r] : maple_raid_rooms) if (r.boss_key == b.key) open_rooms++; }
@@ -6183,19 +6257,24 @@ static dpp::message make_maple_raid_boss_list_msg(dpp::snowflake uid) {
             text += "\n-# 🔫 每 " + std::to_string(MAPLE_RAID_ROULETTE_INTERVAL_SEC / 60) + " 分鐘隨機1人跟電腦玩俄羅斯輪盤："
                   + "贏了全隊" + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60) + "分鐘傷害×2；輸了換另一人重試，"
                   + "兩人都輸則兩人接下來" + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60) + "分鐘無法輸出（沒有其他人可重試時，輸的人自己無法輸出）";
+        if (maple_raid_boss_has_trio(b.key))
+            text += "\n-# 👥 可開三人模式：最多 " + std::to_string(MAPLE_RAID_TRIO_MAX_MEMBERS)
+                  + " 人（可帶假人，假人佔1格），HP 減半（" + std::to_string(b.hp / 2) + "），輪盤只有一輪，輸了不換人，輸的人自己"
+                  + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60) + "分鐘無法輸出";
         if (b.guess_game)
             text += "\n-# 🎯 每 " + std::to_string(MAPLE_RAID_GUESS_INTERVAL_SEC / 60) + " 分鐘指定 1 人猜數字（幾A幾B，最多 "
                   + std::to_string(MAPLE_RAID_GUESS_MAX_TRIES) + " 次），越快猜中增傷越高；10 次沒猜中＝突襲失敗（不扣次數）";
         if (b.min_level > 0) text += "\n-# 🔒 入場需要等級 " + std::to_string(b.min_level) + " 以上";
-        if (!b.open) text += "\n-# 🚧尚未開放";
+        const bool b_open = maple_raid_boss_open(b);
+        if (!b_open) text += "\n-# 🚧尚未開放";
         container.add_component_v2(dpp::component()
             .set_type(dpp::cot_section)
             .add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(text))
             .set_accessory(dpp::component().set_type(dpp::cot_button)
-                .set_label(b.open ? "查看房間" : "尚未開放")
+                .set_label(b_open ? "查看房間" : "尚未開放")
                 .set_id("maple_raidsel_" + uid_s + "_" + b.key)
-                .set_style(b.open ? dpp::cos_success : dpp::cos_secondary)
-                .set_disabled(!b.open)));
+                .set_style(b_open ? dpp::cos_success : dpp::cos_secondary)
+                .set_disabled(!b_open)));
     }
     msg.add_component_v2(container);
 
@@ -6227,8 +6306,9 @@ static dpp::message make_maple_raid_room_list_msg(dpp::snowflake uid, const std:
             any = true;
             std::string leader_name;
             for (auto& m : r.members) if (m.uid == r.leader_uid) leader_name = m.display_name;
-            int cap = MAPLE_RAID_ROOM_MAX_MEMBERS - (r.has_companion ? 1 : 0);
+            int cap = maple_raid_room_cap(r) - (r.has_companion ? 1 : 0);
             std::string text = "👑 " + (leader_name.empty() ? "隊長" : leader_name) + " 的房間　"
+                              + (r.trio_mode ? "👥三人模式　" : "")
                               + std::to_string(r.members.size()) + "/" + std::to_string(cap) + " 人"
                               + (r.has_companion ? "　🤖帶了假人" : "");
             bool full = (int)r.members.size() >= cap;
@@ -6249,6 +6329,9 @@ static dpp::message make_maple_raid_room_list_msg(dpp::snowflake uid, const std:
     dpp::component row; row.set_type(dpp::cot_action_row);
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("🆕 開啟新房間").set_id("maple_raidcreate_" + uid_s + "_" + boss_key).set_style(dpp::cos_primary));
+    if (maple_raid_boss_has_trio(boss_key))
+        row.add_component(dpp::component().set_type(dpp::cot_button)
+            .set_label("👥 開三人房").set_id("maple_raidcreate3_" + uid_s + "_" + boss_key).set_style(dpp::cos_primary));
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("↩ 返回").set_id("maple_ambush_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row);
@@ -6265,6 +6348,7 @@ static dpp::message make_maple_raid_lobby_msg(dpp::snowflake uid, const std::str
     std::string boss_name; int64_t boss_hp = 0; bool hide_hp = false;
     std::vector<std::string> member_lines;
     bool has_companion = false, can_toggle_companion_on = false;
+    int room_cap = MAPLE_RAID_ROOM_MAX_MEMBERS; bool trio = false;
     std::string companion_buff_name;
     bool show_claim_toggle = false, my_claim = true, my_has_attempt = false;
     std::string attempt_text;
@@ -6277,7 +6361,7 @@ static dpp::message make_maple_raid_lobby_msg(dpp::snowflake uid, const std::str
             is_member = maple_raid_room_has_member(*room, uid);
             const MapleRaidBossDef* boss = maple_find_raid_boss(room->boss_key);
             boss_name = boss ? boss->name : room->boss_key;
-            boss_hp = boss ? boss->hp : 0;
+            boss_hp = maple_raid_room_hp(*room, boss);
             hide_hp = boss && boss->hide_hp;
             for (auto& m : room->members) {
                 member_lines.push_back((m.uid == room->leader_uid ? "👑 " : "• ") + m.display_name
@@ -6297,15 +6381,19 @@ static dpp::message make_maple_raid_lobby_msg(dpp::snowflake uid, const std::str
             auto lit = maple_data.find(room->leader_uid);
             const MapleCompanionBuffDef* lb = (lit != maple_data.end()) ? maple_companion_active(lit->second) : nullptr;
             if (lb) companion_buff_name = lb->name;
-            can_toggle_companion_on = lb && (int)room->members.size() < MAPLE_RAID_ROOM_MAX_MEMBERS;
+            can_toggle_companion_on = lb && (int)room->members.size() < maple_raid_room_cap(*room);
+            room_cap = maple_raid_room_cap(*room);
+            trio = room->trio_mode;
             if (has_companion) member_lines.push_back("🤖 假人夥伴" + (companion_buff_name.empty() ? "" : ("（提供 " + companion_buff_name + "）")));
         }
     }
     if (!exists) {
         content = "## ❌ 房間不存在\n這間房間已經解散或已經開始討伐了。";
     } else {
-        content = "## 💥 " + boss_name + "（招募中）\n" + (hide_hp ? "血量未知" : ("HP " + std::to_string(boss_hp)))
-                 + "\n\n**隊員 " + std::to_string(member_lines.size()) + "/" + std::to_string(MAPLE_RAID_ROOM_MAX_MEMBERS) + "**\n";
+        content = "## 💥 " + boss_name + "（招募中）" + (trio ? "👥三人模式" : "") + "\n"
+                 + (hide_hp ? "血量未知" : ("HP " + std::to_string(boss_hp)))
+                 + (trio ? "\n-# 三人模式：輪盤只有一輪，輸了不換人重試" : "")
+                 + "\n\n**隊員 " + std::to_string(member_lines.size()) + "/" + std::to_string(room_cap) + "**\n";
         for (auto& l : member_lines) content += l + "\n";
         if (show_claim_toggle)
             content += "\n🎁 這場結算：" + std::string(my_claim ? "**消耗 1 次領獎次數領獎**" : "**只幫打，不領獎**")
@@ -6408,7 +6496,7 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
             exists = true;
             is_leader = maple_raid_room_is_leader(*room, uid);
             const MapleRaidBossDef* boss = maple_find_raid_boss(room->boss_key);
-            int64_t hp = boss ? boss->hp : 0;
+            int64_t hp = maple_raid_room_hp(*room, boss);
             time_t now = time(nullptr);
             int64_t dealt = maple_raid_damage_dealt_locked(*room, now);
             if (dealt >= hp && hp > 0) { dealt = hp; defeated = true; room->state = "won"; }

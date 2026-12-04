@@ -7,7 +7,7 @@
 // ─── 大廳公告：管理員可編輯，大廳訊息一定會顯示最新一則 ───────────────────────
 
 static const std::string ANNOUNCEMENT_FILE = "announcement.json";
-static const size_t      ANNOUNCEMENT_MAX_LEN = 500;
+static const size_t      ANNOUNCEMENT_MAX_LEN = 2000; // 以「字」計（UTF-8 字元數，不是位元組）
 
 static void save_announcement() {
     nlohmann::json j;
@@ -37,7 +37,9 @@ static void load_announcement() {
 
 // 呼叫前不可持有 data_mutex
 static std::string set_announcement(const std::string& text, const std::string& by) {
-    if (text.size() > ANNOUNCEMENT_MAX_LEN)
+    size_t chars = 0;
+    for (unsigned char ch : text) if ((ch & 0xC0) != 0x80) chars++; // 只數每個字元的開頭位元組
+    if (chars > ANNOUNCEMENT_MAX_LEN)
         return "❌ 公告內容過長（上限 " + std::to_string(ANNOUNCEMENT_MAX_LEN) + " 字）！";
     {
         std::lock_guard<std::mutex> lk(data_mutex);

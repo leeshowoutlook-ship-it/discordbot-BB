@@ -1,167 +1,5 @@
 [
   {
-    "id": 2234,
-    "item_name": "尊爵VIP（每日） ×10",
-    "price": 76000,
-    "source": "virtual",
-    "timestamp": 1795876068,
-    "uid": 978574913306755084,
-    "username": "sian5151"
-  },
-  {
-    "id": 2235,
-    "item_name": "尊爵VIP（每日） ×10",
-    "price": 76000,
-    "source": "virtual",
-    "timestamp": 1795876075,
-    "uid": 978574913306755084,
-    "username": "sian5151"
-  },
-  {
-    "id": 2236,
-    "item_name": "你必須要拿一百分",
-    "price": 3000,
-    "source": "virtual",
-    "timestamp": 1795878536,
-    "uid": 649615198562418710,
-    "username": "tomato_tomato1938"
-  },
-  {
-    "id": 2237,
-    "item_name": "寵物監工（每日） ×10",
-    "price": 10000,
-    "source": "virtual",
-    "timestamp": 1795880806,
-    "uid": 843071419671904308,
-    "username": "ghoul1107"
-  },
-  {
-    "id": 2238,
-    "item_name": "尊爵VIP（每日） ×5",
-    "price": 40000,
-    "source": "virtual",
-    "timestamp": 1795880813,
-    "uid": 843071419671904308,
-    "username": "ghoul1107"
-  },
-  {
-    "id": 2239,
-    "item_name": "壓力給滿 給老子長 ×5",
-    "price": 15000,
-    "source": "virtual",
-    "timestamp": 1795881078,
-    "uid": 439624259589898250,
-    "username": "lion9487"
-  },
-  {
-    "id": 2240,
-    "item_name": "醫療保險 ×5",
-    "price": 5000,
-    "source": "virtual",
-    "timestamp": 1795884441,
-    "uid": 1036953796007448606,
-    "username": "chu___0112"
-  },
-  {
-    "id": 2241,
-    "item_name": "高級傷藥 ×3",
-    "price": 6000,
-    "source": "virtual",
-    "timestamp": 1795889324,
-    "uid": 416236509918789632,
-    "username": "_sien830"
-  },
-  {
-    "id": 2242,
-    "item_name": "尊爵VIP（每日）",
-    "price": 8000,
-    "source": "virtual",
-    "timestamp": 1795889916,
-    "uid": 723170866892111984,
-    "username": "qoo0323006"
-  },
-  {
-    "id": 2243,
-    "item_name": "寵物監工（每日）",
-    "price": 1000,
-    "source": "virtual",
-    "timestamp": 1795889922,
-    "uid": 723170866892111984,
-    "username": "qoo0323006"
-  },
-  {
-    "id": 2244,
-    "item_name": "高級傷藥",
-    "price": 2000,
-    "source": "virtual",
-    "timestamp": 1795923123,
-    "uid": 1500454493043822602,
-    "username": "yonglinanlin"
-  },
-  {
-    "id": 2245,
-    "item_name": "高級傷藥 ×5",
-    "price": 10000,
-    "source": "virtual",
-    "timestamp": 1795933687,
-    "uid": 411917312078249986,
-    "username": "yan_0904"
-  },
-  {
-    "id": 2246,
-    "item_name": "尊爵VIP（每日）",
-    "price": 8000,
-    "source": "virtual",
-    "timestamp": 1795964896,
-    "uid": 741919638505652226,
-    "username": "leaf1002_"
-  },
-  {
-    "id": 2247,
-    "item_name": "第二天賦解鎖石",
-    "price": 50000,
-    "source": "virtual",
-    "timestamp": 1795987010,
-    "uid": 1344707940057092237,
-    "username": "junlin0752_76643"
-  },
-  {
-    "id": 2248,
-    "item_name": "天賦賦予卷軸",
-    "price": 15000,
-    "source": "virtual",
-    "timestamp": 1795987027,
-    "uid": 1344707940057092237,
-    "username": "junlin0752_76643"
-  },
-  {
-    "id": 2249,
-    "item_name": "醫療保險",
-    "price": 1000,
-    "source": "virtual",
-    "timestamp": 1796015230,
-    "uid": 843071419671904308,
-    "username": "ghoul1107"
-  },
-  {
-    "id": 2250,
-    "item_name": "尊爵VIP（每日） ×3",
-    "price": 24000,
-    "source": "virtual",
-    "timestamp": 1796015240,
-    "uid": 843071419671904308,
-    "username": "ghoul1107"
-  },
-  {
-    "id": 2251,
-    "item_name": "尊爵VIP（每日）",
-    "price": 8000,
-    "source": "virtual",
-    "timestamp": 1796019699,
-    "uid": 723170866892111984,
-    "username": "qoo0323006"
-  },
-  {
     "id": 2252,
     "item_name": "寵物監工（每日）",
     "price": 1000,
@@ -448,5 +286,167 @@
     "timestamp": 1796316883,
     "uid": 1393804953516118066,
     "username": "penguin_77777"
+  },
+  {
+    "id": 2284,
+    "item_name": "抗憂鬱藥物",
+    "price": 2000,
+    "source": "virtual",
+    "timestamp": 1796318958,
+    "uid": 687270072385142807,
+    "username": "lou_bo_gao"
+  },
+  {
+    "id": 2285,
+    "item_name": "尊爵VIP（每日）",
+    "price": 8000,
+    "source": "virtual",
+    "timestamp": 1796334997,
+    "uid": 416236509918789632,
+    "username": "_sien830"
+  },
+  {
+    "id": 2286,
+    "item_name": "尊爵VIP（每日）",
+    "price": 8000,
+    "source": "virtual",
+    "timestamp": 1796336557,
+    "uid": 723170866892111984,
+    "username": "qoo0323006"
+  },
+  {
+    "id": 2287,
+    "item_name": "寵物監工（每日）",
+    "price": 1000,
+    "source": "virtual",
+    "timestamp": 1796336563,
+    "uid": 723170866892111984,
+    "username": "qoo0323006"
+  },
+  {
+    "id": 2288,
+    "item_name": "壓力給滿 給老子長 ×5",
+    "price": 15000,
+    "source": "virtual",
+    "timestamp": 1796350302,
+    "uid": 1408774946267729960,
+    "username": "chiao1106"
+  },
+  {
+    "id": 2289,
+    "item_name": "壓力給滿 給老子長",
+    "price": 3000,
+    "source": "virtual",
+    "timestamp": 1796350406,
+    "uid": 1408774946267729960,
+    "username": "chiao1106"
+  },
+  {
+    "id": 2290,
+    "item_name": "壓力給滿 給老子長",
+    "price": 3000,
+    "source": "virtual",
+    "timestamp": 1796350413,
+    "uid": 1408774946267729960,
+    "username": "chiao1106"
+  },
+  {
+    "id": 2291,
+    "item_name": "苔癬蝸牛殼",
+    "price": 500,
+    "source": "virtual",
+    "timestamp": 1796350521,
+    "uid": 1408774946267729960,
+    "username": "chiao1106"
+  },
+  {
+    "id": 2292,
+    "item_name": "二階段進化祕笈",
+    "price": 20000,
+    "source": "virtual",
+    "timestamp": 1796350542,
+    "uid": 1408774946267729960,
+    "username": "chiao1106"
+  },
+  {
+    "id": 2293,
+    "item_name": "天賦賦予卷軸",
+    "price": 15000,
+    "source": "virtual",
+    "timestamp": 1796350600,
+    "uid": 1408774946267729960,
+    "username": "chiao1106"
+  },
+  {
+    "id": 2294,
+    "item_name": "壓力給滿 給老子長",
+    "price": 3000,
+    "source": "virtual",
+    "timestamp": 1796350779,
+    "uid": 1344707940057092237,
+    "username": "junlin0752_76643"
+  },
+  {
+    "id": 2295,
+    "item_name": "壓力給滿 給老子長",
+    "price": 3000,
+    "source": "virtual",
+    "timestamp": 1796350786,
+    "uid": 1344707940057092237,
+    "username": "junlin0752_76643"
+  },
+  {
+    "id": 2296,
+    "item_name": "壓力給滿 給老子長 ×5",
+    "price": 15000,
+    "source": "virtual",
+    "timestamp": 1796350829,
+    "uid": 1344707940057092237,
+    "username": "junlin0752_76643"
+  },
+  {
+    "id": 2297,
+    "item_name": "尊爵VIP（每日）",
+    "price": 8000,
+    "source": "virtual",
+    "timestamp": 1796353771,
+    "uid": 741919638505652226,
+    "username": "leaf1002_"
+  },
+  {
+    "id": 2298,
+    "item_name": "尊爵VIP（每日）",
+    "price": 8000,
+    "source": "virtual",
+    "timestamp": 1796353776,
+    "uid": 741919638505652226,
+    "username": "leaf1002_"
+  },
+  {
+    "id": 2299,
+    "item_name": "尊爵VIP（每日） ×10",
+    "price": 80000,
+    "source": "virtual",
+    "timestamp": 1796359086,
+    "uid": 544064175479980032,
+    "username": "cgy5140"
+  },
+  {
+    "id": 2300,
+    "item_name": "寵物監工（每日） ×10",
+    "price": 10000,
+    "source": "virtual",
+    "timestamp": 1796359093,
+    "uid": 544064175479980032,
+    "username": "cgy5140"
+  },
+  {
+    "id": 2301,
+    "item_name": "尊爵VIP（每日）",
+    "price": 8000,
+    "source": "virtual",
+    "timestamp": 1796359939,
+    "uid": 687270072385142807,
+    "username": "lou_bo_gao"
   }
 ]

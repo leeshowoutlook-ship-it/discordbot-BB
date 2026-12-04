@@ -937,8 +937,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
-    if (cid.rfind("maple_raidcreate_", 0) == 0) {
-        std::string rest = cid.substr(17);
+    // maple_raidcreate_<uid>_<boss>：一般房；maple_raidcreate3_<uid>_<boss>：三人模式房（只有支援的首領）
+    if (cid.rfind("maple_raidcreate_", 0) == 0 || cid.rfind("maple_raidcreate3_", 0) == 0) {
+        const bool trio = cid.rfind("maple_raidcreate3_", 0) == 0;
+        std::string rest = cid.substr(trio ? 18 : 17);
         size_t sep = rest.find('_');
         if (sep == std::string::npos) return;
         dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
@@ -948,7 +950,8 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                 dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
         }
         const MapleRaidBossDef* boss = maple_find_raid_boss(boss_key);
-        if (!boss || !boss->open) return;
+        if (!boss || !maple_raid_boss_open(*boss)) return;
+        if (trio && !maple_raid_boss_has_trio(boss_key)) return;
         std::string room_id;
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -980,6 +983,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             room.id = room_id;
             room.boss_key = boss_key;
             room.leader_uid = uid;
+            room.trio_mode = trio;
             room.channel_id = ev.command.channel_id;
             room.members.push_back({uid, dn, !unlimited || maple_raid_week_has_attempt(c)});
             room.created_at = time(nullptr);
@@ -1013,7 +1017,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             else if (!c.raid_room_id.empty() && maple_find_raid_room(c.raid_room_id)) err = "你已經在一個房間裡了！";
             else if (maple_is_adventuring(c)) { ask_end_adv(c, "加入突襲房間"); return; }
             else if (maple_is_wb_fighting(c)) err = "挑戰野外首領中無法加入房間！";
-            else if ((int)room->members.size() >= MAPLE_RAID_ROOM_MAX_MEMBERS - (room->has_companion ? 1 : 0)) err = "這間房間已經滿了。";
+            else if ((int)room->members.size() >= maple_raid_room_cap(*room) - (room->has_companion ? 1 : 0)) err = "這間房間已經滿了。";
             else if (boss && c.level < boss->min_level)
                 err = "挑戰 " + boss->name + " 需要等級 " + std::to_string(boss->min_level) + " 以上！";
             else if (!maple_raid_unlimited(uid) && !maple_raid_week_has_attempt(c))
@@ -1458,7 +1462,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (!room || !maple_raid_room_is_leader(*room, uid)) { err = "找不到房間或你不是隊長。"; }
             else {
                 const MapleRaidBossDef* boss = maple_find_raid_boss(room->boss_key);
-                int64_t hp = boss ? boss->hp : 0;
+                int64_t hp = maple_raid_room_hp(*room, boss);
                 int64_t dealt = maple_raid_damage_dealt_locked(*room, time(nullptr));
                 if (dealt < hp) { err = "首領還沒被擊敗。"; }
                 else {
@@ -3132,8 +3136,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
-    if (cid.rfind("maple_potentialok_", 0) == 0) {
-        std::string rest = cid.substr(std::string("maple_potentialok_").size());
+    // maple_potentialok_<uid>_<slot>：一般潛能方塊；maple_potentialadv_<uid>_<slot>：高級潛能方塊
+    if (cid.rfind("maple_potentialok_", 0) == 0 || cid.rfind("maple_potentialadv_", 0) == 0) {
+        const bool adv = cid.rfind("maple_potentialadv_", 0) == 0;
+        std::string rest = cid.substr(std::string(adv ? "maple_potentialadv_" : "maple_potentialok_").size());
         size_t sep = rest.find('_');
         if (sep == std::string::npos) return;
         dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
@@ -3150,7 +3156,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (maple_is_adventuring(c)) {
                 ask_end_adv(c, "洗潛能"); return;
             } else {
-                result = maple_potential_reroll(c, slot, ok);
+                result = maple_potential_reroll(c, slot, ok, adv);
                 if (!ok) result = "❌ " + result;
             }
         }
@@ -3274,7 +3280,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                 auto lit = maple_data.find(uid);
                 const MapleCompanionBuffDef* lb = (lit != maple_data.end()) ? maple_companion_active(lit->second) : nullptr;
                 if (!lb) err = "你還沒有租借任何假人buff，先去冒險畫面租借一個吧。";
-                else if ((int)room->members.size() >= MAPLE_RAID_ROOM_MAX_MEMBERS) err = "房間已經滿了，沒有空位給假人。";
+                else if ((int)room->members.size() >= maple_raid_room_cap(*room)) err = "房間已經滿了，沒有空位給假人。";
                 else room->has_companion = true;
             } else {
                 room->has_companion = false;

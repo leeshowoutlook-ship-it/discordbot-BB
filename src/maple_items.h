@@ -481,6 +481,18 @@ static const std::vector<MapleItemDef>& maple_items() {
             e.item_id = 96799;
             items.push_back(e);
         }
+        // 高級潛能方塊：材料道具，洗潛能時品質直接升到史詩（已經史詩以上則品質不變）再洗一次。殘暴炎魔掉落，不在商店販售。
+        {
+            MapleItemDef e;
+            e.key = "potential_cube_adv";
+            e.name = "高級潛能方塊";
+            e.slot = "material";
+            e.sellable = true;
+            e.atk_speed_sec = 60;
+            e.price = 0;
+            e.item_id = 96872;
+            items.push_back(e);
+        }
         // 炎魔象徵：材料道具，放背包「其他」分頁，可在特殊商店換潛能方塊。殘暴炎魔掉落，不在商店販售。
         {
             MapleItemDef e;
@@ -595,6 +607,22 @@ static const std::vector<MapleItemDef>& maple_items() {
             e.key = "arm_paper_helmet"; e.name = "紙製頭盔"; e.slot = "helmet";
             e.str_bonus = e.dex_bonus = e.int_bonus = e.luk_bonus = 3;
             e.sellable = true; e.price = 0; e.item_id = 96811; e.shop = false;
+            items.push_back(e);
+        }
+        { // 殘暴炎魔頭盔：殘暴炎魔掉落，Lv100、全職業、無屬性需求，全屬性+15，可強化10次（見 maple_enh_max_slots）
+            MapleItemDef e;
+            e.key = "arm_flame_demon_helmet"; e.name = "殘暴炎魔頭盔"; e.slot = "helmet";
+            e.level_req = 100;
+            e.str_bonus = e.dex_bonus = e.int_bonus = e.luk_bonus = 15;
+            e.sellable = true; e.price = 0; e.item_id = 96870; e.shop = false;
+            items.push_back(e);
+        }
+        { // 混沌炎魔頭盔：殘暴炎魔 0.1% 掉落，Lv120、全職業、無屬性需求，全屬性+21，可強化10次（見 maple_enh_max_slots）
+            MapleItemDef e;
+            e.key = "arm_chaos_flame_demon_helmet"; e.name = "混沌炎魔頭盔"; e.slot = "helmet";
+            e.level_req = 120;
+            e.str_bonus = e.dex_bonus = e.int_bonus = e.luk_bonus = 21;
+            e.sellable = true; e.price = 0; e.item_id = 96873; e.shop = false;
             items.push_back(e);
         }
         { // 奇型刀：匕首，限神偷、Lv90，攻擊120，需求 力量100／敏捷80／智力60
@@ -739,6 +767,8 @@ static const std::vector<MapleScrollDef> MAPLE_SCROLLS = {
     {"sc_helmet_curse50",  "頭盔主屬性詛咒卷軸 50%", 50, 47000, "頭盔", 8, 0, 0, 96554, 25, false},
     {"sc_shoes_curse50",   "鞋子主屬性詛咒卷軸 50%", 50, 47000, "鞋子", 8, 0, 0, 96555, 25, false},
     {"sc_clothes_curse50", "套服主屬性詛咒卷軸 50%", 50, 47000, "套服", 8, 0, 0, 96556, 25, false},
+    // 頭盔主屬性詛咒卷軸30%：主屬性+10，30%成功／35%失敗／35%爆炸（殘暴炎魔掉落，不上架商店）
+    {"sc_helmet_curse30",  "頭盔主屬性詛咒卷軸 30%", 30, 80000, "頭盔", 10, 0, 0, 96871, 35, false},
     // 武器（各武器類型專屬）
     {"sc_wpn_staff",   "法杖 攻擊力卷軸 100%", 100, 7000, "法杖", 1, 0, 1, 96506},
     {"sc_wpn_claw",    "拳套 攻擊力卷軸 100%", 100, 7000, "拳套", 1, 0, 1, 96507},
