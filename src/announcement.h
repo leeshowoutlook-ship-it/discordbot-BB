@@ -7,7 +7,7 @@
 // ─── 大廳公告：管理員可編輯，大廳訊息一定會顯示最新一則 ───────────────────────
 
 static const std::string ANNOUNCEMENT_FILE = "announcement.json";
-static const size_t      ANNOUNCEMENT_MAX_LEN = 300;
+static const size_t      ANNOUNCEMENT_MAX_LEN = 500;
 
 static void save_announcement() {
     nlohmann::json j;

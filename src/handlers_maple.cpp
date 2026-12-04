@@ -1391,7 +1391,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                 // 12分鐘全員點名：如果這個人也在待簽到名單裡，一併簽掉（跟5分鐘那關各自獨立）
                 auto& fpend = room->fullcheckin_pending;
                 fpend.erase(std::remove(fpend.begin(), fpend.end(), uid), fpend.end());
-                if (checkin_done && fpend.empty() && !room->guess_active && !room->rd_active) room->resume_at = time(nullptr);
+                if (checkin_done && fpend.empty() && !room->guess_active && !room->rd_active) {
+                    room->resume_at = time(nullptr);
+                    room->shield_buff_active = false; // 聖盾護鎧：真正簽到完成，收回跳過期間的+10%
+                }
             }
         }
         if (!err.empty()) {
@@ -3782,7 +3785,13 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                 if (eit->second <= 0) c.equipment.erase(eit);
                 if (cur == 1) c.job4_medium = key;
                 c.job4_stage = cur + 1;
-                if (c.job4_stage == 4) { c.bonus_sp += 5; c.bonus_ap += 5; } // 完成四轉任務獎勵
+                if (c.job4_stage == 4) {
+                    c.bonus_sp += 5; c.bonus_ap += 5; // 完成四轉任務獎勵
+                    if (c.job == "dagger_kid" && c.job4_medium == "etc_poison_shroom") {
+                        c.equipment["oh_poison_vial_120"]++; // 蝮蛇專用副武器：毒藥瓶
+                        maple_auto_unequip_invalid_offhand_locked(c); // 舊雙刀不再符合條件，自動卸下還給背包
+                    }
+                }
             }
         }
         if (!err.empty()) {

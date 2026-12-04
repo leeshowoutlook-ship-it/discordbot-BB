@@ -405,8 +405,8 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
 
     {"curse_bandit", "詛咒術", "首領突襲戰中，全隊一起增加對首領的傷害（隊伍取最高等級，每級 +1%）", "bandit", 5, "buff_pct",
         {1,2,3,4,5}, "", {}},
-    {"spin_slash", "迴旋斬", "用匕首對敵人進行快速斬擊，技能係數如上，共可攻擊 8 下", "bandit", 10, "damage_coef",
-        {20,22,24,26,28,30,32,34,36,38}, "", {"匕首"}, 8},
+    {"spin_slash", "迴旋斬", "用匕首對敵人進行快速斬擊，技能係數如上，共可攻擊 4 下", "bandit", 10, "damage_coef",
+        {20,27,33,40,47,53,60,67,73,80}, "", {"匕首"}, 4},
 
     {"dragon_arrow_hunter", "龍魂箭", "對發射的箭矢灌注龍之力，增加總傷害（每級 +1%）", "hunter", 5, "buff_pct",
         {1,2,3,4,5}, "", {}},
@@ -447,7 +447,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
 
     // 本身只打1下；電閃雷鳴滿級後才會變成2下（只認冰雷合擊，魔力爪沒有這個加成）。
     // 13級170%起，電閃雷鳴點滿後2下合計340%就贏過魔力爪(230%+100%=330%)；滿20級2下合計360%；前期每級加比較多、後期趨緩（頭尾不變）
-    {"il_wizard_combo", "冰雷合擊", "連續施放冰與雷的合擊魔法攻擊敵人（屬冰／雷），技能係數如上；電閃雷鳴滿級後可以額外多打一下", "il_wizard", 20, "damage_coef",
+    {"il_wizard_combo", "冰雷合擊", "連續施放冰與雷的合擊魔法攻擊敵人（屬冰），技能係數如上；電閃雷鳴滿級後可以額外多打一下", "il_wizard", 20, "damage_coef",
         {75,86,96,106,115,124,132,140,147,154,160,166,170,172,174,176,177,178,179,180}, "", {"法杖"}, 1},
     // 沿用舊有的「續能激發」死代碼鉤子：每級攻擊力+1、攻擊間隔-0.5秒、冒險休息時間-1秒（三個效果同時生效）
     {"energy_boost", "蓄能強化", "蓄積魔力強化自身：每級攻擊力+1、攻擊間隔縮短0.5秒、冒險擊殺後休息時間縮短1秒", "il_wizard", 20, "buff_pct",
@@ -506,33 +506,37 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
     {"xbow_ranger4_speed", "最終極速",
         "快！快！快！我不想看到任何同伴出事！\n"
         "1級：自身攻速+1階\n2級：自身+1階，隊友+1階\n3級：自身+2階，但攻擊間隔額外+8秒，隊友+1階\n"
-        "4級：自身+2階，隊友+1階\n5級：自身與隊友皆+2階",
+        "4級：自身+2階，隊友+1階\n5級：自身與隊友皆+2階\n"
+        "另外首領突襲/野王戰中，自身首領傷害額外+6%/級（滿級+30%，不與隊友共享）",
         "xbow_ranger4", 5, "buff_pct", {1,2,3,4,5}, "", {}}, // values僅供顯示級數，實際效果查表另算（見 maple_final_velocity_* 系列函式）
     {"xbow_ranger4_rest", "戰場脫離+",
         "轉身不看爆炸，才是藝術。每一級讓現有的冒險休息時間再減少10%，滿級(10)完全移除休息時間",
         "xbow_ranger4", 10, "buff_pct", {10,20,30,40,50,60,70,80,90,100}, "", {}},
     {"xbow_ranger4_crit", "會心之眼",
-        "長年的戰場經驗使你可以更容易看到敵人的弱點...全隊（取最高等級）使用攻擊技能時，技能係數本身額外 +8%（滿級+80%），"
-        "一般冒險也生效；另外爆擊傷害額外增加（每級+2%，滿級+20%，從原本200%變成220%）",
-        "xbow_ranger4", 10, "buff_pct", {8,16,24,32,40,48,56,64,72,80}, "", {}},
+        "長年的戰場經驗使你可以更容易看到敵人的弱點...全隊（取最高等級）使用攻擊技能時，技能係數本身額外 +6%（滿級+60%），"
+        "一般冒險也生效；另外爆擊傷害額外增加（每級+2%，滿級+20%，從原本200%變成220%）；"
+        "爆擊機率額外增加（每級+1%，滿級+10%）",
+        "xbow_ranger4", 10, "buff_pct", {1,2,3,4,5,6,7,8,9,10}, "", {}},
     {"xbow_ranger4_snipe", "烈炎神狙",
         "用最短的時間，打最多的傷害，我、即是、光。召喚烈炎灌注弩箭貫穿敵人，技能係數如上", "xbow_ranger4", 10,
-        "damage_coef", {470,490,510,530,550,570,590,610,630,650}, "", {"弩"}},
+        "damage_coef", {470,480,490,500,510,520,530,540,550,560}, "", {"弩"}},
 
     // 四轉：遊俠(ranger) → 寒冰射手 專屬技能
     {"ranger4_deathmark", "閃。索命",
         "索命咒？野外首領／突襲首領戰中，每下攻擊額外造成一次攻擊傷害的20%~100%（每級+20%，只在野王/突襲生效，不與隊友共享）",
         "ranger4", 5, "buff_pct", {20,40,60,80,100}, "", {}},
     {"ranger4_reload", "換彈加速",
-        "只要少一顆子彈，我就要換一次彈夾。冒險中打死怪物時，把這一下傷害的10%~100%帶到下一隻怪物身上（每級+10%，滿級100%）",
+        "只要少一顆子彈，我就要換一次彈夾。冒險中打死怪物時，把這一下傷害的10%~100%帶到下一隻怪物身上（每級+10%，滿級100%）；"
+        "另外首領突襲/野王戰中，自身首領傷害額外+2%/級（滿級+20%）",
         "ranger4", 10, "buff_pct", {10,20,30,40,50,60,70,80,90,100}, "", {}},
     {"ranger4_crit", "會心之眼",
-        "長年的戰場經驗使你可以更容易看到敵人的弱點...全隊（取最高等級）使用攻擊技能時，技能係數本身額外 +8%（滿級+80%），"
-        "一般冒險也生效；另外爆擊傷害額外增加（每級+2%，滿級+20%，從原本200%變成220%）",
-        "ranger4", 10, "buff_pct", {8,16,24,32,40,48,56,64,72,80}, "", {}},
+        "長年的戰場經驗使你可以更容易看到敵人的弱點...全隊（取最高等級）使用攻擊技能時，技能係數本身額外 +6%（滿級+60%），"
+        "一般冒險也生效；另外爆擊傷害額外增加（每級+2%，滿級+20%，從原本200%變成220%）；"
+        "爆擊機率額外增加（每級+1%，滿級+10%）",
+        "ranger4", 10, "buff_pct", {1,2,3,4,5,6,7,8,9,10}, "", {}},
     {"ranger4_snipe", "冰霜射擊",
         "畢竟我是寒冰射手嘛。連射三箭貫穿冰霜之力，技能係數如上，共可攻擊3下", "ranger4", 10,
-        "damage_coef", {86,92,98,104,110,116,122,128,134,140}, "", {"弓"}, 3},
+        "damage_coef", {86,88,90,92,94,96,98,100,102,105}, "", {"弓"}, 3},
 
     // 四轉：十字軍(crusader) → 英雄 專屬技能
     {"crusader4_dance", "無雙劍舞",
@@ -555,7 +559,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "knight4", 10, "buff_pct", {2,4,6,8,10,12,14,16,18,20}, "", {}},
     {"knight4_shockwave", "騎士衝擊波",
         "騎士衝擊波！騎士衝擊波！騎士衝擊波！啪，沒了？對單體敵人揮出衝擊波，技能係數如上",
-        "knight4", 10, "damage_coef", {450,483,517,550,583,617,650,683,717,750}, "", {"大劍"}},
+        "knight4", 10, "damage_coef", {450,494,539,583,628,672,717,761,806,850}, "", {"大劍"}},
     {"knight4_divine_strike", "鬼神之擊",
         "召喚巨大聖錘對所有敵人造成巨量輸出，一次最多可以打到15名敵人，但出手速度緩慢。"
         "固定每300秒才能使用一次（不受任何攻速加成影響）；冒險時一次最多清3隻怪（一擊秒殺才算），"
@@ -572,6 +576,89 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "不管目標原本是抗性還是沒有設定屬性，這個目標對任何屬性攻擊的倍率都會被拉向最弱的1.5倍——"
         "5級會剛好讓倍率鏡像翻轉到1.5倍封頂（沒有任何屬性弱點的目標也會被拉到1.5倍），只在野王/突襲生效",
         "il_wizard4", 5, "buff_pct", {1,2,3,4,5}, "", {}},
+    {"il_wizard4_firestorm", "火焰風暴",
+        "第一個掌握的火屬性魔法，還不太掌握與自身屬性相悖的魔法，因此只能夠使用大範圍AOE。"
+        "召喚熾焰席捲敵人（屬火），對敵人造成無視防禦力的傷害，技能係數如上",
+        "il_wizard4", 10, "damage_coef", {530,560,590,620,650,680,710,740,770,800}, "", {"法杖"}},
+    {"il_wizard4_lightning_needle", "雷針",
+        "可以精準如針灸般對敵人進行刺擊，是自身魔力掌握的證明，必定爆擊。"
+        "召喚雷針貫穿敵人（屬雷），技能係數如上；1~5級打2下，6~10級打3下",
+        "il_wizard4", 10, "damage_coef", {78,86,94,102,110,118,126,134,142,150}, "", {"法杖"}, 2},
+    {"il_wizard4_freeze", "凝冰結凍",
+        "作為陪伴你一生的原生冰屬性，熟練掌握的特性，使得你原本的技能威力更加強大。"
+        "自己使用冰屬性技能（魔力爪／冰雷合擊）時，技能係數本身額外 +10%~100%（每級+10%）",
+        "il_wizard4", 10, "buff_pct", {10,20,30,40,50,60,70,80,90,100}, "", {}},
+
+    // 四轉：祭司(bishop) → 主教 專屬技能
+    {"bishop4_wrath", "天怒",
+        "神的發言人，不會留下慈悲。機制型攻擊技能，不受攻擊力／爆擊／防禦力影響，直接對目標造成固定傷害："
+        "冒險時每一下固定扣「怪物最大HP」的12%~50%（每級+2%）；首領突襲／野王戰中，每一下固定扣「首領最大HP」的"
+        "0.012%~0.05%（冒險版本的千分之一，因為首領血量差太多），一樣受攻速影響出手頻率",
+        "bishop4", 20, "damage_coef", {12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50}, "", {"法杖"}},
+    {"bishop4_purify", "感化蒼生",
+        "教會招人喔<3。目標首領／野王若帶有「強聖」抗性，直接消除這個抗性（讓它變成中立，不是變成弱點），"
+        "全隊（取最高，誰有點都算）共享——目前遊戲裡還沒有任何「強聖」的首領/地圖，是預留給以後設計用的",
+        "bishop4", 1, "unlock", {1}, "", {}},
+    {"bishop4_revive", "復甦之光",
+        "命不該絕，地獄不收。首領突襲戰失敗時，可以繼承目前已損失血量的一半，繼續討伐（而不是進度全部清空），"
+        "一場突襲只會觸發一次——目前遊戲裡的首領還沒有「突襲失敗」這個狀態，是預留給以後設計的首領用的",
+        "bishop4", 1, "unlock", {1}, "", {}},
+    {"bishop4_shield", "聖盾護鎧",
+        "上套、上盾、免CC！可以跳過前 1~3 次（每級+1次）首領突襲的簽到關卡（直接視為已簽到，不用自己按），"
+        "從跳過那一刻起，到下一次「真正」簽到完成為止，全隊首領傷害 ×1.1",
+        "bishop4", 3, "unlock", {1,2,3}, "", {}},
+    {"bishop4_grace", "聖靈祈禱",
+        "領域展開。根據施放者自己的智力，增加全隊傷害，每點智力 +0.00025%/級（滿級(10)=每點智力 +0.0025%）；"
+        "全隊共享時取「隊伍裡每個人各自算出來的實際數值」最高的那個，不是取最高等級",
+        "bishop4", 10, "buff_pct", {0.00025,0.0005,0.00075,0.001,0.00125,0.0015,0.00175,0.002,0.00225,0.0025}, "", {}},
+
+    // 四轉：暗殺者(dart_kid) → 夜使者 專屬技能
+    {"dart_kid4_triple", "三飛閃",
+        "尊貴的夜使者大人最寶貴的技能。快速投擲三枚飛鏢攻擊敵人，技能係數如上，共可攻擊3下",
+        "dart_kid4", 15, "damage_coef", {104,112,118,126,134,142,148,156,164,170,178,186,194,200,208}, "", {"拳套"}, 3},
+    {"dart_kid4_taunt", "挑釁",
+        "你多屌。冒險時經驗值／金錢掉落額外 ×1.03~1.30（每級+0.03）",
+        "dart_kid4", 10, "buff_pct", {1.03,1.06,1.09,1.12,1.15,1.18,1.21,1.24,1.27,1.30}, "", {}},
+    {"dart_kid4_poison", "飛毒殺",
+        "從用毒天才那裡偷取到的技藝，造成毒屬性傷害。每下攻擊時，像額外的攻擊技能一樣用自己的係數(6%~30%，每級+6%)"
+        "多追加一下毒傷害，主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼",
+        "dart_kid4", 5, "buff_pct", {6,12,18,24,30}, "", {}},
+    {"dart_kid4_invis", "無形標",
+        "目標看不到你的攻擊武器，使你更容易命中弱點。首領突襲/野王戰自身首領傷害額外+2%~10%（每級+2%，不與隊友共享）；"
+        "爆擊機率額外+1%~5%（每級+1%，一般冒險也生效）",
+        "dart_kid4", 5, "buff_pct", {2,4,6,8,10}, "", {}},
+
+    // 四轉：神偷(dagger_kid，選毒之菇媒介) → 蝮蛇 專屬技能
+    {"dagger_kid4_fatal", "致命暗殺",
+        "將毒的技藝與自身經歷結合的連續組合技，將重心放在毒素的嵌入上。快速對敵人造成四下傷害，技能係數如上",
+        "dagger_kid4_poison", 10, "damage_coef", {74,77,79,82,84,86,89,91,94,96}, "", {"匕首"}, 4},
+    {"dagger_kid4_toxin", "淬毒",
+        "蝮蛇的基本功，造成致命威脅。將自身的「致命暗殺」更改為「致命暗殺(毒)」，附上嚴重的毒屬性反應——"
+        "改成造成毒屬性傷害，每級額外給予「致命暗殺」+1%~10%技能係數",
+        "dagger_kid4_poison", 10, "buff_pct", {1,2,3,4,5,6,7,8,9,10}, "", {}},
+    {"dagger_kid4_poisonplus", "飛毒殺+",
+        "自身感悟研發的技能，造成額外毒屬性傷害。每下攻擊時，像額外的攻擊技能一樣用自己的係數(12%~120%，每級+12%)"
+        "多追加一下毒傷害，主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼（跟夜使者的飛毒殺不共用技能書）",
+        "dagger_kid4_poison", 10, "buff_pct", {12,24,36,48,60,72,84,96,108,120}, "", {}},
+    {"dagger_kid4_rain", "毒雨",
+        "將手中特製的毒瓶丟出至空中後投擲小刀擊破，使敵人全部淋到你的特製毒藥。使目標變成弱毒（全隊共享，誰有點都算）；"
+        "另外自己造成的毒屬性傷害額外 ×1.02~1.10（每級+0.02，跟毒藥瓶等其他毒屬性倍率的效果為加算、不是乘算）",
+        "dagger_kid4_poison", 5, "buff_pct", {1.02,1.04,1.06,1.08,1.10}, "", {}},
+
+    // 四轉：神偷(dagger_kid，選無名劍媒介) → 暗夜行者 專屬技能
+    {"dagger_kid4_sword_poison", "飛毒殺",
+        "從用毒天才那裡偷取到的技藝，造成毒屬性傷害。每下攻擊時，像額外的攻擊技能一樣用自己的係數(6%~30%，每級+6%)"
+        "多追加一下毒傷害，主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼",
+        "dagger_kid4_sword", 5, "buff_pct", {6,12,18,24,30}, "", {}},
+    {"dagger_kid4_sword_fatal", "致命暗殺",
+        "一心一意以奪走敵人生命為目標領悟的技能，彷彿揮出的每一刀都是生命的最後一刀。快速對敵人造成四下傷害，技能係數如上",
+        "dagger_kid4_sword", 10, "damage_coef", {74,77,79,82,84,86,89,91,94,96}, "", {"匕首"}, 4},
+    {"dagger_kid4_sword_followup", "補刀",
+        "專業的殺手，不會放跑任何一具屍體。在「致命暗殺」結束後，額外造成一擊不吃爆擊傷害的痛擊，技能係數如上",
+        "dagger_kid4_sword", 10, "buff_pct", {110,120,130,140,150,160,170,180,190,200}, "", {}},
+    {"dagger_kid4_sword_taunt", "挑釁",
+        "你多屌。冒險時經驗值／金錢掉落額外 ×1.03~1.30（每級+0.03）",
+        "dagger_kid4_sword", 10, "buff_pct", {1.03,1.06,1.09,1.12,1.15,1.18,1.21,1.24,1.27,1.30}, "", {}},
 };
 
 static const MapleSkillDef* maple_find_skill(const std::string& key) {
@@ -610,13 +697,18 @@ static int maple_sp_spent(const MapleCharacter& c) {
 }
 static int maple_sp_unspent(const MapleCharacter& c) { return maple_sp_total(c) - maple_sp_spent(c); }
 
-// 四轉：三轉職業key → 該職業專屬四轉技能組的job key（還沒設計的職業回傳空字串，只會看到通用的「job4」那組）
-static std::string maple_job4_class_key(const std::string& job3) {
+// 四轉：三轉職業(含角色) → 該職業專屬四轉技能組的job key（還沒設計的職業回傳空字串，只會看到通用的「job4」那組）
+// 神偷(dagger_kid)比較特別：同一個三轉職業依四轉媒介(job4_medium)分成兩個不同的四轉技能組
+static std::string maple_job4_class_key(const MapleCharacter& c) {
+    const std::string& job3 = c.job;
     if (job3 == "xbow_ranger") return "xbow_ranger4";
     if (job3 == "ranger")      return "ranger4";
     if (job3 == "crusader")    return "crusader4";
     if (job3 == "knight")      return "knight4";
     if (job3 == "il_wizard")   return "il_wizard4";
+    if (job3 == "bishop")      return "bishop4";
+    if (job3 == "dart_kid")    return "dart_kid4";
+    if (job3 == "dagger_kid")  return (c.job4_medium == "etc_nameless_sword") ? "dagger_kid4_sword" : "dagger_kid4_poison";
     return "";
 }
 // 四轉技能組的顯示名稱（給技能頁分組標題、下拉選單用）
@@ -626,6 +718,10 @@ static std::string maple_job4_class_name(const std::string& key) {
     if (key == "crusader4")    return "英雄";
     if (key == "knight4")      return "聖騎士";
     if (key == "il_wizard4")   return "元素魔導士";
+    if (key == "bishop4")      return "主教";
+    if (key == "dart_kid4")    return "夜使者";
+    if (key == "dagger_kid4_poison") return "蝮蛇";
+    if (key == "dagger_kid4_sword")  return "暗夜行者";
     return key;
 }
 
@@ -643,7 +739,7 @@ static std::vector<std::string> maple_visible_skill_jobs(const MapleCharacter& c
     }
     if (c.job4_stage >= 4) {
         out.push_back("job4"); // 四轉：所有職業共用的「女神祝福」
-        std::string k = maple_job4_class_key(c.job);
+        std::string k = maple_job4_class_key(c);
         if (!k.empty()) out.push_back(k); // 四轉：該職業專屬技能組
     }
     return out;
@@ -1051,8 +1147,9 @@ static const std::vector<MapleCompanionBuffDef> MAPLE_COMPANION_BUFFS = {
     {"knight_magic_break", "魔防消除", "總傷害 +10%（魔防消除滿級效果的一半，只有法師系可以租借，只在冒險生效）", 260000, true},
     {"snow_crystal",       "飄雪結晶", "攻擊力 +20（固定值，加的是攻擊力不是傷害%，只在冒險生效）",    60000,  false},
     {"crusader_encourage", "激勵",     "首領傷害 +10%、攻擊力 +5（激勵滿級效果的一半，首領傷害只在突襲首領生效，其餘效果只在冒險生效）", 260000, false},
-    {"xbow_ranger4_crit",  "會心之眼", "攻擊技能係數額外 +40%（會心之眼滿級效果的一半，只在冒險生效）", 300000, false},
+    {"xbow_ranger4_crit",  "會心之眼", "攻擊技能係數額外 +30%、爆擊傷害+10%、爆擊機率+5%（會心之眼滿級效果的一半，只在冒險生效）", 300000, false},
     {"xbow_ranger4_speed", "最終極速", "自身攻速額外+1階（最終極速滿級隊友效果的一半，只在冒險生效）", 260000, false},
+    {"il_wizard4_resist_hell", "抗擊地獄", "地圖本身已有屬性弱點標記時，屬性攻擊額外+12.5%傷害（抗擊地獄滿級效果的一半，只在冒險生效）", 280000, false},
 };
 // 擁有者帳號（NOTIFY_USER_ID）租借假人夥伴免費
 static bool maple_companion_is_free(dpp::snowflake uid) {
@@ -1063,10 +1160,20 @@ static const MapleCompanionBuffDef* maple_find_companion_buff(const std::string&
     return nullptr;
 }
 // 這個角色現在能不能選某個假人buff（職業限制；魔防消除只有法師系）
+// 假人租借門檔：這個companion buff背後的技能是哪個轉職層級，決定要等級幾才能租借——
+// 四轉(job4)技能需要110級、三轉技能需要60級，二轉/一轉/沒有對應技能(例如飄雪結晶)不限等級
+static int maple_companion_min_level(const std::string& key) {
+    const MapleSkillDef* sd = maple_find_skill(key);
+    if (!sd) return 0;
+    const MapleJobDef* j = maple_find_job(sd->job);
+    if (!j) return 110; // job4類key(xbow_ranger4/il_wizard4/...)不在MAPLE_JOBS裡，代表是四轉技能
+    return j->tier == 3 ? 60 : 0;
+}
 static bool maple_companion_buff_allowed(const MapleCharacter& c, const std::string& key) {
     const MapleCompanionBuffDef* b = maple_find_companion_buff(key);
     if (!b) return false;
     if (b->mage_only && maple_base_job(c) != "mage") return false;
+    if (c.level < maple_companion_min_level(key)) return false;
     return true;
 }
 // 某個假人buff的到期時間（沒買過＝0）
@@ -1116,15 +1223,24 @@ static double maple_companion_encourage_override(const MapleCharacter& c) {
     const MapleCompanionBuffDef* b = maple_companion_active(c);
     return (b && b->key == "crusader_encourage") ? 10.0 : -1.0;
 }
-// 冒險用：會心之眼租借時的覆寫「數值」（滿級80%的一半＝+40%；這裡傳的是數值不是等級，見 maple_crit_eye_own_value 的註解）
+// 冒險用：會心之眼租借時的覆寫「等級」（滿級10的一半＝5級，對應係數+30%／爆擊傷害+10%／爆擊機率+5%）
 static double maple_companion_crit_eye_override(const MapleCharacter& c) {
     const MapleCompanionBuffDef* b = maple_companion_active(c);
-    return (b && b->key == "xbow_ranger4_crit") ? 40.0 : -1.0;
+    return (b && b->key == "xbow_ranger4_crit") ? 5.0 : -1.0;
 }
 // 冒險用：最終極速租借時的「虛擬等級」覆寫值（傳給 maple_final_velocity_team_stages，2級對應1階，是滿級隊友2階的一半）
 static double maple_companion_fv_override(const MapleCharacter& c) {
     const MapleCompanionBuffDef* b = maple_companion_active(c);
     return (b && b->key == "xbow_ranger4_speed") ? 2.0 : 0.0;
+}
+// 冒險用：抗擊地獄租借時的「虛擬等級」覆寫值（滿級5的一半＝2.5），跟自己實際投資的等級取較高（見 maple_adv_resist_hell_lvl）
+static double maple_companion_resist_hell_override(const MapleCharacter& c) {
+    const MapleCompanionBuffDef* b = maple_companion_active(c);
+    return (b && b->key == "il_wizard4_resist_hell") ? 2.5 : 0.0;
+}
+// 冒險用：目前可用的抗擊地獄等級＝自己投資的等級跟租借假人取較高（冒險沒有「隊伍」概念，不能像突襲/野王那樣掃全隊最高）
+static double maple_adv_resist_hell_lvl(const MapleCharacter& c) {
+    return std::max((double)maple_skill_level(c, "il_wizard4_resist_hell"), maple_companion_resist_hell_override(c));
 }
 
 // ─── 技能點數投入的等級限制 ─────────────────────────────────────────────────
@@ -1200,6 +1316,27 @@ static const std::vector<MapleSkillBookDef> MAPLE_SKILL_BOOKS = {
     {"knight4_shockwave",      "etc_book_shockwave"},
     {"knight4_divine_strike",  "etc_book_divine_strike"},
     {"knight4_shield_mastery", "etc_book_shield_mastery"},
+    {"il_wizard4_resist_hell",       "etc_book_resist_hell"},
+    {"il_wizard4_firestorm",         "etc_book_firestorm"},
+    {"il_wizard4_lightning_needle",  "etc_book_lightning_needle"},
+    {"il_wizard4_freeze",            "etc_book_freeze"},
+    {"bishop4_wrath",                "etc_book_wrath", "etc_book_wrath15", 55.0, "etc_book_wrath20", 30.0}, // 滿級20，超過15要20書
+    {"bishop4_purify",               "etc_book_purify"},
+    {"bishop4_revive",               "etc_book_revive"},
+    {"bishop4_shield",               "etc_book_bishop_shield"},
+    {"bishop4_grace",                "etc_book_grace"},
+    {"dart_kid4_triple",             "etc_book_triple", "etc_book_triple15", 55.0}, // 滿級15，超過10要15書
+    {"dart_kid4_taunt",              "etc_book_taunt"},
+    {"dart_kid4_poison",             "etc_book_poison_kill"}, // 夜使者/暗夜行者的飛毒殺共用同一本書（飛毒殺+才是另一本）
+    {"dart_kid4_invis",              "etc_book_invis"},
+    {"dagger_kid4_fatal",            "etc_book_fatal"},
+    {"dagger_kid4_toxin",            "etc_book_toxin"},
+    {"dagger_kid4_poisonplus",       "etc_book_poisonplus"},
+    {"dagger_kid4_rain",             "etc_book_rain"},
+    {"dagger_kid4_sword_poison",     "etc_book_poison_kill"}, // 跟夜使者的飛毒殺共用同一本書
+    {"dagger_kid4_sword_fatal",      "etc_book_fatal"}, // 跟蝮蛇的致命暗殺共用同一本書
+    {"dagger_kid4_sword_followup",   "etc_book_followup"},
+    {"dagger_kid4_sword_taunt",      "etc_book_taunt"}, // 跟夜使者的挑釁共用同一本書
 };
 static const MapleSkillBookDef* maple_find_skill_book(const std::string& skill_key) {
     for (auto& b : MAPLE_SKILL_BOOKS) if (b.skill_key == skill_key) return &b;
@@ -1228,7 +1365,7 @@ static bool maple_skill_unlockable(const MapleCharacter& c, const MapleSkillDef&
     bool tier_ok;
     if (sd.job == "beginner") tier_ok = true;
     // 四轉：完成「上交方塊濃縮液」且總共投入至少116點技能點才能點（通用的job4，或自己三轉職業專屬的那組）
-    else if (sd.job == "job4" || sd.job == maple_job4_class_key(c.job))
+    else if (sd.job == "job4" || sd.job == maple_job4_class_key(c))
         tier_ok = c.job4_stage >= 4 && maple_sp_spent(c) >= MAPLE_TIER4_UNLOCK_TOTAL_SP;
     else if (maple_skill_is_tier3(sd))
         tier_ok = maple_job_of(c).tier == 3 && maple_tier2_sp_spent(c) >= MAPLE_TIER3_UNLOCK_TIER2_SP;
@@ -1314,6 +1451,10 @@ static bool maple_meets_requirement(const MapleCharacter& c, const MapleItemDef&
     // 一轉/當前職業/（三轉角色）二轉基準職業，三種都比對，確保三轉之後不會突然不能裝備
     if (!item.job_req.empty() && maple_base_job(c) != item.job_req && maple_job_of(c).key != item.job_req
         && maple_tier2_base_job(c) != item.job_req) return false;
+    // 毒藥瓶：神偷轉職四轉時選了毒之菇媒介（蝮蛇）才能裝備，不是整個神偷職業都能用（另一個分支暗夜行者不能用）
+    if (item.key == "oh_poison_vial_120" && (c.job != "dagger_kid" || c.job4_medium != "etc_poison_shroom")) return false;
+    // 蝮蛇轉職後，舊神偷線的雙刀被毒藥瓶取代，不能再裝備
+    if (item.key.rfind("oh_dualblade", 0) == 0 && c.job == "dagger_kid" && c.job4_medium == "etc_poison_shroom") return false;
     if (!item.offhand_wtypes.empty()) {
         std::string wt = maple_weapon_type(c);
         bool ok = false;
@@ -1393,31 +1534,36 @@ static double maple_job_dmg_pct_bonus(const MapleCharacter& c) {
     else if (c.knight4_enchant_choice == "knight4_holy_enchant") pct += maple_buff_value(c, "knight4_holy_enchant"); // 每級+2%，滿級+20%
     return pct / 100.0;
 }
-// 「會心之眼」系列：每個四轉職業各自有一份同名同效果的技能（目前：狙擊手線 xbow_ranger4_crit、遊俠線 ranger4_crit、
-// 冰雷魔導士線 il_wizard4_crit），每級讓「目前使用的攻擊技能」係數本身 +8 個百分點（滿級+80%），不算在
-// maple_job_dmg_pct_bonus 那個「最終傷害乘區」裡；另外每級也讓爆擊傷害+2%（滿級+20%，見 maple_crit_eye_dmg_bonus_pct）。
+// 「會心之眼」系列：每個四轉職業各自有一份同名同效果的技能（目前：狙擊手線 xbow_ranger4_crit、遊俠線 ranger4_crit），
+// 三個效果都跟「等級」直接掛鉤（不再是技能係數式的 value×8）：技能係數+6%/級(滿級+60%)、爆擊傷害+2%/級(滿級+20%)、
+// 爆擊機率+1%/級(滿級+10%)；係數那塊不算在 maple_job_dmg_pct_bonus 那個「最終傷害乘區」裡。
 // 之後每設計一個職業、如果也有這個技能，就把 key 加進這個列表。
 static const std::vector<std::string>& maple_crit_eye_skill_keys() {
-    static const std::vector<std::string> KEYS = {"xbow_ranger4_crit", "ranger4_crit", "il_wizard4_crit"};
+    static const std::vector<std::string> KEYS = {"xbow_ranger4_crit", "ranger4_crit"};
     return KEYS;
 }
-// 回傳的是「數值」（已經是 level×8 的%，跟 maple_buff_value 的單位一致），不是等級——
-// 因為 crit_eye_override 也是從 maple_buff_value／team_skill_max_locked 拿到的數值，兩邊單位要對齊，
-// 不然會變成數值又被誤當等級再乘一次 8（之前真的因為這樣多算了快10倍，拿實際王的DPM測出來才抓到）。
+// 回傳的是「等級」（0~10；MAPLE_SKILLS裡這兩個技能的values就是{1,2,...,10}，跟maple_buff_value同一個數字，
+// 這樣team_skill_max_locked取隊伍最高時才會拿到正確的等級，不需要另外換算單位）
 static double maple_crit_eye_own_value(const MapleCharacter& c) {
     double best = 0.0;
     for (auto& k : maple_crit_eye_skill_keys()) best = std::max(best, maple_buff_value(c, k));
     return best;
 }
 // 魔力強化：每級讓「魔力爪」的技能係數本身 +10 個百分點（滿級230%+100%=330%），只在目前選用魔力爪時生效
-// crit_eye_override：首領突襲戰／野外首領團隊用，隊伍裡（含假人夥伴）會心之眼的最高數值，一般情境不傳就是自己的數值
+// crit_eye_override：首領突襲戰／野外首領團隊用，隊伍裡（含假人夥伴）會心之眼的最高等級，一般情境不傳就是自己的等級
 static double maple_skill_coef_bonus_pct(const MapleCharacter& c, const std::string& skill_key,
                                          double crit_eye_override = -1.0) {
     double bonus = 0.0;
     if (skill_key == "magic_claw") bonus += maple_skill_level(c, "mana_boost_ice") * 10.0;
+    // 凝冰結凍（元素魔導士四轉）：自己使用冰屬性技能（魔力爪／冰雷合擊）時，技能係數額外+10%/級
+    if (skill_key == "magic_claw" || skill_key == "il_wizard_combo")
+        bonus += maple_skill_level(c, "il_wizard4_freeze") * 10.0;
+    // 淬毒（蝮蛇四轉）：致命暗殺技能係數額外+1~10%/級
+    if (skill_key == "dagger_kid4_fatal")
+        bonus += maple_skill_level(c, "dagger_kid4_toxin") * 1.0;
     double crit_eye = maple_crit_eye_own_value(c);
     if (crit_eye_override > crit_eye) crit_eye = crit_eye_override;
-    bonus += crit_eye;
+    bonus += crit_eye * 6.0; // 會心之眼：技能係數+6%/級，滿級+60%
     return bonus;
 }
 // 二轉／三轉職業技能對「攻擊力」的固定加成（魔力強化／天使祝福／續能激發／鬥氣集中／激勵）
@@ -1470,6 +1616,11 @@ static int64_t maple_combat_wpn_atk(const MapleCharacter& c, double angel_overri
 // 電閃雷鳴：滿5級後，「冰雷合擊」這招額外多打一次（hits×2）；只認冰雷合擊，改用魔力爪就沒有這個加成
 static int maple_effective_hits(const MapleCharacter& c, const MapleSkillDef& sd) {
     if (sd.key == "il_wizard_combo" && maple_skill_maxed(c, "il_wizard_thunder")) return sd.hits * 2;
+    // 雷針：1~5級打2下，6~10級打3下
+    if (sd.key == "il_wizard4_lightning_needle") {
+        int lvl = maple_skill_level(c, sd.key);
+        return lvl >= 6 ? 3 : 2;
+    }
     return sd.hits;
 }
 // 主屬性係數（武器係數）：職業本身的係數 ＋ 身上裝備的額外加成（例如竹刀 +1.0）
@@ -1529,6 +1680,61 @@ static void maple_deathmark_extra_dmg(const MapleCharacter& c, double angel_over
     double pct_bonus = 1.0 + maple_job_dmg_pct_bonus(c);
     extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
     extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
+}
+// 毒雨（四轉，蝮蛇線）：自己造成的毒屬性傷害額外 ×1.02~1.10，轉成等效的加法%
+static double maple_rain_bonus_pct(const MapleCharacter& c) {
+    double v = maple_buff_value(c, "dagger_kid4_rain");
+    return v > 0 ? (v - 1.0) * 100.0 : 0.0;
+}
+// 蝮蛇專屬：目前「主攻擊技能」算不算毒屬性（淬毒生效中的致命暗殺才算，落葉斬／沒點淬毒的致命暗殺都不算）
+static bool maple_viper_main_atk_is_poison(const MapleCharacter& c) {
+    return c.adv_atk_skill == "dagger_kid4_fatal" && maple_skill_level(c, "dagger_kid4_toxin") > 0;
+}
+// 蝮蛇專屬：毒屬性傷害的加成%——毒藥瓶+5%、毒雨自己+2~10%、目標被毒雨變成弱毒再+50%，三者加算、不是相乘
+// （target_weak：冒險沒有隊伍概念，傳自己的毒雨投資；打王/突襲傳隊伍最高，見呼叫端）
+static double maple_viper_poison_mult_pct(const MapleCharacter& c, bool target_weak) {
+    double pct = 0.0;
+    if (maple_equipped_key(c, "offhand") == "oh_poison_vial_120") pct += 5.0; // 毒藥瓶
+    pct += maple_rain_bonus_pct(c); // 毒雨：自己造成的額外%
+    if (target_weak) pct += 50.0;  // 毒雨：目標被變成弱毒
+    return pct;
+}
+// 飛毒殺／飛毒殺+（四轉，夜使者線／蝮蛇線）：跟閃。索命同一種「額外一下」寫法，但不限首領戰，冒險/打王都有效；
+// 用自己的係數乘基礎攻擊力，主技能打幾下就跟著追加幾下；不吃會心之眼。飛毒殺+是毒屬性，額外吃毒藥瓶/毒雨加成，飛毒殺(夜使者)不吃
+static void maple_poison_extra_dmg(const MapleCharacter& c, double angel_override, int extra_wpn_atk,
+                                    double encourage_override, bool target_weak, double& extra_min, double& extra_max) {
+    extra_min = extra_max = 0.0;
+    std::string key = "dart_kid4_poison";
+    int lvl = maple_skill_level(c, key);
+    if (lvl <= 0) { key = "dagger_kid4_poisonplus"; lvl = maple_skill_level(c, key); }
+    if (lvl <= 0) { key = "dagger_kid4_sword_poison"; lvl = maple_skill_level(c, key); }
+    if (lvl <= 0) return;
+    const MapleSkillDef* sd = maple_find_skill(key);
+    if (!sd || lvl > (int)sd->values.size()) return;
+    double coef = sd->values[lvl - 1];
+    const MapleSkillDef* main_sd = maple_current_atk_skill(c);
+    int hits = main_sd ? maple_effective_hits(c, *main_sd) : 1;
+    double pct_bonus = 1.0 + maple_job_dmg_pct_bonus(c);
+    if (key == "dagger_kid4_poisonplus") pct_bonus *= (1.0 + maple_viper_poison_mult_pct(c, target_weak) / 100.0);
+    extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
+    extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
+}
+// 補刀（暗夜行者四轉）：致命暗殺結束後，額外一擊「不吃爆擊傷害」的痛擊(110~200%)，只有一下（不隨主技能下數增加）。
+// 呼叫端算完min/max_dmg後還會統一乘上(1+crit_p)的期望值，這裡先把這一下除以(1+crit_p)中和掉，
+// 這樣加總完再被乘一次(1+crit_p)，剛好還原成不吃爆擊加成的原始數值
+static void maple_followup_extra_dmg(const MapleCharacter& c, double angel_override, int extra_wpn_atk,
+                                      double encourage_override, double crit_p, double& extra_min, double& extra_max) {
+    extra_min = extra_max = 0.0;
+    if (c.adv_atk_skill != "dagger_kid4_sword_fatal") return;
+    int lvl = maple_skill_level(c, "dagger_kid4_sword_followup");
+    if (lvl <= 0) return;
+    const MapleSkillDef* sd = maple_find_skill("dagger_kid4_sword_followup");
+    if (!sd || lvl > (int)sd->values.size()) return;
+    double coef = sd->values[lvl - 1];
+    double pct_bonus = 1.0 + maple_job_dmg_pct_bonus(c);
+    double denom = std::max(1e-6, 1.0 + crit_p);
+    extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * pct_bonus / denom;
+    extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * pct_bonus / denom;
 }
 
 // 戰鬥用（冒險/野王/突襲傷害計算）：攻擊力是一個範圍：最大＝主屬性係數全開；
@@ -1940,12 +2146,18 @@ static const std::vector<MapleAdvRegionDef> MAPLE_ADV_REGIONS = {
     {"dragon_lair_ruins",    "遭破壞的龍之巢穴", 100, true, {"幼年龍",     68000,  3800, 5360,  8210,  750}},
     {"butterfly_forest1",    "蝴蝶精的森林1",   105, true, {"光明妖精",   78000,  4200, 6140,  9110,  200}},
     {"dead_dragon_lair",     "死龍巢穴",        110, true, {"化石龍長老", 85000,  4750, 5600,  8450,  810}, {"priest"}, 1.5},
-    {"central_road2",        "中央路2",         115, true, {"變身垃圾桶", 110800, 5510, 6500,  11800, 930}},
-    {"forgotten_road5",      "忘卻之路V",   120, true, {"忘卻的守護隊長", 141000, 7060, 8000, 10000, 1060}, {"icelightning"}, 1.5},
-    {"ghost_ship6",          "幽靈船6",         130, true, {"幽靈船員",   152360, 7710, 7800,  13000, 1080}, {"priest"}, 1.5},
-    {"ghost_ship2",          "幽靈船2",         130, true, {"幽靈清潔工", 149760, 7510, 7458,  12111, 1070}, {"icelightning"}, 1.5},
-    {"uru_city_gate",        "烏魯城入口",      135, true, {"狂暴者",     167950, 8620, 8500,  13620, 1130}},
-    {"uru_manor2",           "烏魯莊園II",      140, true, {"維壯",       173140, 8660, 9200,  13980, 1150}},
+    {"central_road2",        "中央路2",         115, true, {"變身垃圾桶", 110800, 5510, 6500,  11800, 930}, {}, 1.0, 1.0, "", 0,
+        {{"etc_book_fatal",0.5},{"etc_book_rain",0.5},{"etc_book_revive",1.0}}},
+    {"forgotten_road5",      "忘卻之路V",   120, true, {"忘卻的守護隊長", 141000, 7060, 8000, 10000, 1060}, {"icelightning"}, 1.5, 1.0, "", 0,
+        {{"etc_book_firestorm",1.0},{"etc_book_toxin",1.0},{"etc_book_invis",1.0}}},
+    {"ghost_ship6",          "幽靈船6",         130, true, {"幽靈船員",   152360, 7710, 7800,  13000, 1080}, {"priest"}, 1.5, 1.0, "", 0,
+        {{"etc_book_firestorm",0.5},{"etc_book_bishop_shield",0.5},{"etc_book_invis",0.5},{"etc_book_followup",1.0}}},
+    {"ghost_ship2",          "幽靈船2",         130, true, {"幽靈清潔工", 149760, 7510, 7458,  12111, 1070}, {"icelightning"}, 1.5, 1.0, "", 0,
+        {{"etc_book_freeze",0.5},{"etc_book_poisonplus",0.5},{"etc_book_purify",0.5},{"etc_book_taunt",1.0}}},
+    {"uru_city_gate",        "烏魯城入口",      135, true, {"狂暴者",     167950, 8620, 8500,  13620, 1130}, {}, 1.0, 1.0, "", 0,
+        {{"etc_book_holy_enchant",0.5},{"etc_book_grace",0.5},{"etc_book_shockwave",0.5}}},
+    {"uru_manor2",           "烏魯莊園II",      140, true, {"維壯",       173140, 8660, 9200,  13980, 1150}, {}, 1.0, 1.0, "", 0,
+        {{"etc_book_wrath",0.5},{"etc_book_toxin",0.5},{"etc_book_resist_hell",0.5},{"etc_book_poison_kill",1.0}}},
     // 140等後的三張新圖，掉落四轉技能的母書（每小時機率%，一次結算最多掉一本）
     {"griffin_highland",     "新葉城高地",      150, true, {"獅鷲獸",     257000, 8660, 10500, 14510, 1235}, {}, 1.0, 1.0, "", 0,
         {{"etc_book_divine_strike",0.5},{"etc_book_final_velocity",0.5},{"etc_book_xbow_snipe",0.5},
@@ -2028,15 +2240,21 @@ static int maple_eff_rest_sec(const MapleCharacter& c) {
     if (xb2_lvl > 0) v = std::max(0.0, v * (1.0 - xb2_lvl * 0.10));
     return (int)llround(v);
 }
-// 會心之眼：除了技能係數+8%/級那層（見 maple_skill_coef_bonus_pct），滿級還讓爆擊傷害從200%提升到220%（每級+2%，滿級+20%）。
-// crit_eye_override 傳的是「數值」不是等級，跟 maple_crit_eye_own_value 同一個單位（0~80）
+// 會心之眼：除了技能係數+6%/級那層（見 maple_skill_coef_bonus_pct），每級還讓爆擊傷害+2%（滿級+20%，200%→220%）。
+// crit_eye_override 傳的是「等級」不是數值，跟 maple_crit_eye_own_value 同一個單位（0~10）
 static double maple_crit_eye_dmg_bonus_pct(const MapleCharacter& c, double crit_eye_override = -1.0) {
     double v = maple_crit_eye_own_value(c);
     if (crit_eye_override > v) v = crit_eye_override;
-    return v / 4.0; // 80(滿級數值)/4=20%
+    return v * 2.0; // 每級+2%，滿級(10)+20%
+}
+// 會心之眼：每級額外讓爆擊機率+1%（滿級+10%），跟技能係數/爆擊傷害是同一個等級算出來的第三個效果
+static double maple_crit_eye_rate_bonus_pct(const MapleCharacter& c, double crit_eye_override = -1.0) {
+    double v = maple_crit_eye_own_value(c);
+    if (crit_eye_override > v) v = crit_eye_override;
+    return v * 1.0; // 每級+1%，滿級(10)+10%
 }
 // 爆擊平均加成倍率（霸王箭／強力投擲／天使祝福／會心之眼）：爆擊率 p、爆擊 (2+會心之眼加成) 倍傷害 → 平均 = 1 + p×(1+會心之眼加成)
-// angel_override：同上，首領突襲戰用的隊伍最高天使祝福等級；crit_eye_override：隊伍裡會心之眼的最高數值
+// angel_override：同上，首領突襲戰用的隊伍最高天使祝福等級；crit_eye_override：隊伍裡會心之眼的最高等級
 // 雷針（元素魔導士四轉）：必定爆擊，選用時直接把爆擊率鎖定100%
 static double maple_crit_avg_mult(const MapleCharacter& c, double angel_override = -1.0, double crit_eye_override = -1.0) {
     double angel_lvl = maple_skill_level(c, "angel_blessing");
@@ -2044,7 +2262,9 @@ static double maple_crit_avg_mult(const MapleCharacter& c, double angel_override
     double crit_pct = maple_buff_value(c, "eagle_eye")     // 每級 4% → 滿級 40%
                      + maple_buff_value(c, "power_throw")  // 每級 5% → 滿級 50%
                      + angel_lvl * 5.0 // 每級 5% → 滿級(5級)25%
-                     + maple_buff_value(c, "xbow_ranger_scope");  // 狙擊鏡強化：每級 1% → 滿級(20級) 20%
+                     + maple_buff_value(c, "xbow_ranger_scope")  // 狙擊鏡強化：每級 1% → 滿級(20級) 20%
+                     + maple_skill_level(c, "dart_kid4_invis") // 無形標：每級+1%，滿級(5)+5%，一般冒險也生效
+                     + maple_crit_eye_rate_bonus_pct(c, crit_eye_override); // 會心之眼：每級+1%，滿級+10%
     if (c.adv_atk_skill == "il_wizard4_lightning_needle" && maple_skill_level(c, "il_wizard4_lightning_needle") > 0)
         crit_pct = 100.0; // 雷針：必定爆擊
     double crit_dmg_bonus = maple_crit_eye_dmg_bonus_pct(c, crit_eye_override) / 100.0;
@@ -2081,6 +2301,13 @@ static int maple_region_element_sign(const MapleAdvRegionDef& region, const std:
     }
     return 0;
 }
+// 這張圖本身是不是「天生」已經標了冰／火／雷弱點（給抗擊地獄的額外+25%用；聖屬性不算，抗擊地獄只對冰火雷生效）
+static bool maple_region_has_weak_tag(const MapleAdvRegionDef& region) {
+    if (region.bonus_jobs.empty() || region.bonus_mult < 1.0) return false;
+    for (auto& j : region.bonus_jobs)
+        if (j == "fire" || j == "ice" || j == "lightning" || j == "icelightning") return true;
+    return false;
+}
 // 抗擊地獄（元素魔導士四轉）：把目標對某屬性的倍率往1.5鏡像拉近，封頂1.5；完全沒有屬性資料(untagged)的目標直接拉到1.5。
 // 5級就是剛好鏡像翻轉到1.5封頂；已經≥1.5或鏡像後比原值更差的情況不會變動（這技能只會往有利的方向拉，不會拉差）。
 // 只在野王/突襲生效，是「奪走目標抗性」的團隊共享debuff，隊伍（含自己）裡誰有點都算，取最高級
@@ -2090,8 +2317,24 @@ static double maple_resist_hell_apply(double original_mult, bool untagged, doubl
     double target = untagged ? 1.5 : std::min(1.5, std::max(original_mult, 2.0 - original_mult));
     return original_mult + level * (target - original_mult) / 5.0;
 }
+// 抗擊地獄額外效果：目標本身（野王/突襲首領，或冒險地圖）已經「天生」標了冰／火／雷弱點時（聖屬性不算，不論跟你用的屬性是否相同），
+// 額外給 +5%/級、滿級+25%的屬性傷害加成，疊加在上面鏡像拉近的結果之上；目標完全沒有屬性資料（untagged）則沒有這一塊
+static double maple_resist_hell_tagged_extra_pct(bool tagged, double level) {
+    if (!tagged || level <= 0) return 0.0;
+    if (level > 5) level = 5;
+    return level * 5.0;
+}
+// weak_element字串是不是抗擊地獄額外+25%認列的屬性（冰/火/雷；聖不算）
+static bool maple_weak_element_counts_for_resist_hell(const std::string& weak_element) {
+    return weak_element == "fire" || weak_element == "ice" || weak_element == "lightning";
+}
+// 抗擊地獄能不能對這個「攻擊者自己」的屬性生效：只有冰/火/雷算，聖完全不吃（鏡像拉近跟+25%額外都沒有）
+static bool maple_resist_hell_elem_eligible(const std::string& element) {
+    return element == "fire" || element == "ice" || element == "lightning";
+}
 // 騎士附魔對首領的克制加成：首領若標了對應的屬性弱點（weak_element），選中那個附魔的人額外±5%/級（滿級±50%，
 // 弱點是+、首領目前還沒有"強屬性"的設計所以不會是負的）；resist_hell_lvl：隊伍裡抗擊地獄最高等級，會把結果往1.5拉近
+// （聖光附魔完全不吃抗擊地獄，不管是鏡像拉近還是地圖/王已標記的+25%都沒有，只有冰/火/雷附魔才吃得到）
 static double maple_knight_enchant_boss_bonus_pct(const MapleCharacter& c, const std::string& weak_element,
                                                   double resist_hell_lvl = 0.0) {
     if (c.job != "knight") return 0.0;
@@ -2099,21 +2342,62 @@ static double maple_knight_enchant_boss_bonus_pct(const MapleCharacter& c, const
     if (!maple_knight_enchant_lookup(c.knight4_enchant_choice, skill_key, element)) return 0.0;
     bool matched = !weak_element.empty() && weak_element == element;
     double own_mult = matched ? 1.0 + maple_skill_level(c, skill_key) * 5.0 / 100.0 : 1.0;
+    if (!maple_resist_hell_elem_eligible(element)) return (own_mult - 1.0) * 100.0;
     double final_mult = maple_resist_hell_apply(own_mult, !matched, resist_hell_lvl);
-    return (final_mult - 1.0) * 100.0;
+    return (final_mult - 1.0) * 100.0 + maple_resist_hell_tagged_extra_pct(maple_weak_element_counts_for_resist_hell(weak_element), resist_hell_lvl);
+}
+// 元素魔導士攻擊技能屬性對照：火焰風暴=fire、雷針=lightning、魔力爪／冰雷合擊=ice（凝冰結凍只是加成係數，不影響屬性判定）
+static std::string maple_il_wizard_atk_element(const std::string& atk_skill) {
+    if (atk_skill == "il_wizard4_firestorm") return "fire";
+    if (atk_skill == "il_wizard4_lightning_needle") return "lightning";
+    if (atk_skill == "magic_claw" || atk_skill == "il_wizard_combo") return "ice";
+    return "";
+}
+// 元素魔導士打王時的屬性克制：王的屬性弱點正好匹配目前使用的攻擊技能屬性時，不分等級直接吃滿×1.5（跟騎士附魔的±5%/級不同，
+// 魔導士的技能本身就綁死單一屬性，沒有「投入等級」這個變數可以拿來做漸進式加成）；resist_hell_lvl同樣會把沒打中/無屬性王的倍率往1.5拉近
+static double maple_il_wizard_boss_weak_bonus_pct(const MapleCharacter& c, const std::string& weak_element,
+                                                  double resist_hell_lvl = 0.0) {
+    if (c.job != "il_wizard") return 0.0;
+    std::string element = maple_il_wizard_atk_element(c.adv_atk_skill);
+    if (element.empty()) return 0.0;
+    bool matched = !weak_element.empty() && weak_element == element;
+    double own_mult = matched ? 1.5 : 1.0;
+    double final_mult = maple_resist_hell_apply(own_mult, !matched, resist_hell_lvl);
+    return (final_mult - 1.0) * 100.0 + maple_resist_hell_tagged_extra_pct(maple_weak_element_counts_for_resist_hell(weak_element), resist_hell_lvl);
+}
+// 冒險用：抗擊地獄的額外+25%（地圖本身已有冰/火/雷弱點標記時才生效，聖不算），自己投資或租借假人取較高等級
+static double maple_adv_resist_hell_extra_mult(const MapleCharacter& c, const MapleAdvRegionDef& region) {
+    return 1.0 + maple_resist_hell_tagged_extra_pct(maple_region_has_weak_tag(region), maple_adv_resist_hell_lvl(c)) / 100.0;
 }
 // 騎士附魔（四選一：火/冰/雷屬性附魔／聖光附魔）：在對應屬性的弱點地圖額外吃一層獨立乘區+5%/級，跟 maple_job_dmg_pct_bonus
 // 那層不分地區的加成是分開算的兩層乘區，只在冒險生效。火/冰/雷屬性附魔在強屬性地圖同樣-5%/級；聖光附魔目前只設計了弱點加成，
 // 還沒有對稱的「強聖」懲罰（現在也還沒有任何強聖的地圖，等真的設計出來再確認是否要對稱扣）。
-// 冒險沒有「抗擊地獄」（那個是野王/突襲限定），所以這裡不用管鏡像拉1.5那套
+// 冰/火/雷附魔吃得到抗擊地獄：就算地圖原本沒有任何屬性標記（甚至是「強屬性」地圖），抗擊地獄也能把它拉成/變成弱點，
+// 跟打王同一套鏡像公式，滿級直接封頂×1.5，地圖本身已經有標記再疊一層+5%/級的額外加成；聖光附魔完全不吃抗擊地獄這兩塊
 static double maple_knight_enchant_region_mult(const MapleCharacter& c, const MapleAdvRegionDef& region) {
     if (c.job != "knight") return 1.0;
     std::string skill_key, element;
     if (!maple_knight_enchant_lookup(c.knight4_enchant_choice, skill_key, element)) return 1.0;
     int sign = maple_region_element_sign(region, element);
-    if (element == "holy" && sign <= 0) return 1.0; // 聖屬性目前只有弱點加成，沒有強聖懲罰
-    if (sign == 0) return 1.0;
-    return 1.0 + sign * maple_skill_level(c, skill_key) * 5.0 / 100.0;
+    bool matched = sign > 0;
+    double own_mult = 1.0;
+    if (!(element == "holy" && sign <= 0) && sign != 0) // 聖屬性目前只有弱點加成，沒有強聖懲罰
+        own_mult = 1.0 + sign * maple_skill_level(c, skill_key) * 5.0 / 100.0;
+    if (!maple_resist_hell_elem_eligible(element)) return own_mult; // 聖光附魔：不吃抗擊地獄
+    double final_mult = maple_resist_hell_apply(own_mult, !matched, maple_adv_resist_hell_lvl(c));
+    return final_mult * maple_adv_resist_hell_extra_mult(c, region);
+}
+// 元素魔導士在冒險的屬性克制：跟騎士附魔同一套「地圖弱點標記」概念，但魔導士沒有等級可以漸進投資，打中直接吃滿×1.5，
+// 沒打中／沒有標記都是1.0（魔導士目前也沒有對應的「強屬性」怪物設計，不會被懲罰）；三個攻擊技能都是冰/火/雷，本來就吃得到抗擊地獄
+static double maple_il_wizard_region_mult(const MapleCharacter& c, const MapleAdvRegionDef& region) {
+    if (c.job != "il_wizard") return 1.0;
+    std::string element = maple_il_wizard_atk_element(c.adv_atk_skill);
+    if (element.empty()) return 1.0;
+    int sign = maple_region_element_sign(region, element);
+    bool matched = sign > 0;
+    double own_mult = matched ? 1.5 : 1.0;
+    double final_mult = maple_resist_hell_apply(own_mult, !matched, maple_adv_resist_hell_lvl(c));
+    return final_mult * maple_adv_resist_hell_extra_mult(c, region);
 }
 
 // 魔法封印對「一般怪物」的傷害加成（每級+1%，滿級10%）：只在冒險/練等場景套用，跟野外首領那組+3~30%分開算
@@ -2158,19 +2442,37 @@ static int maple_hits_to_kill_from_dist(double min_dmg, double max_dmg, double c
 }
 // 擊殺一隻怪物需要的攻擊次數（見 maple_hits_to_kill_from_dist 的估計公式與極端保護）
 static int maple_adv_hits_to_kill(const MapleCharacter& c, const MapleAdvRegionDef& region) {
+    // 天怒（主教四轉）：機制型固定傷害，不受攻擊力/爆擊/防禦/地圖加成影響，直接扣「怪物最大HP」的固定%；
+    // 但還是會受等差懲罰影響（等級落差過大時，固定傷害本身也打折）
+    if (c.adv_atk_skill == "bishop4_wrath") {
+        double pct = maple_buff_value(c, "bishop4_wrath") * maple_adv_underlevel_mult(c, region);
+        if (pct > 0) { int hits = (int)std::ceil(100.0 / pct); return hits < 1 ? 1 : hits; }
+    }
     double angel_override = maple_companion_angel_override(c);
     double encourage_override = maple_companion_encourage_override(c);
     double crit_eye_override = maple_companion_crit_eye_override(c);
     int extra_wpn_atk = maple_faction_atk_bonus(c) + maple_companion_snowcrystal_bonus(c);
     double mult = maple_adv_region_job_mult(c, region)
                  * maple_knight_enchant_region_mult(c, region) // 冰火附魔：弱冰/弱雷/弱火地圖額外一層獨立乘區
+                 * maple_il_wizard_region_mult(c, region) // 元素魔導士：攻擊屬性跟地圖弱點匹配時×1.5
                  * region.all_dmg_mult
                  * maple_adv_underlevel_mult(c, region)
                  * maple_adv_dmg_pct_bonus(c)
                  * (1.0 + maple_companion_magicbreak_pct(c) / 100.0); // 假人夥伴租借「魔防消除」
-    double min_dmg = maple_atk_power_min(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override) * mult;
-    double max_dmg = maple_atk_power_max(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override) * mult;
     double crit_p  = maple_crit_avg_mult(c, angel_override, crit_eye_override) - 1.0;
+    bool adv_rain_weak = maple_skill_level(c, "dagger_kid4_rain") > 0; // 冒險沒有隊伍概念，只看自己有沒有投資毒雨
+    double poison_extra_min = 0.0, poison_extra_max = 0.0;
+    maple_poison_extra_dmg(c, angel_override, extra_wpn_atk, encourage_override, adv_rain_weak, poison_extra_min, poison_extra_max); // 飛毒殺/飛毒殺+：額外一下毒傷害
+    double fu_extra_min = 0.0, fu_extra_max = 0.0;
+    maple_followup_extra_dmg(c, angel_override, extra_wpn_atk, encourage_override, crit_p, fu_extra_min, fu_extra_max); // 補刀：額外一下不吃爆擊
+    double main_min = maple_atk_power_min(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override);
+    double main_max = maple_atk_power_max(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override);
+    if (maple_viper_main_atk_is_poison(c)) { // 淬毒生效中的致命暗殺：額外吃毒藥瓶/毒雨加成
+        double f = 1.0 + maple_viper_poison_mult_pct(c, adv_rain_weak) / 100.0;
+        main_min *= f; main_max *= f;
+    }
+    double min_dmg = (main_min + poison_extra_min + fu_extra_min) * mult;
+    double max_dmg = (main_max + poison_extra_max + fu_extra_max) * mult;
     // 換彈加速（四轉，遊俠線）：打死上一隻怪物時，把那一下的傷害帶一部分（每級10%，滿級100%）到下一隻怪物身上。
     // 這裡沒有真的模擬「連續擊殺」的鏈式狀態，近似成：穩態下每次擊殺前，HP 池先被「上一下期望傷害 × 帶傷%」扣掉一次。
     double reload_pct = maple_buff_value(c, "ranger4_reload") / 100.0;
@@ -2179,7 +2481,9 @@ static int maple_adv_hits_to_kill(const MapleCharacter& c, const MapleAdvRegionD
         double avg_hit = (min_dmg + max_dmg) / 2.0 * (1.0 + crit_p);
         eff_hp = std::max(1.0, eff_hp - avg_hit * reload_pct);
     }
-    return maple_hits_to_kill_from_dist(min_dmg, max_dmg, crit_p, region.monster.def, eff_hp);
+    // 火焰風暴：無視防禦力
+    double eff_def = (c.adv_atk_skill == "il_wizard4_firestorm") ? 0.0 : (double)region.monster.def;
+    return maple_hits_to_kill_from_dist(min_dmg, max_dmg, crit_p, eff_def, eff_hp);
 }
 // 純攻擊時間（不含休息）
 static int64_t maple_adv_attack_secs(const MapleCharacter& c, const MapleAdvRegionDef& region) {
@@ -2212,11 +2516,18 @@ static double maple_adv_prayer_pct(const MapleCharacter& c) {
 }
 // 冒險經驗加成合計（二段跳／瘋幣炸彈／祈禱），不含限時活動與陣營（那兩個在呼叫端單獨處理）。
 // 全部用加算合併成同一個百分比，不分開乘算。
+// 挑釁（四轉，夜使者線／暗夜行者線）：冒險經驗值／金錢掉落都 ×1.03~1.30，轉成等效的加法%疊在現有的%池子裡
+static double maple_taunt_bonus_pct(const MapleCharacter& c) {
+    double v = maple_buff_value(c, "dart_kid4_taunt");
+    if (v <= 0) v = maple_buff_value(c, "dagger_kid4_sword_taunt");
+    return v > 0 ? (v - 1.0) * 100.0 : 0.0;
+}
 static double maple_adv_exp_bonus_pct(const MapleCharacter& c) {
     return maple_buff_value(c, "dart_kid_doublejump")     // 二段跳：每級 +2%
          + maple_buff_value(c, "dagger_kid_coinshield")   // 瘋幣炸彈：跟瘋幣方向相反，每級 +2%經驗
          + std::max(maple_adv_prayer_pct(c),              // 祈禱：滿級(20級) +50%
                     maple_companion_prayer_exp_pct(c))     // 假人夥伴租借「祈禱」+25%：跟自己的祈禱取高，不疊加
+         + maple_taunt_bonus_pct(c)                        // 挑釁：×1.03~1.30
          + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_EXP_PCT); // 潛能「冒險經驗收益」
 }
 // 每隻平均瘋幣，套用「群體恢復」（每級+1%）＋瘋幣護盾（每級+1%）＋藥劑精通（每級+1%）＋幸運術（每級+2%）
@@ -2229,6 +2540,7 @@ static int64_t maple_adv_coins_per_kill(const MapleCharacter& c, const MapleAdvR
                + maple_buff_value(c, "dart_kid_potion")
                + maple_buff_value(c, "dart_kid_luck")
                - coinshield_penalty
+               + maple_taunt_bonus_pct(c) // 挑釁：×1.03~1.30
                + maple_faction_coin_bonus_pct(c)
                + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_COIN_PCT); // 潛能「冒險瘋幣收益」
     double mult = 1.0 + pct / 100.0;
@@ -2675,6 +2987,19 @@ static double maple_wb_team_crit_eye_max_locked(const std::string& region_key) {
     for (auto& k : maple_crit_eye_skill_keys()) best = std::max(best, maple_wb_team_skill_max_locked(region_key, k));
     return best;
 }
+// 聖靈祈禱（主教四轉）：依照施放者自己的智力算出的實際加成數值（不是等級）——每級+0.00025%/級/點智力，滿級(10)=0.0025%/點
+static double maple_grace_prayer_value(const MapleCharacter& c) {
+    return (double)c.int_stat * maple_buff_value(c, "bishop4_grace");
+}
+// 隊伍裡每個人各自算出的聖靈祈禱數值，取最高的那個（不是取最高等級，因為還跟施放者自己的智力有關）
+static double maple_wb_team_grace_max_locked(const std::string& region_key) {
+    double best = 0.0;
+    for (auto& [uid, c] : maple_data) {
+        if (c.wb_region != region_key) continue;
+        best = std::max(best, maple_grace_prayer_value(c));
+    }
+    return best;
+}
 
 // 打贏這隻首領需要多少秒：跟冒險同一套「平均傷害＋爆擊期望」模型算完一次（不含休息，一次性戰鬥）。
 // 詛咒術／法力抗性：對首領傷害加成，直接縮短需要的攻擊次數；遇強則強／偽裝術：找到首領後可挑戰時間延長，直接縮短總耗時。
@@ -2692,6 +3017,22 @@ static int64_t maple_wb_kill_secs(const MapleCharacter& c, const MapleWbRegionDe
     double team_crit_eye = teamed ? maple_wb_team_crit_eye_max_locked(c.wb_region) : 0.0;
     double team_fv       = teamed ? maple_wb_team_skill_max_locked(c.wb_region, "xbow_ranger4_speed") : 0.0;
     double team_resist_hell = teamed ? maple_wb_team_skill_max_locked(c.wb_region, "il_wizard4_resist_hell") : 0.0;
+    double team_grace       = teamed ? maple_wb_team_grace_max_locked(c.wb_region) : 0.0;
+    bool   team_rain_weak   = teamed && maple_wb_team_skill_max_locked(c.wb_region, "dagger_kid4_rain") > 0;
+
+    // 天怒（主教四轉）：機制型固定傷害，不受攻擊力/爆擊/防禦/首領傷害加成影響，直接扣「首領最大HP」的固定%；
+    // 但還是會受等差懲罰影響（等級落差過大時，固定傷害本身也打折）
+    if (c.adv_atk_skill == "bishop4_wrath") {
+        double pct = maple_buff_value(c, "bishop4_wrath") / 1000.0 * maple_underlevel_mult(c.level, region.suggested_level);
+        if (pct > 0) {
+            int hits = (int)std::ceil(100.0 / pct);
+            int64_t secs = (int64_t)hits * maple_eff_atk_interval(c, team_haste, team_fv);
+            double time_bonus = maple_buff_value(c, "strong_berserker") + maple_buff_value(c, "strong_page")
+                               + maple_buff_value(c, "disguise_brawler");
+            if (time_bonus > 0) secs = (int64_t)std::ceil(secs * (1.0 - std::min(70.0, time_bonus) / 100.0));
+            return secs < 1 ? 1 : secs;
+        }
+    }
 
     // 刺客／俠盜的詛咒術視為同一個技能，不疊加，全隊只取最高
     double boss_dmg_bonus = std::max({maple_buff_value(c, "curse_assassin"), maple_buff_value(c, "curse_bandit"),
@@ -2700,17 +3041,32 @@ static int64_t maple_wb_kill_secs(const MapleCharacter& c, const MapleWbRegionDe
                            + std::max(maple_buff_value(c, "bishop_prayer"),      team_prayer)
                            + maple_buff_value(c, "mana_resist_ice")
                            + maple_buff_value(c, "crusader4_descent") // 英雄降臨：自己的首領傷害加成，不與隊友共享
+                           + maple_skill_level(c, "xbow_ranger4_speed") * 6.0 // 最終極速：自己的首領傷害+6%/級（滿級+30%），不與隊友共享
+                           + maple_skill_level(c, "ranger4_reload") * 2.0 // 換彈加速：自己的首領傷害+2%/級（滿級+20%），不與隊友共享
+                           + std::max(maple_grace_prayer_value(c), team_grace) // 聖靈祈禱：施放者智力×等級%，全隊取算出來最高的那個
+                           + maple_skill_level(c, "dart_kid4_invis") * 2.0 // 無形標：自己的首領傷害+2%/級（滿級+10%），不與隊友共享
                            + maple_knight_enchant_boss_bonus_pct(c, region.weak_element, team_resist_hell) // 騎士附魔：首領有對應屬性弱點時+5%/級，抗擊地獄會把結果拉近1.5
+                           + maple_il_wizard_boss_weak_bonus_pct(c, region.weak_element, team_resist_hell) // 元素魔導士：打中弱點屬性直接吃滿+50%，抗擊地獄同樣會拉近1.5
                            + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_BOSS_DMG); // 潛能「BOSS傷害」
     // 魔防消除：法師系隊友吃得到，騎士本人（見習騎士／騎士線）也吃得到自己的這份首領傷害加成
     if (maple_base_job(c) == "mage" || maple_tier2_base_job(c) == "page") boss_dmg_bonus += team_magic_break;
 
     double mult = (1.0 + boss_dmg_bonus / 100.0) * maple_underlevel_mult(c.level, region.suggested_level);
+    double crit_p  = maple_crit_avg_mult(c, team_angel, team_crit_eye) - 1.0;
     double dm_extra_min = 0.0, dm_extra_max = 0.0;
     maple_deathmark_extra_dmg(c, team_angel, 0, team_encourage, dm_extra_min, dm_extra_max); // 閃。索命：boss限定的額外一下
-    double min_dmg = (maple_atk_power_min(c, team_angel, 0, team_encourage, team_crit_eye) + dm_extra_min) * mult;
-    double max_dmg = (maple_atk_power_max(c, team_angel, 0, team_encourage, team_crit_eye) + dm_extra_max) * mult;
-    double crit_p  = maple_crit_avg_mult(c, team_angel, team_crit_eye) - 1.0;
+    double poison_extra_min = 0.0, poison_extra_max = 0.0;
+    maple_poison_extra_dmg(c, team_angel, 0, team_encourage, team_rain_weak, poison_extra_min, poison_extra_max); // 飛毒殺/飛毒殺+：額外一下毒傷害
+    double fu_extra_min = 0.0, fu_extra_max = 0.0;
+    maple_followup_extra_dmg(c, team_angel, 0, team_encourage, crit_p, fu_extra_min, fu_extra_max); // 補刀：額外一下不吃爆擊
+    double main_min = maple_atk_power_min(c, team_angel, 0, team_encourage, team_crit_eye);
+    double main_max = maple_atk_power_max(c, team_angel, 0, team_encourage, team_crit_eye);
+    if (maple_viper_main_atk_is_poison(c)) { // 淬毒生效中的致命暗殺：額外吃毒藥瓶/毒雨加成
+        double f = 1.0 + maple_viper_poison_mult_pct(c, team_rain_weak) / 100.0;
+        main_min *= f; main_max *= f;
+    }
+    double min_dmg = (main_min + dm_extra_min + poison_extra_min + fu_extra_min) * mult;
+    double max_dmg = (main_max + dm_extra_max + poison_extra_max + fu_extra_max) * mult;
     int hits = maple_hits_to_kill_from_dist(min_dmg, max_dmg, crit_p, 0.0, (double)boss.hp);
     int64_t secs = (int64_t)hits * maple_eff_atk_interval(c, team_haste, team_fv);
 
@@ -2990,6 +3346,9 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
     // （贏了全隊5分鐘雙倍傷害；輸了換另一人重試，兩人都輸則那兩人接下來10分鐘無法輸出；沒有其他人可重試則輸的人自己10分鐘無法輸出）。
     {"flame_demon", "殘暴炎魔", 100, 10000000, false, 50000, 50, 0, 0, {
         {600, {"mat_flame_demon_token"}},
+        {50,  {"etc_book_god_blessing"}},
+        {50,  {"etc_book_wrath15", "etc_book_wrath20", "etc_book_triple15"}},
+        {25,  {"etc_book_lightning_needle", "etc_book_triple"}},
     }, false, 1, false, 70, true, true, true}, // 入場需全員Lv70+；還沒做好，暫時關閉（列表隱藏）
 };
 
@@ -3039,6 +3398,16 @@ static double maple_raid_team_crit_eye_max_locked(const MapleRaidRoom& room) {
     for (auto& k : maple_crit_eye_skill_keys()) best = std::max(best, maple_raid_team_skill_max_locked(room, k));
     return best;
 }
+// 聖靈祈禱：隊伍裡每個人各自算出的數值（智力×等級%），取最高的那個
+static double maple_raid_team_grace_max_locked(const MapleRaidRoom& room) {
+    double best = 0.0;
+    for (auto& m : room.members) {
+        auto it = maple_data.find(m.uid);
+        if (it == maple_data.end()) continue;
+        best = std::max(best, maple_grace_prayer_value(it->second));
+    }
+    return best;
+}
 // 單一成員在這個房間隊伍加成下的 DPS（速度激發／詛咒術／天使祝福取隊伍最高）；呼叫前必須持有 data_mutex
 static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleRaidRoom& room) {
     const MapleRaidBossDef* boss = maple_find_raid_boss(room.boss_key);
@@ -3052,6 +3421,21 @@ static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleR
     double team_crit_eye = maple_raid_team_crit_eye_max_locked(room);
     double team_fv       = maple_raid_team_skill_max_locked(room, "xbow_ranger4_speed");
     double team_resist_hell = maple_raid_team_skill_max_locked(room, "il_wizard4_resist_hell");
+    double team_grace    = maple_raid_team_grace_max_locked(room);
+    bool   team_rain_weak = maple_raid_team_skill_max_locked(room, "dagger_kid4_rain") > 0;
+
+    // 天怒（主教四轉）：機制型固定傷害，不受攻擊力/爆擊/防禦/首領傷害加成影響，直接扣「首領最大HP」的固定%；
+    // 但還是會受等差懲罰影響（等級落差過大時，固定傷害本身也打折）
+    if (c.adv_atk_skill == "bishop4_wrath" && boss) {
+        double pct = maple_buff_value(c, "bishop4_wrath") / 1000.0 * maple_underlevel_mult(c.level, boss->suggested_level);
+        if (pct > 0) {
+            double dps = (double)boss->hp * pct / 100.0 / maple_eff_atk_interval(c, team_haste, team_fv);
+            double time_bonus = maple_buff_value(c, "strong_berserker") + maple_buff_value(c, "strong_page")
+                               + maple_buff_value(c, "disguise_brawler");
+            if (time_bonus > 0) dps /= (1.0 - std::min(70.0, time_bonus) / 100.0);
+            return dps;
+        }
+    }
 
     // 刺客／俠盜的詛咒術視為同一個技能，不疊加，全隊只取最高
     double boss_dmg_bonus = std::max({maple_buff_value(c, "curse_assassin"), maple_buff_value(c, "curse_bandit"),
@@ -3060,15 +3444,31 @@ static double maple_raid_member_dps_locked(const MapleCharacter& c, const MapleR
                            + std::max(maple_buff_value(c, "bishop_prayer"),      team_prayer)
                            + maple_buff_value(c, "mana_resist_ice")
                            + maple_buff_value(c, "crusader4_descent") // 英雄降臨：自己的首領傷害加成，不與隊友共享
+                           + maple_skill_level(c, "xbow_ranger4_speed") * 6.0 // 最終極速：自己的首領傷害+6%/級（滿級+30%），不與隊友共享
+                           + maple_skill_level(c, "ranger4_reload") * 2.0 // 換彈加速：自己的首領傷害+2%/級（滿級+20%），不與隊友共享
+                           + std::max(maple_grace_prayer_value(c), team_grace) // 聖靈祈禱：施放者智力×等級%，全隊取算出來最高的那個
+                           + maple_skill_level(c, "dart_kid4_invis") * 2.0 // 無形標：自己的首領傷害+2%/級（滿級+10%），不與隊友共享
+                           + (room.shield_buff_active ? 10.0 : 0.0) // 聖盾護鎧：跳過簽到後到下次真正簽到完成前，全隊+10%
                            + maple_knight_enchant_boss_bonus_pct(c, boss ? boss->weak_element : std::string(), team_resist_hell) // 騎士附魔：首領有對應屬性弱點時+5%/級，抗擊地獄會把結果拉近1.5
+                           + maple_il_wizard_boss_weak_bonus_pct(c, boss ? boss->weak_element : std::string(), team_resist_hell) // 元素魔導士：打中弱點屬性直接吃滿+50%，抗擊地獄同樣會拉近1.5
                            + maple_pot_line_value(maple_equipped_enh(c, "offhand"), POT_BOSS_DMG); // 潛能「BOSS傷害」
     // 魔防消除：法師系隊友吃得到，騎士本人（見習騎士／騎士線）也吃得到自己的這份首領傷害加成
     if (maple_base_job(c) == "mage" || maple_tier2_base_job(c) == "page") boss_dmg_bonus += team_magic_break;
     double ul_mult = boss ? maple_underlevel_mult(c.level, boss->suggested_level) : 1.0;
+    double crit_mult2 = maple_crit_avg_mult(c, team_angel, team_crit_eye);
     double dm_extra_min = 0.0, dm_extra_max = 0.0;
     maple_deathmark_extra_dmg(c, team_angel, 0, team_encourage, dm_extra_min, dm_extra_max); // 閃。索命：boss限定的額外一下
-    double avg_dmg = std::max(1.0, (maple_atk_power_avg(c, team_angel, 0, team_encourage, team_crit_eye) + (dm_extra_min + dm_extra_max) / 2.0)
-                                  * maple_crit_avg_mult(c, team_angel, team_crit_eye)
+    double poison_extra_min = 0.0, poison_extra_max = 0.0;
+    maple_poison_extra_dmg(c, team_angel, 0, team_encourage, team_rain_weak, poison_extra_min, poison_extra_max); // 飛毒殺/飛毒殺+：額外一下毒傷害
+    double fu_extra_min = 0.0, fu_extra_max = 0.0;
+    maple_followup_extra_dmg(c, team_angel, 0, team_encourage, crit_mult2 - 1.0, fu_extra_min, fu_extra_max); // 補刀：額外一下不吃爆擊
+    double main_avg = maple_atk_power_avg(c, team_angel, 0, team_encourage, team_crit_eye);
+    if (maple_viper_main_atk_is_poison(c)) // 淬毒生效中的致命暗殺：額外吃毒藥瓶/毒雨加成
+        main_avg *= 1.0 + maple_viper_poison_mult_pct(c, team_rain_weak) / 100.0;
+    double avg_dmg = std::max(1.0, (main_avg
+                                   + (dm_extra_min + dm_extra_max) / 2.0 + (poison_extra_min + poison_extra_max) / 2.0
+                                   + (fu_extra_min + fu_extra_max) / 2.0)
+                                  * crit_mult2
                                   * (1.0 + boss_dmg_bonus / 100.0) * ul_mult);
     int interval = maple_eff_atk_interval(c, team_haste, team_fv);
     double dps = avg_dmg / interval;
@@ -3278,7 +3678,16 @@ static void maple_raid_reach_checkpoint_locked(MapleRaidRoom& room, const MapleR
     std::mt19937& rng = maple_wb_rng();
     bool gate_opened = false; // 是否開了需要玩家互動才能繼續的關卡（簽到／猜數字）
     if (boss && cp % MAPLE_RAID_CHECKIN_INTERVAL_SEC == 0) {
-        if (boss->checkin_count >= 2) {
+        // 聖盾護鎧（主教四轉）：隊伍裡這個技能的最高等級＝可以跳過的次數上限(1~3)，用掉之前每次簽到都直接跳過
+        int shield_cap = 0;
+        for (auto& m : room.members) {
+            auto it = maple_data.find(m.uid);
+            if (it != maple_data.end()) shield_cap = std::max(shield_cap, maple_skill_level(it->second, "bishop4_shield"));
+        }
+        if (room.shield_skips_used < shield_cap) {
+            room.shield_skips_used++;
+            room.shield_buff_active = true; // 跳過這次，直到下次「真正」簽到完成前全隊+10%
+        } else if (boss->checkin_count >= 2) {
             std::vector<dpp::snowflake> pool;
             for (auto& m : room.members) pool.push_back(m.uid);
             std::shuffle(pool.begin(), pool.end(), rng);
@@ -3427,6 +3836,7 @@ static void save_maple_raid_rooms() {
                 {"rd_player_turn", r.rd_player_turn}, {"rd_shots_this_turn", r.rd_shots_this_turn},
                 {"rd_log", r.rd_log},
                 {"has_companion", r.has_companion},
+                {"shield_skips_used", r.shield_skips_used}, {"shield_buff_active", r.shield_buff_active},
             });
         }
     }
@@ -3486,6 +3896,8 @@ static void load_maple_raid_rooms() {
             if (v.contains("rd_log") && v["rd_log"].is_array())
                 for (auto& s : v["rd_log"]) r.rd_log.push_back(s.get<std::string>());
             r.has_companion = v.value("has_companion", false);
+            r.shield_skips_used  = v.value("shield_skips_used", 0);
+            r.shield_buff_active = v.value("shield_buff_active", false);
             if (v.contains("members") && v["members"].is_array()) {
                 for (auto& mv : v["members"]) {
                     MapleRaidMember m;
@@ -3934,7 +4346,7 @@ static dpp::message make_maple_rank_msg(dpp::snowflake uid, int page, const std:
 static std::string maple_skill_desc_suffix(const MapleCharacter& c, const MapleSkillDef& sd) {
     if (sd.key != "magic_claw") return "";
     std::string tier2 = maple_tier2_base_job(c);
-    if (tier2 == "icelightning") return "（在你的操控下化為冰雷魔法，屬冰／雷）";
+    if (tier2 == "icelightning") return "（在你的操控下化為冰魔法，屬冰）";
     if (tier2 == "priest")       return "（在你的操控下化為聖光魔法，屬聖）";
     return "";
 }
@@ -3943,6 +4355,12 @@ static std::string maple_skill_value_text(const MapleSkillDef& sd, int level) {
     if (level <= 0) return "尚未學習";
     if (sd.type == "damage_fixed") return "固定造成 " + std::to_string((int64_t)sd.values[level-1]) + " 傷害"
                                         + (sd.hits > 1 ? "（×" + std::to_string(sd.hits) + " 下）" : "");
+    if (sd.key == "bishop4_wrath") {
+        double adv_pct = sd.values[level-1];
+        char buf[16]; snprintf(buf, sizeof(buf), "%.3f", adv_pct / 1000.0);
+        return "機制型固定傷害（不受攻擊力/爆擊/防禦影響）：冒險每一下扣怪物最大HP的 " + std::to_string((int)adv_pct)
+             + "%；首領突襲/野王戰每一下扣首領最大HP的 " + std::string(buf) + "%";
+    }
     if (sd.type == "damage_coef") {
         std::string t = "技能係數 " + std::to_string((int64_t)sd.values[level-1]) + "%"
                        + (sd.hits > 1 ? "（×" + std::to_string(sd.hits) + " 下）" : "");
@@ -3951,6 +4369,17 @@ static std::string maple_skill_value_text(const MapleSkillDef& sd, int level) {
         if (sd.key == "crusader4_dance") t += "，攻擊間隔固定鎖定攻速階梯最快階（封頂，刷怪用）";
         return t;
     }
+    if (sd.key == "bishop4_grace") {
+        double v = sd.values[level-1];
+        char buf[16]; snprintf(buf, sizeof(buf), "%.5f", v);
+        return "每點智力增加全隊傷害 +" + std::string(buf) + "%（取隊伍裡算出來數值最高的那個人，不是取最高等級）";
+    }
+    if (sd.key == "bishop4_purify")
+        return "若首領/野王帶有「強聖」抗性，消除這個抗性（全隊共享，誰有點都算；目前還沒有任何「強聖」首領/地圖）";
+    if (sd.key == "bishop4_revive")
+        return "首領突襲戰失敗時，可以繼承目前已損失血量的一半繼續討伐，一場只觸發一次（目前首領還沒有「突襲失敗」這個狀態）";
+    if (sd.key == "bishop4_shield")
+        return "可以跳過前 " + std::to_string(level) + " 次首領突襲的簽到，跳過後到下次真正簽到完成前，全隊首領傷害 ×1.1";
     if (sd.type == "buff_pct") {
         double v = sd.values[level-1];
         char buf[16]; snprintf(buf, sizeof(buf), "%.1f", v);
@@ -3998,15 +4427,30 @@ static std::string maple_skill_value_text(const MapleSkillDef& sd, int level) {
             int pen = maple_final_velocity_penalty(level);
             std::string t = "自身攻速+" + std::to_string(self_st) + "階、隊友攻速+" + std::to_string(team_st) + "階";
             if (pen > 0) t += "，但自身攻擊間隔額外+" + std::to_string(pen) + "秒";
+            t += "；野王/突襲首領戰中，自身首領傷害額外 +" + std::to_string((int)(level * 6)) + "%（不與隊友共享）";
             return t;
         }
         if (sd.key == "xbow_ranger4_rest") return "現有冒險休息時間再 -" + s + "%（滿級完全移除）";
-        if (sd.key == "xbow_ranger4_crit" || sd.key == "ranger4_crit" || sd.key == "il_wizard4_crit")
-            return "全隊（取最高）使用攻擊技能時，技能係數額外 +" + s + "%（一般冒險也生效）；爆擊傷害 +"
-                 + std::to_string((int)(level * 2)) + "%（200%→" + std::to_string(200 + (int)(level*2)) + "%）";
+        if (sd.key == "xbow_ranger4_crit" || sd.key == "ranger4_crit")
+            return "全隊（取最高等級）使用攻擊技能時，技能係數額外 +" + std::to_string(level * 6) + "%（一般冒險也生效）；爆擊傷害 +"
+                 + std::to_string(level * 2) + "%（200%→" + std::to_string(200 + level*2) + "%）；爆擊機率額外 +"
+                 + std::to_string(level) + "%";
         if (sd.key == "ranger4_deathmark") return "野王/突襲首領戰中，像額外的攻擊技能一樣，用 " + s + "% 係數多打一下（主技能打幾下就跟著打幾下）";
-        if (sd.key == "ranger4_reload") return "打死怪物時，把這一下傷害的 " + s + "% 帶到下一隻怪物身上";
+        if (sd.key == "ranger4_reload") return "打死怪物時，把這一下傷害的 " + s + "% 帶到下一隻怪物身上；"
+                 "野王/突襲首領戰中，自身首領傷害額外 +" + std::to_string((int)(level * 2)) + "%（不與隊友共享）";
         if (sd.key == "crusader4_descent") return "野王/突襲首領戰中，首領傷害 +" + s + "%（不與隊友共享）";
+        if (sd.key == "dart_kid4_taunt") { char b2[16]; snprintf(b2, sizeof(b2), "%.2f", v);
+            return "冒險經驗值／金錢掉落額外 ×" + std::string(b2); }
+        if (sd.key == "dart_kid4_poison") return "每下攻擊時，像額外的攻擊技能一樣，用 " + s + "% 係數多追加一下毒傷害"
+                 "（主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼）";
+        if (sd.key == "dart_kid4_invis") return "野王/突襲首領戰中，自身首領傷害額外 +" + s + "%（不與隊友共享）；"
+                 "爆擊機率額外 +" + std::to_string(level) + "%（一般冒險也生效）";
+        if (sd.key == "dagger_kid4_toxin") return "致命暗殺改為造成毒屬性傷害，技能係數額外 +" + s + "%";
+        if (sd.key == "dagger_kid4_poisonplus") return "每下攻擊時，像額外的攻擊技能一樣，用 " + s + "% 係數多追加一下毒傷害"
+                 "（主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼，額外吃毒藥瓶/毒雨加成）";
+        if (sd.key == "dagger_kid4_rain") { char b3[16]; snprintf(b3, sizeof(b3), "%.2f", v);
+            return "使目標變成弱毒（全隊共享）；自己造成的毒屬性傷害額外 ×" + std::string(b3)
+                 + "（跟毒藥瓶等其他毒屬性倍率加算、不是乘算）"; }
         return "效果 +" + s + "%";
     }
     if (sd.type == "unlock") return level >= sd.max_level ? "✅ 已解鎖" : "滿級後解鎖";
@@ -4115,7 +4559,7 @@ static dpp::message make_maple_atktype_msg(dpp::snowflake uid) {
 // 空字串＝預設顯示玩家目前最高的轉職層級（剛二轉的人一進來就看到二轉技能）。
 // 是否為四轉技能組的job key：通用的「job4」，或任何職業專屬的四轉組（目前只有 xbow_ranger4，之後每設計一個職業就加一個）
 static bool maple_is_job4_group(const std::string& job) {
-    static const std::set<std::string> KEYS = {"job4", "xbow_ranger4", "ranger4", "crusader4", "knight4", "il_wizard4"};
+    static const std::set<std::string> KEYS = {"job4", "xbow_ranger4", "ranger4", "crusader4", "knight4", "il_wizard4", "bishop4", "dart_kid4", "dagger_kid4_poison", "dagger_kid4_sword"};
     return KEYS.count(job) > 0;
 }
 static int maple_skill_tab_of(const MapleSkillDef& sd) {
@@ -4187,7 +4631,7 @@ static dpp::message make_maple_skill_msg(dpp::snowflake uid, const std::string& 
         show_groups.push_back({job3_key, maple_skills_for_job(job3_key)});
     } else {
         show_groups.push_back({"job4", maple_skills_for_job("job4")});
-        std::string k4 = maple_job4_class_key(j.key);
+        std::string k4 = maple_job4_class_key(c);
         if (!k4.empty()) show_groups.push_back({k4, maple_skills_for_job(k4)});
     }
 
@@ -4723,6 +5167,7 @@ static std::string maple_item_stat_text(const MapleItemDef& item) {
         text += std::string("　武器係數+") + buf;
     }
     if (item.key == "wpn_rubber_mallet") text += "\n騎士裝備時，在僧侶／祭司 ×1.5 的冒險地圖也吃得到加乘";
+    if (item.key == "oh_poison_vial_120") text += "\n蝮蛇專用：毒屬性傷害額外 ×1.05（跟毒雨等其他毒屬性倍率加算、不是乘算）";
     if (item.str_bonus) text += "　力量+" + std::to_string(item.str_bonus);
     if (item.dex_bonus) text += "　敏捷+" + std::to_string(item.dex_bonus);
     if (item.int_bonus) text += "　智力+" + std::to_string(item.int_bonus);
@@ -5003,6 +5448,10 @@ static std::string maple_fmt_duration(int64_t seconds) {
     if (h > 0) return std::to_string(h) + " 小時 " + std::to_string(m) + " 分鐘";
     return std::to_string(m) + " 分鐘";
 }
+// 只取整數小時部分（分鐘捨去），用於需要「打滿XX小時」這種門檻顯示，不細算分鐘
+static std::string maple_fmt_hours_only(int64_t seconds) {
+    return std::to_string(seconds / 3600) + " 小時";
+}
 
 // 冒險區域用等級區間分頁：1~30 / 31~60 / 61~90 / 91~120 / 121~150
 struct MapleAdvBracketDef { int lo, hi; std::string label; };
@@ -5076,13 +5525,13 @@ static dpp::message make_maple_adv_region_list_msg(dpp::snowflake uid, int brack
                 text += "　✨" + maple_region_bonus_label(r.bonus_jobs, r.bonus_mult) + " 攻擊力×" + std::to_string(r.bonus_mult).substr(0, 3);
             if (r.all_dmg_mult != 1.0) text += "　⚠️ 所有人傷害×" + maple_fmt_num(r.all_dmg_mult);
             if (!r.long_drop_key.empty()) if (const MapleItemDef* ld = maple_find_item(r.long_drop_key))
-                text += "\n🎁 一次冒險滿 " + maple_fmt_duration(r.long_drop_secs) + " 才結算，可獲得「" + ld->name + "」";
+                text += "\n🎁 需打滿 " + maple_fmt_hours_only(r.long_drop_secs) + " 才機率掉落「" + ld->name + "」";
             if (!r.book_drops.empty()) {
-                text += "\n📖 結算時機率掉落技能書：";
+                text += "\n📖（至少需打滿1小時）可能掉落技能書：";
                 bool first = true;
                 for (auto& [item_key, pct_per_hour] : r.book_drops) {
                     const MapleItemDef* bi = maple_find_item(item_key);
-                    text += (first ? "" : "、") + (bi ? bi->name : item_key) + "(" + maple_fmt_num(pct_per_hour) + "%/時)";
+                    text += (first ? "" : "、") + (bi ? bi->name : item_key);
                     first = false;
                 }
             }
@@ -5201,13 +5650,16 @@ static dpp::message make_maple_adv_preview_msg(dpp::snowflake uid, const std::st
                      + std::to_string(region->bonus_mult).substr(0, 3) + "\n";
         if (region->all_dmg_mult != 1.0) content += "⚠️ 所有人在這張圖傷害 ×" + maple_fmt_num(region->all_dmg_mult) + "\n";
         if (!region->long_drop_key.empty()) if (const MapleItemDef* ld = maple_find_item(region->long_drop_key))
-            content += "🎁 一次冒險滿 **" + maple_fmt_duration(region->long_drop_secs) + "** 才結算，可獲得「" + ld->name + "」×1\n";
+            content += "🎁 需打滿 **" + maple_fmt_hours_only(region->long_drop_secs) + "** 才機率掉落「" + ld->name + "」\n";
         if (!region->book_drops.empty()) {
-            content += "📖 結算時機率掉落技能書（依冒險時數累計，一次結算最多掉一本）：\n";
+            content += "📖（至少需打滿1小時）可能掉落技能書：";
+            bool first = true;
             for (auto& [item_key, pct_per_hour] : region->book_drops) {
                 const MapleItemDef* bi = maple_find_item(item_key);
-                content += "　・" + (bi ? bi->name : item_key) + "：" + maple_fmt_num(pct_per_hour) + "%/時\n";
+                content += (first ? "" : "、") + (bi ? bi->name : item_key);
+                first = false;
             }
+            content += "\n";
         }
         {
             double ul = maple_adv_underlevel_mult(c, *region);
@@ -5993,6 +6445,8 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                 content += "-# 🤖 假人夥伴　⚔️ " + fmt_dps(maple_raid_companion_dps_locked(*room)) + " DPS"
                          + (lb ? ("　✨" + lb->name) : "") + "\n";
             }
+            if (room->shield_buff_active && !defeated)
+                content += "🛡️ 聖盾護鎧：跳過簽到中，全隊首領傷害 +10%（到下次真正簽到完成為止）\n";
             if (boss && boss->guess_game && !defeated) {
                 content += "🔥 目前傷害倍率：**" + maple_raid_mult_text(room->dmg_mult_x10) + "**";
                 if (!room->guess_active) {
