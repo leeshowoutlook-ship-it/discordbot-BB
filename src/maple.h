@@ -2630,7 +2630,21 @@ static void maple_adv_progress(const MapleCharacter& c, int64_t& exp_out, int64_
     }
     int64_t normal_kills = std::max((int64_t)0, kills - boosted_kills_total);
     double normal_exp = normal_kills * region->monster.exp * (1.0 + fixed_pct / 100.0);
-    exp_out = (int64_t)llround(normal_exp + boosted_exp);
+    double total_exp = normal_exp + boosted_exp;
+    // 個人經驗倍率：落在倍率期間內完成的擊殺，那部分經驗再 ×mult（依擊殺數比例換算，乘在所有加成之後）
+    auto pit = maple_personal_exp.find((uint64_t)c.uid);
+    if (pit != maple_personal_exp.end() && pit->second.mult > 1.0 && kills > 0) {
+        const auto& w = pit->second;
+        time_t win_start = std::max(c.adv_started_at, w.start);
+        time_t win_end   = std::min(now, w.until);
+        if (win_end > win_start) {
+            int64_t k0 = maple_adv_kills_done(c, *region, win_start - c.adv_started_at);
+            int64_t k1 = maple_adv_kills_done(c, *region, win_end - c.adv_started_at);
+            int64_t pk = std::max((int64_t)0, k1 - k0);
+            total_exp += total_exp * ((double)pk / (double)kills) * (w.mult - 1.0);
+        }
+    }
+    exp_out = (int64_t)llround(total_exp);
 }
 
 // ─── 野外首領：全服共用一隻，先搶先贏；用你的攻擊力決定要打多久，
@@ -3183,6 +3197,34 @@ static void load_maple_faction_state() {
     } catch (...) {}
 }
 
+// ─── 個人經驗倍率（擁有者私下給單一玩家，不在任何畫面顯示） ─────────────────────────
+// 只影響冒險經驗：這趟冒險裡，落在 [start, until] 期間內完成的擊殺，經驗再 ×mult（乘在所有加成之後）。
+// 預估畫面不會算進去，所以玩家本人跟其他人都看不出來。用 !個人經驗 設定（只有擁有者、回覆一律私訊）。
+static const std::string MAPLE_PERSONAL_EXP_FILE = "maple_exp_personal.json";
+static void save_maple_personal_exp() {
+    nlohmann::json j = nlohmann::json::object();
+    { std::lock_guard<std::mutex> lk(data_mutex);
+      for (auto& [uid, w] : maple_personal_exp)
+          j[std::to_string(uid)] = {{"mult", w.mult}, {"start", (int64_t)w.start}, {"until", (int64_t)w.until}}; }
+    std::lock_guard<std::mutex> io_lk(io_mutex);
+    atomic_write(MAPLE_PERSONAL_EXP_FILE, j.dump(2));
+}
+static void load_maple_personal_exp() {
+    std::ifstream f(MAPLE_PERSONAL_EXP_FILE);
+    if (!f.is_open()) return;
+    try {
+        nlohmann::json j; f >> j;
+        std::lock_guard<std::mutex> lk(data_mutex);
+        maple_personal_exp.clear();
+        for (auto& [k, v] : j.items()) {
+            MapleExpEventWindow w;
+            w.mult  = v.value("mult", 1.0);
+            w.start = (time_t)v.value("start", (int64_t)0);
+            w.until = (time_t)v.value("until", (int64_t)0);
+            maple_personal_exp[std::stoull(k)] = w;
+        }
+    } catch (...) {}
+}
 static const std::string MAPLE_EXP_EVENT_FILE = "maple_exp_event.json";
 static void save_maple_exp_event() {
     nlohmann::json j;

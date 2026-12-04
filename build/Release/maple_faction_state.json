@@ -9,7 +9,7 @@
   "star_pixie": {
     "atk_pts": 15,
     "coin_pts": 0,
-    "exp": 154,
+    "exp": 640,
     "exp_pts": 15,
     "level": 30
   },
@@ -23,7 +23,7 @@
   "three_eye_octopus": {
     "atk_pts": 15,
     "coin_pts": 2,
-    "exp": 846,
+    "exp": 2047,
     "exp_pts": 15,
     "level": 32
   },

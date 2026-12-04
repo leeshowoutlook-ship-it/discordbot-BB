@@ -256,11 +256,13 @@ void load_maple_all_data() {
     load_maple_wb_state();
     load_maple_raid_rooms();
     load_maple_exp_event();
+    load_maple_personal_exp();
     load_maple_drop_event();
     load_maple_faction_state();
 }
 
 void maple_save_exp_event() { save_maple_exp_event(); }
+void maple_save_personal_exp() { save_maple_personal_exp(); }
 void maple_save_drop_event() { save_maple_drop_event(); }
 
 // 換下一場活動、或手動提前結束前呼叫：把目前這場（如果真的曾經生效過）存進歷史，

@@ -59,7 +59,7 @@ static const char* const DATA_FILES[] = {
     "gacha_hero_pity.json","gacha_mystery_pity.json","gacha_pity.json","giveaways.json",
     "guess_stats.json","hunt_clear.json","inventory.json",
     "maple_data.json",
-    "maple_exp_event.json","maple_drop_event.json","maple_wb_kill_log.json","blacklist.json","maple_wb_seen_drops.json","maple_faction_state.json","maple_raid_rooms.json","maple_wb_state.json",
+    "maple_exp_event.json","maple_exp_personal.json","maple_drop_event.json","maple_wb_kill_log.json","blacklist.json","maple_wb_seen_drops.json","maple_faction_state.json","maple_raid_rooms.json","maple_wb_state.json",
     "onwstats.json","pets.json","purchases.json",
     "rlstats.json","rocketstats.json","rpsstats.json","scratch_games.json","scratchstats.json",
     "settings.json","shootstats.json","stock_holdings.json",

@@ -751,6 +751,8 @@ inline MapleExpEventState maple_exp_event;
 // 冒險沒有時間上限，可能橫跨好幾場活動；只保留單一個 maple_exp_event 的話，
 // 開新的一場會讓「前一場活動期間累積的倍率」在結算時被忘記，所以另外存一份歷史，結算時全部一起算重疊。
 struct MapleExpEventWindow { double mult; time_t start, until; };
+// 個人經驗倍率（擁有者私下設定，key＝玩家uid）：見 maple.h 的 maple_personal_exp 說明
+inline std::map<uint64_t, MapleExpEventWindow> maple_personal_exp;
 inline std::vector<MapleExpEventWindow> maple_exp_event_history;
 
 // ─── 楓之谷世界：野外首領掉落活動（管理員設定，全服共用）──────────────────────────

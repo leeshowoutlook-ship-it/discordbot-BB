@@ -1,33 +1,33 @@
 {
   "advanced_dojo": {
-    "dead_since": 1796380433,
-    "respawn_secs": 9840,
+    "dead_since": 1796404527,
+    "respawn_secs": 9600,
     "round_kills": 0,
-    "total_kills": 409
+    "total_kills": 411
   },
   "advanced_dojo@1383364102826496000": {
-    "dead_since": 1796381328,
-    "respawn_secs": 10200,
+    "dead_since": 1796410081,
+    "respawn_secs": 10740,
     "round_kills": 0,
-    "total_kills": 183
+    "total_kills": 184
   },
   "advanced_dojo@1392583413717930174": {
-    "dead_since": 1796383871,
-    "respawn_secs": 10080,
+    "dead_since": 1796405952,
+    "respawn_secs": 10320,
     "round_kills": 0,
-    "total_kills": 114
+    "total_kills": 115
   },
   "cactus_desert": {
-    "dead_since": 1796388391,
-    "respawn_secs": 4980,
+    "dead_since": 1796410507,
+    "respawn_secs": 5160,
     "round_kills": 0,
-    "total_kills": 809
+    "total_kills": 812
   },
   "cactus_desert@1383364102826496000": {
-    "dead_since": 1796388780,
-    "respawn_secs": 4560,
+    "dead_since": 1796410115,
+    "respawn_secs": 5280,
     "round_kills": 0,
-    "total_kills": 295
+    "total_kills": 296
   },
   "cactus_desert@1392583413717930174": {
     "dead_since": 1796368515,
@@ -36,10 +36,10 @@
     "total_kills": 168
   },
   "coastal_grass": {
-    "dead_since": 1796386840,
+    "dead_since": 1796405006,
     "respawn_secs": 3000,
-    "round_kills": 0,
-    "total_kills": 1304
+    "round_kills": 1,
+    "total_kills": 1307
   },
   "coastal_grass@1383364102826496000": {
     "dead_since": 1796377058,
@@ -48,15 +48,15 @@
     "total_kills": 267
   },
   "coastal_grass@1392583413717930174": {
-    "dead_since": 1796264557,
+    "dead_since": 1796410421,
     "respawn_secs": 3000,
     "round_kills": 0,
-    "total_kills": 273
+    "total_kills": 274
   },
   "cuckoo_clock": {
     "dead_since": 1796387182,
     "respawn_secs": 5280,
-    "round_kills": 0,
+    "round_kills": 2,
     "total_kills": 133
   },
   "cuckoo_clock@1383364102826496000": {
@@ -72,16 +72,16 @@
     "total_kills": 57
   },
   "cursed_temple": {
-    "dead_since": 1796363401,
-    "respawn_secs": 24360,
-    "round_kills": 2,
-    "total_kills": 197
+    "dead_since": 1796389872,
+    "respawn_secs": 27000,
+    "round_kills": 0,
+    "total_kills": 198
   },
   "cursed_temple@1383364102826496000": {
-    "dead_since": 1796387492,
-    "respawn_secs": 24240,
+    "dead_since": 1796412172,
+    "respawn_secs": 26340,
     "round_kills": 0,
-    "total_kills": 101
+    "total_kills": 102
   },
   "cursed_temple@1392583413717930174": {
     "dead_since": 1796385101,
@@ -90,16 +90,16 @@
     "total_kills": 62
   },
   "dead_forest4": {
-    "dead_since": 1796388664,
-    "respawn_secs": 5160,
+    "dead_since": 1796412681,
+    "respawn_secs": 4260,
     "round_kills": 0,
-    "total_kills": 559
+    "total_kills": 560
   },
   "dead_forest4@1383364102826496000": {
-    "dead_since": 1796388902,
-    "respawn_secs": 4500,
+    "dead_since": 1796410257,
+    "respawn_secs": 5160,
     "round_kills": 0,
-    "total_kills": 251
+    "total_kills": 252
   },
   "dead_forest4@1392583413717930174": {
     "dead_since": 1796109947,
@@ -110,7 +110,7 @@
   "east_rock4": {
     "dead_since": 1796376628,
     "respawn_secs": 4500,
-    "round_kills": 0,
+    "round_kills": 2,
     "total_kills": 976
   },
   "east_rock4@1383364102826496000": {
@@ -126,16 +126,16 @@
     "total_kills": 197
   },
   "ice_canyon2": {
-    "dead_since": 1796388582,
-    "respawn_secs": 8760,
+    "dead_since": 1796409540,
+    "respawn_secs": 8820,
     "round_kills": 0,
-    "total_kills": 505
+    "total_kills": 507
   },
   "ice_canyon2@1383364102826496000": {
-    "dead_since": 1796381396,
-    "respawn_secs": 10440,
+    "dead_since": 1796410157,
+    "respawn_secs": 8700,
     "round_kills": 0,
-    "total_kills": 190
+    "total_kills": 191
   },
   "ice_canyon2@1392583413717930174": {
     "dead_since": 1796366160,
@@ -156,16 +156,16 @@
     "total_kills": 15
   },
   "japan_shrine@1392583413717930174": {
-    "dead_since": 1796139351,
-    "respawn_secs": 190740,
+    "dead_since": 1796409012,
+    "respawn_secs": 173280,
     "round_kills": 0,
-    "total_kills": 13
+    "total_kills": 14
   },
   "kressel_manor1": {
-    "dead_since": 1796008518,
-    "respawn_secs": 379980,
+    "dead_since": 1796399553,
+    "respawn_secs": 359280,
     "round_kills": 0,
-    "total_kills": 2
+    "total_kills": 3
   },
   "kressel_manor1@1383364102826496000": {
     "dead_since": 1796014245,
@@ -210,10 +210,10 @@
     "total_kills": 51
   },
   "night_market7@1383364102826496000": {
-    "dead_since": 1796345206,
-    "respawn_secs": 57960,
+    "dead_since": 1796409997,
+    "respawn_secs": 60900,
     "round_kills": 0,
-    "total_kills": 44
+    "total_kills": 45
   },
   "night_market7@1392583413717930174": {
     "dead_since": 1796004084,
@@ -222,10 +222,10 @@
     "total_kills": 26
   },
   "night_market7_1": {
-    "dead_since": 1796347243,
-    "respawn_secs": 56400,
+    "dead_since": 1796411836,
+    "respawn_secs": 60720,
     "round_kills": 0,
-    "total_kills": 49
+    "total_kills": 50
   },
   "night_market7_1@1383364102826496000": {
     "dead_since": 1796381219,
@@ -242,7 +242,7 @@
   "snow_valley": {
     "dead_since": 1796384686,
     "respawn_secs": 2880,
-    "round_kills": 0,
+    "round_kills": 2,
     "total_kills": 233
   },
   "snow_valley@1383364102826496000": {
@@ -252,10 +252,10 @@
     "total_kills": 154
   },
   "snow_valley@1392583413717930174": {
-    "dead_since": 1796024663,
-    "respawn_secs": 3180,
+    "dead_since": 1796409983,
+    "respawn_secs": 3720,
     "round_kills": 0,
-    "total_kills": 43
+    "total_kills": 44
   },
   "subway_station3": {
     "dead_since": 1796083657,
@@ -276,27 +276,27 @@
     "total_kills": 193
   },
   "turtle_beach": {
-    "dead_since": 1796386969,
-    "respawn_secs": 4800,
+    "dead_since": 1796412142,
+    "respawn_secs": 4200,
     "round_kills": 0,
-    "total_kills": 918
+    "total_kills": 921
   },
   "turtle_beach@1383364102826496000": {
-    "dead_since": 1796388842,
-    "respawn_secs": 2700,
+    "dead_since": 1796410198,
+    "respawn_secs": 4260,
     "round_kills": 0,
-    "total_kills": 302
+    "total_kills": 303
   },
   "turtle_beach@1392583413717930174": {
-    "dead_since": 1796384220,
-    "respawn_secs": 4020,
+    "dead_since": 1796410067,
+    "respawn_secs": 5460,
     "round_kills": 0,
-    "total_kills": 234
+    "total_kills": 236
   },
   "witch_forest": {
     "dead_since": 1796383483,
     "respawn_secs": 6900,
-    "round_kills": 0,
+    "round_kills": 1,
     "total_kills": 266
   },
   "witch_forest@1383364102826496000": {

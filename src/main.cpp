@@ -996,6 +996,10 @@ int main(int argc, char* argv[]) {
             // Secret owner-only command
             if (content == "!偷看" && !cfg.notify_user_id.empty() &&
                 std::to_string(uid) == cfg.notify_user_id) return true;
+            // 隱藏的擁有者指令：個人經驗倍率（其他人打這個指令完全沒有反應，訊息也不會被刪，看起來就像不存在）
+            if ((content == "!個人經驗" || content == "！個人經驗" ||
+                 content.rfind("!個人經驗 ", 0) == 0 || content.rfind("！個人經驗 ", 0) == 0) &&
+                !cfg.notify_user_id.empty() && std::to_string(uid) == cfg.notify_user_id) return true;
             // Prefix-match commands (with args)
             static const std::vector<std::string> PREFIX = {
                 "!21 ","!骰子 ","!射 ","!火箭 ","!刮 ","!猜 ","!轉 ",
@@ -1388,6 +1392,68 @@ int main(int argc, char* argv[]) {
             }
             dpp::message m = make_expevent_start_confirm_msg(mult, until, active);
             m.channel_id = ch; bot.message_create(m);
+        }
+        // !個人經驗 [玩家ID或@ <倍率> <持續時間>]：擁有者私下給單一玩家冒險經驗倍率。
+        // 只有擁有者能用（is_our_cmd 已擋），在伺服器打的話指令訊息會被刪掉，所有回覆一律私訊擁有者，不在任何畫面顯示。
+        else if (content == "!個人經驗" || content == "！個人經驗" ||
+                 content.rfind("!個人經驗 ", 0) == 0 || content.rfind("！個人經驗 ", 0) == 0) {
+            auto dm_owner = [&](const std::string& t) { bot.direct_message_create(uid, dpp::message(t)); };
+            std::string args;
+            { size_t sp = content.find(' '); if (sp != std::string::npos) args = content.substr(sp + 1); }
+            std::istringstream iss(args);
+            std::string who, mult_str, time_str;
+            iss >> who >> mult_str >> time_str;
+            time_t now_t = time(nullptr);
+            if (who.empty()) {
+                std::string t = "🤫 **個人經驗倍率**（只有你看得到）\n";
+                int n = 0;
+                {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    for (auto& [pu, w] : maple_personal_exp) {
+                        if (w.until <= now_t) continue;
+                        n++;
+                        t += "• <@" + std::to_string(pu) + ">（" + std::to_string(pu) + "）×" + fmt_exp_mult(w.mult)
+                           + "，到 <t:" + std::to_string((int64_t)w.until) + ":f>（<t:" + std::to_string((int64_t)w.until) + ":R>）\n";
+                    }
+                }
+                if (n == 0) t += "目前沒有生效中的個人倍率。\n";
+                t += "\n用法：`!個人經驗 <玩家ID或@> <倍率> <持續時間>`　例：`!個人經驗 123456789 2 3h`\n"
+                     "結束：`!個人經驗 <玩家ID> 0`　時間格式：HH:MM／Xm／Xh／M/D HH:MM\n"
+                     "-# 只影響冒險經驗，乘在所有加成之後；預估畫面不會顯示，其他人看不到。";
+                dm_owner(t); return;
+            }
+            std::string digits; for (char ch2 : who) if (ch2 >= '0' && ch2 <= '9') digits += ch2;
+            uint64_t target = 0; try { target = std::stoull(digits); } catch (...) {}
+            if (target == 0) { dm_owner("❌ 找不到玩家ID，請輸入數字ID或 @玩家。"); return; }
+            double mult = 0; try { mult = std::stod(mult_str); } catch (...) {}
+            if (mult <= 1.0 || mult_str == "結束") {
+                bool had = false;
+                {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    auto it = maple_personal_exp.find(target);
+                    if (it != maple_personal_exp.end()) {
+                        had = it->second.until > now_t;
+                        // 不直接刪掉：把結束時間設成現在，冒險還沒結算的話，前面已經跑掉的那段倍率還是算數
+                        if (it->second.until > now_t) it->second.until = now_t;
+                    }
+                }
+                maple_save_personal_exp();
+                dm_owner(had ? "✅ 已結束 <@" + std::to_string(target) + "> 的個人經驗倍率。"
+                             : "ℹ️ <@" + std::to_string(target) + "> 目前沒有生效中的個人經驗倍率。");
+                return;
+            }
+            if (mult > 100) { dm_owner("❌ 倍率太大了（上限 ×100）。"); return; }
+            if (time_str.empty()) { dm_owner("❌ 用法：`!個人經驗 <玩家ID或@> <倍率> <持續時間>`　例：`!個人經驗 123456789 2 3h`"); return; }
+            time_t until = parse_si_deadline(time_str);
+            if (until <= now_t) { dm_owner("❌ 時間格式錯誤或已經過去，格式：HH:MM／Xm／Xh／M/D HH:MM"); return; }
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                maple_personal_exp[target] = MapleExpEventWindow{mult, now_t, until};
+            }
+            maple_save_personal_exp();
+            dm_owner("🤫 已私下給 <@" + std::to_string(target) + "> 冒險經驗 ×" + fmt_exp_mult(mult)
+                     + "，到 <t:" + std::to_string((int64_t)until) + ":f>（<t:" + std::to_string((int64_t)until) + ":R>）。\n"
+                     "-# 不會通知對方，也不會在任何畫面顯示。重新設定會直接覆蓋。");
         }
         // !擊殺紀錄 [首領或地區關鍵字]：野外首領擊殺紀錄（時間／伺服器／誰）
         else if (content == "!擊殺紀錄" || content == "！擊殺紀錄" ||

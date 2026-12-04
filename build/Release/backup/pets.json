@@ -5,7 +5,7 @@
     "enh_atk": 1,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 58,
+    "exp": 63,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -17,17 +17,17 @@
     "talent2": "求生專家",
     "talent2_unlocked": true,
     "variant": "企鵝王",
-    "work_end": 1796398331,
+    "work_end": 0,
     "work_notified": false,
-    "work_task": 8
+    "work_task": 0
   },
   "1036953796007448606": {
     "chain": "小企鵝",
-    "custom_name": "不快樂",
+    "custom_name": ":heart: 芮琪褲企兒:heart:",
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 56,
+    "exp": 12,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -39,9 +39,9 @@
     "talent2": "求生專家",
     "talent2_unlocked": true,
     "variant": "企鵝王",
-    "work_end": 1796384622,
+    "work_end": 1796432774,
     "work_notified": false,
-    "work_task": 1
+    "work_task": 8
   },
   "1047734346372612116": {
     "chain": "肥肥",
@@ -49,7 +49,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 444,
+    "exp": 447,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -61,9 +61,9 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "沙漠",
-    "work_end": 1796392814,
+    "work_end": 1796418893,
     "work_notified": false,
-    "work_task": 4
+    "work_task": 8
   },
   "1115212853289427004": {
     "chain": "菇菇仔",
@@ -161,7 +161,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 75,
+    "exp": 83,
     "is_supervisor_work": true,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -173,7 +173,7 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "沙漠",
-    "work_end": 1796382775,
+    "work_end": 1796414416,
     "work_notified": false,
     "work_task": 1
   },
@@ -227,7 +227,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 8,
+    "exp": 12,
     "is_supervisor_work": false,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -239,9 +239,9 @@
     "talent2": "",
     "talent2_unlocked": false,
     "variant": "企鵝王",
-    "work_end": 1796384140,
+    "work_end": 1796429282,
     "work_notified": false,
-    "work_task": 1
+    "work_task": 8
   },
   "1376473181724082227": {
     "chain": "嫩寶",
@@ -293,7 +293,7 @@
     "enh_atk": 3,
     "enh_def": 0,
     "enh_hp": 1,
-    "exp": 183,
+    "exp": 190,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -305,9 +305,9 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "藍菇",
-    "work_end": 1796384009,
+    "work_end": 1796428988,
     "work_notified": false,
-    "work_task": 4
+    "work_task": 8
   },
   "1390285382381338627": {
     "chain": "小企鵝",
@@ -337,23 +337,21 @@
     "enh_atk": 9,
     "enh_def": 8,
     "enh_hp": 9,
-    "exp": 233,
+    "exp": 238,
     "is_supervisor_work": false,
     "notify_after_work": false,
     "onsen_end": 0,
     "onsen_notified": false,
     "onsen_pending_reward": false,
     "stage": 3,
-    "statuses": [
-      "肌肉緊繃"
-    ],
+    "statuses": [],
     "talent": "尋寶專家",
     "talent2": "求生專家",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796390757,
+    "work_end": 1796407769,
     "work_notified": false,
-    "work_task": 8
+    "work_task": 4
   },
   "1396006204802728062": {
     "chain": "肥肥",
@@ -405,19 +403,19 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 208,
+    "exp": 5,
     "is_supervisor_work": true,
     "notify_after_work": true,
     "onsen_end": 0,
     "onsen_notified": false,
     "onsen_pending_reward": false,
-    "stage": 2,
+    "stage": 3,
     "statuses": [],
     "talent": "招人喜歡",
-    "talent2": "",
-    "talent2_unlocked": false,
+    "talent2": "迅捷",
+    "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796385235,
+    "work_end": 1796414116,
     "work_notified": false,
     "work_task": 1
   },
@@ -449,7 +447,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 95,
+    "exp": 99,
     "is_supervisor_work": false,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -461,9 +459,9 @@
     "talent2": "招人喜歡",
     "talent2_unlocked": true,
     "variant": "企鵝王",
-    "work_end": 1796380708,
+    "work_end": 1796427861,
     "work_notified": false,
-    "work_task": 1
+    "work_task": 8
   },
   "1503509660311752714": {
     "chain": "小企鵝",
@@ -471,7 +469,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 98,
+    "exp": 103,
     "is_supervisor_work": false,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -483,7 +481,7 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796386342,
+    "work_end": 1796415176,
     "work_notified": false,
     "work_task": 8
   },
@@ -581,8 +579,8 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 71,
-    "is_supervisor_work": false,
+    "exp": 72,
+    "is_supervisor_work": true,
     "notify_after_work": true,
     "onsen_end": 0,
     "onsen_notified": false,
@@ -593,8 +591,8 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796353106,
-    "work_notified": true,
+    "work_end": 1796414585,
+    "work_notified": false,
     "work_task": 1
   },
   "343756953249513484": {
@@ -625,7 +623,7 @@
     "enh_atk": 8,
     "enh_def": 8,
     "enh_hp": 9,
-    "exp": 802,
+    "exp": 809,
     "is_supervisor_work": true,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -637,7 +635,7 @@
     "talent2": "幸運",
     "talent2_unlocked": true,
     "variant": "藍菇",
-    "work_end": 1796384335,
+    "work_end": 1796414176,
     "work_notified": false,
     "work_task": 1
   },
@@ -669,7 +667,7 @@
     "enh_atk": 3,
     "enh_def": 2,
     "enh_hp": 1,
-    "exp": 116,
+    "exp": 122,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -681,7 +679,7 @@
     "talent2": "",
     "talent2_unlocked": false,
     "variant": "藍菇",
-    "work_end": 1796382499,
+    "work_end": 1796414848,
     "work_notified": false,
     "work_task": 1
   },
@@ -713,8 +711,8 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 37,
-    "is_supervisor_work": false,
+    "exp": 45,
+    "is_supervisor_work": true,
     "notify_after_work": true,
     "onsen_end": 0,
     "onsen_notified": true,
@@ -725,7 +723,7 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "企鵝王",
-    "work_end": 1796382900,
+    "work_end": 1796414116,
     "work_notified": false,
     "work_task": 1
   },
@@ -735,7 +733,7 @@
     "enh_atk": 1,
     "enh_def": 0,
     "enh_hp": 1,
-    "exp": 1215,
+    "exp": 1222,
     "is_supervisor_work": true,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -747,7 +745,7 @@
     "talent2": "膽小鬼",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796384335,
+    "work_end": 1796414176,
     "work_notified": false,
     "work_task": 1
   },
@@ -808,9 +806,7 @@
     "onsen_notified": true,
     "onsen_pending_reward": false,
     "stage": 3,
-    "statuses": [
-      "肌肉緊繃"
-    ],
+    "statuses": [],
     "talent": "幸運",
     "talent2": "招人喜歡",
     "talent2_unlocked": true,
@@ -869,7 +865,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 525,
+    "exp": 530,
     "is_supervisor_work": true,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -881,7 +877,7 @@
     "talent2": "",
     "talent2_unlocked": false,
     "variant": "",
-    "work_end": 1796388235,
+    "work_end": 1796417776,
     "work_notified": false,
     "work_task": 8
   },
@@ -957,7 +953,7 @@
     "enh_atk": 5,
     "enh_def": 7,
     "enh_hp": 3,
-    "exp": 254,
+    "exp": 259,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -969,7 +965,7 @@
     "talent2": "",
     "talent2_unlocked": false,
     "variant": "沙漠",
-    "work_end": 1796392595,
+    "work_end": 1796440235,
     "work_notified": false,
     "work_task": 8
   },
@@ -1023,7 +1019,7 @@
     "enh_atk": 10,
     "enh_def": 10,
     "enh_hp": 10,
-    "exp": 323,
+    "exp": 331,
     "is_supervisor_work": true,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -1035,7 +1031,7 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796382775,
+    "work_end": 1796414416,
     "work_notified": false,
     "work_task": 1
   },
@@ -1113,7 +1109,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 48,
+    "exp": 53,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -1125,9 +1121,9 @@
     "talent2": "招人喜歡",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796384731,
+    "work_end": 1796427369,
     "work_notified": false,
-    "work_task": 1
+    "work_task": 8
   },
   "651090037102084096": {
     "chain": "肥肥",
@@ -1223,7 +1219,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 166,
+    "exp": 169,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -1235,9 +1231,9 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796372600,
-    "work_notified": true,
-    "work_task": 4
+    "work_end": 1796437346,
+    "work_notified": false,
+    "work_task": 8
   },
   "689544582018760897": {
     "chain": "小企鵝",
@@ -1267,7 +1263,7 @@
     "enh_atk": 3,
     "enh_def": 1,
     "enh_hp": 2,
-    "exp": 168,
+    "exp": 176,
     "is_supervisor_work": true,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -1279,7 +1275,7 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "企鵝王",
-    "work_end": 1796382775,
+    "work_end": 1796414416,
     "work_notified": false,
     "work_task": 1
   },
@@ -1318,7 +1314,9 @@
     "onsen_notified": false,
     "onsen_pending_reward": false,
     "stage": 3,
-    "statuses": [],
+    "statuses": [
+      "受傷"
+    ],
     "talent": "求生專家",
     "talent2": "招人喜歡",
     "talent2_unlocked": true,
@@ -1377,7 +1375,7 @@
     "enh_atk": 8,
     "enh_def": 8,
     "enh_hp": 1,
-    "exp": 48,
+    "exp": 53,
     "is_supervisor_work": true,
     "notify_after_work": false,
     "onsen_end": 0,
@@ -1389,7 +1387,7 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "殭屍",
-    "work_end": 1796389555,
+    "work_end": 1796416157,
     "work_notified": false,
     "work_task": 8
   },
@@ -1509,7 +1507,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 155,
+    "exp": 160,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -1521,7 +1519,7 @@
     "talent2": "迅捷",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796397255,
+    "work_end": 1796423406,
     "work_notified": false,
     "work_task": 8
   },
@@ -1543,9 +1541,9 @@
     "talent2": "膽小鬼",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 0,
+    "work_end": 1796429310,
     "work_notified": false,
-    "work_task": 0
+    "work_task": 8
   },
   "978574913306755084": {
     "chain": "菇菇仔",
@@ -1597,7 +1595,7 @@
     "enh_atk": 0,
     "enh_def": 0,
     "enh_hp": 0,
-    "exp": 34,
+    "exp": 39,
     "is_supervisor_work": false,
     "notify_after_work": true,
     "onsen_end": 0,
@@ -1609,8 +1607,8 @@
     "talent2": "招人喜歡",
     "talent2_unlocked": true,
     "variant": "",
-    "work_end": 1796383190,
-    "work_notified": false,
-    "work_task": 8
+    "work_end": 1796396476,
+    "work_notified": true,
+    "work_task": 4
   }
 }
