@@ -632,10 +632,38 @@ static void load_pet_data() {
     } catch (...) {}
 }
 
+// 恢復道具自動使用：寵物身上有負面狀態、背包又有對應的恢復道具時，自動消耗 1 個解除。
+// 負面狀態的來源很多（打工、狩獵、遠征、探險…），統一在存寵物資料時檢查，就不會漏掉任何一個來源。
+// 呼叫前必須持有 data_mutex；有用掉道具回傳 true（呼叫端要另外存背包）。
+static bool pet_auto_cure_locked() {
+    static const std::vector<std::pair<std::string, std::string>> STATUS_ITEM = {
+        {"憂鬱", "recover_depress"}, {"受傷", "recover_injury"}, {"肌肉緊繃", "recover_muscle"},
+        {"疲勞", "recover_fatigue"}, {"思鄉病", "recover_homesick"}, {"毫無興致", "recover_no_interest"},
+    };
+    bool used = false;
+    for (auto& [uid, p] : pet_data) {
+        if (p.statuses.empty()) continue;
+        auto iit = inventory_data.find(uid);
+        if (iit == inventory_data.end()) continue;
+        for (auto& [status, item] : STATUS_ITEM) {
+            auto cnt = iit->second.find(item);
+            if (cnt == iit->second.end() || cnt->second <= 0) continue;
+            auto sit = std::find(p.statuses.begin(), p.statuses.end(), status);
+            if (sit == p.statuses.end()) continue;
+            p.statuses.erase(sit);
+            cnt->second--;
+            used = true;
+        }
+    }
+    return used;
+}
+
 static void save_pet_data() {
     nlohmann::json j;
+    bool cured = false;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
+        cured = pet_auto_cure_locked();
         for (auto& [uid, p] : pet_data)
             j[std::to_string((uint64_t)uid)] = {
                 {"chain", p.chain}, {"stage", p.stage}, {"exp", p.exp},
@@ -651,8 +679,11 @@ static void save_pet_data() {
                     for (auto& s:p.statuses) a.push_back(s); return a; }()}
             };
     }
-    std::lock_guard<std::mutex> io_lk(io_mutex);
-    atomic_write(PETS_FILE, j.dump(2));
+    {
+        std::lock_guard<std::mutex> io_lk(io_mutex);
+        atomic_write(PETS_FILE, j.dump(2));
+    }
+    if (cured) save_inventory(); // 自動使用了恢復道具，背包也要存
 }
 
 static void load_inventory() {

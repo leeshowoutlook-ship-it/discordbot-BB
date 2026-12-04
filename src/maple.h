@@ -3374,7 +3374,7 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
     // 殘暴炎魔：掉落表目前只有象徵兌換道具，其餘尚未設計。
     // 特殊機制：每5分鐘隨機點1人簽到、每12分鐘全員簽到、每10分鐘隨機1人跟電腦玩俄羅斯輪盤
     // （贏了全隊5分鐘雙倍傷害；輸了換另一人重試，兩人都輸則那兩人接下來10分鐘無法輸出；沒有其他人可重試則輸的人自己10分鐘無法輸出）。
-    {"flame_demon", "殘暴炎魔", 100, 45000000, false, 50000, 50, 0, 0, {
+    {"flame_demon", "殘暴炎魔", 120, 45000000, false, 50000, 50, 0, 0, {
         {600, {"mat_flame_demon_token"}},
         {50,  {"etc_book_god_blessing"}},
         {50,  {"etc_book_wrath15", "etc_book_wrath20", "etc_book_triple15"}},
@@ -5676,7 +5676,13 @@ static dpp::message make_maple_companion_msg(dpp::snowflake uid, const std::stri
         std::string text = "**" + b.name + "**：" + b.desc + "\n🪙 " + std::to_string(b.price) + " 瘋幣／7天";
         if (owned) text += "　📦已購買，剩餘約 " + std::to_string(days_left_of(b.key)) + " 天";
         if (is_active) text += "　✅使用中";
-        if (!allowed) text += "\n-# 只有法師系（冰雷／僧侶／冰雷魔導士／祭司）可以租借";
+        int min_lv = maple_companion_min_level(b.key);
+        bool lv_ok = c.level >= min_lv;
+        if (min_lv > 0)
+            text += std::string("\n") + (lv_ok ? "-# ✅ " : "-# 🔒 ") + "使用等級限制：Lv. " + std::to_string(min_lv) + " 以上"
+                  + (lv_ok ? "" : "（你目前 Lv. " + std::to_string(c.level) + "）");
+        if (b.mage_only && maple_base_job(c) != "mage")
+            text += "\n-# 只有法師系（冰雷／僧侶／冰雷魔導士／祭司）可以租借";
         bool afford = c.coins >= b.price || maple_companion_is_free(uid);
         container.add_component_v2(dpp::component()
             .set_type(dpp::cot_section)

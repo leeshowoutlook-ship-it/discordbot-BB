@@ -450,6 +450,7 @@ static dpp::message handle_vbuy(dpp::snowflake uid, const std::string& username,
         m.add_component_v2(ct); return m;
     }
 
+    std::string privilege_note; // 特權道具自動啟用後的說明（其他道具為空）
     // Eggs: qty=1 for first-time pet creation, rest go to inventory
     if (vi->category == "egg") {
         bool has_existing = false;
@@ -467,6 +468,21 @@ static dpp::message handle_vbuy(dpp::snowflake uid, const std::string& username,
             { std::lock_guard<std::mutex> lk(data_mutex); inventory_data[uid][key] += qty; }
             save_inventory();
         }
+    } else if (vi->category == "privilege" &&
+               (key == "vip_daily" || key == "pet_supervisor_daily" || key == "pet_insurance")) {
+        // 特權道具：買了直接啟用，效果時間跟目前剩下的疊加，不用再到背包按使用（背包裡舊的照樣可以用）
+        time_t now_p = time(nullptr);
+        time_t until = 0;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto& cd = chip_data[uid];
+            if (key == "vip_daily")                 until = cd.vip_until        = std::max(cd.vip_until, now_p) + 86400LL * qty;
+            else if (key == "pet_supervisor_daily") until = cd.supervisor_until = std::max(cd.supervisor_until, now_p) + 86400LL * qty;
+            else                                    until = cd.insurance_until  = std::max(cd.insurance_until, now_p) + 3LL * 86400 * qty;
+        }
+        char buf[32]; struct tm tm_{}; localtime_s(&tm_, &until);
+        snprintf(buf, sizeof(buf), "%02d/%02d %02d:%02d", tm_.tm_mon + 1, tm_.tm_mday, tm_.tm_hour, tm_.tm_min);
+        privilege_note = "✨ 已自動啟用！效果時間已疊加，持續到 **" + std::string(buf) + "**";
     } else {
         { std::lock_guard<std::mutex> lk(data_mutex); inventory_data[uid][key] += qty; }
         save_inventory();
@@ -488,7 +504,9 @@ static dpp::message handle_vbuy(dpp::snowflake uid, const std::string& username,
     save_chips(); save_purchases();
 
     dpp::message ret; ret.set_flags(dpp::m_using_components_v2);
-    std::string hint = (vi->category == "egg") ? "-# 使用 !寵物 查看你的蛋！" : "-# 使用 !背包 來使用道具！";
+    std::string hint = (vi->category == "egg") ? "-# 使用 !寵物 查看你的蛋！"
+                     : !privilege_note.empty() ? privilege_note
+                     : "-# 使用 !背包 來使用道具！";
     dpp::component ct; ct.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x2E, 0xCC, 0x71));
     ct.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(
         "## ✅ 購買成功\n"
