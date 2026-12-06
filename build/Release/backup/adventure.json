@@ -1,8 +1,8 @@
 {
   "1008386641834025011": {
-    "ch": 1569335485677969529,
+    "ch": 1566114307022913676,
     "duration_hours": 12,
-    "end_time": 1796411439,
+    "end_time": 1796581364,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -13,23 +13,23 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796369535
+    "start_time": 1796539460
   },
   "1047734346372612116": {
     "ch": 1566329952767316121,
-    "duration_hours": 8,
-    "end_time": 1796425341,
-    "finish_notified": false,
+    "duration_hours": 9,
+    "end_time": 1796508928,
+    "finish_notified": true,
     "funds": 200,
     "no_interest": false,
-    "notify_on_finish": false,
+    "notify_on_finish": true,
     "pet_along": false,
     "pet_stage": 0,
     "pet_talent1": "",
     "pet_talent2": "",
-    "region_key": "ghost_graveyard",
+    "region_key": "water_spirit_cave",
     "star_boost": false,
-    "start_time": 1796397405
+    "start_time": 1796477500
   },
   "1115212853289427004": {
     "ch": 1516835156713934929,
@@ -50,7 +50,7 @@
   "1344707940057092237": {
     "ch": 1568135229103935528,
     "duration_hours": 2,
-    "end_time": 1796414116,
+    "end_time": 1796576581,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -61,7 +61,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796407132
+    "start_time": 1796569597
   },
   "1366408266615230464": {
     "ch": 1569335485677969529,
@@ -98,7 +98,7 @@
   "1370580104350138414": {
     "ch": 1573153612895363204,
     "duration_hours": 8,
-    "end_time": 1796429273,
+    "end_time": 1796597543,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -109,7 +109,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796400473
+    "start_time": 1796568743
   },
   "1376834202275676170": {
     "ch": 1516831527156322427,
@@ -129,9 +129,9 @@
   },
   "1387417573100093493": {
     "ch": 1566131871551721604,
-    "duration_hours": 10,
-    "end_time": 1796444262,
-    "finish_notified": false,
+    "duration_hours": 2,
+    "end_time": 1796482696,
+    "finish_notified": true,
     "funds": 0,
     "no_interest": false,
     "notify_on_finish": true,
@@ -141,12 +141,12 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796408262
+    "start_time": 1796475496
   },
   "1390285382381338627": {
     "ch": 1516835999290757312,
     "duration_hours": 12,
-    "end_time": 1796436976,
+    "end_time": 1796578561,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -157,12 +157,12 @@
     "pet_talent2": "尋寶專家",
     "region_key": "red_dragon_range",
     "star_boost": false,
-    "start_time": 1796392912
+    "start_time": 1796534497
   },
   "1398267435622203505": {
     "ch": 1569335485677969529,
     "duration_hours": 6,
-    "end_time": 1796198296,
+    "end_time": 1796574656,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -173,12 +173,12 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796176696
+    "start_time": 1796553056
   },
   "1408774946267729960": {
     "ch": 1568621531561599016,
     "duration_hours": 2,
-    "end_time": 1796413320,
+    "end_time": 1796577016,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -187,14 +187,14 @@
     "pet_stage": 0,
     "pet_talent1": "",
     "pet_talent2": "",
-    "region_key": "bb_museum",
+    "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796406336
+    "start_time": 1796570032
   },
   "1500454493043822602": {
     "ch": 1521890393002872952,
     "duration_hours": 2,
-    "end_time": 1796409152,
+    "end_time": 1796581619,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -205,12 +205,12 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796401952
+    "start_time": 1796574419
   },
   "1503509660311752714": {
     "ch": 1569335485677969529,
     "duration_hours": 2,
-    "end_time": 1796415380,
+    "end_time": 1796581208,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -221,7 +221,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796408180
+    "start_time": 1796574008
   },
   "1506454940221177958": {
     "ch": 1516713893588635689,
@@ -274,8 +274,8 @@
   "335959081984720896": {
     "ch": 1566109875971432482,
     "duration_hours": 2,
-    "end_time": 1796376752,
-    "finish_notified": true,
+    "end_time": 1796576683,
+    "finish_notified": false,
     "funds": 0,
     "no_interest": false,
     "notify_on_finish": true,
@@ -285,13 +285,13 @@
     "pet_talent2": "",
     "region_key": "ghost_graveyard",
     "star_boost": false,
-    "start_time": 1796369696
+    "start_time": 1796569627
   },
   "353567910285017090": {
     "ch": 1516827526356271164,
     "duration_hours": 2,
-    "end_time": 1796412883,
-    "finish_notified": false,
+    "end_time": 1796489290,
+    "finish_notified": true,
     "funds": 0,
     "no_interest": false,
     "notify_on_finish": true,
@@ -301,12 +301,12 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796405899
+    "start_time": 1796482306
   },
   "411917312078249986": {
     "ch": 1566121799329124542,
     "duration_hours": 2,
-    "end_time": 1796412451,
+    "end_time": 1796580804,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -317,7 +317,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796405251
+    "start_time": 1796573604
   },
   "414789398891069450": {
     "ch": 1566301839941439509,
@@ -338,7 +338,7 @@
   "416236509918789632": {
     "ch": 1566401208640344148,
     "duration_hours": 2,
-    "end_time": 1796414946,
+    "end_time": 1796580235,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -349,12 +349,12 @@
     "pet_talent2": "",
     "region_key": "ghost_graveyard",
     "star_boost": false,
-    "start_time": 1796407962
+    "start_time": 1796573251
   },
   "439624259589898250": {
     "ch": 1566604279396180048,
     "duration_hours": 9,
-    "end_time": 1796429383,
+    "end_time": 1796602269,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -365,7 +365,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796396983
+    "start_time": 1796569869
   },
   "470149299934593024": {
     "ch": 1516826407001391138,
@@ -482,8 +482,8 @@
   "560474152755134464": {
     "ch": 1518445582488961034,
     "duration_hours": 2,
-    "end_time": 1796418388,
-    "finish_notified": false,
+    "end_time": 1796572173,
+    "finish_notified": true,
     "funds": 0,
     "no_interest": false,
     "notify_on_finish": true,
@@ -493,12 +493,12 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1796411404
+    "start_time": 1796565189
   },
   "592404587248615458": {
     "ch": 1518275241036615781,
     "duration_hours": 12,
-    "end_time": 1796418621,
+    "end_time": 1796599200,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -509,7 +509,7 @@
     "pet_talent2": "膽小鬼",
     "region_key": "twisted_jungle",
     "star_boost": false,
-    "start_time": 1796383197
+    "start_time": 1796563776
   },
   "604244623124070423": {
     "ch": 1516826709335212174,
@@ -545,8 +545,8 @@
   },
   "649615198562418710": {
     "ch": 1566803358482698260,
-    "duration_hours": 9,
-    "end_time": 1796429818,
+    "duration_hours": 8,
+    "end_time": 1796510696,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -557,7 +557,7 @@
     "pet_talent2": "",
     "region_key": "bb_museum",
     "star_boost": false,
-    "start_time": 1796397742
+    "start_time": 1796482184
   },
   "651090037102084096": {
     "ch": 1516713672410660969,
@@ -626,23 +626,7 @@
   "687270072385142807": {
     "ch": 1566116116080627902,
     "duration_hours": 2,
-    "end_time": 1796415999,
-    "finish_notified": false,
-    "funds": 0,
-    "no_interest": false,
-    "notify_on_finish": false,
-    "pet_along": false,
-    "pet_stage": 0,
-    "pet_talent1": "",
-    "pet_talent2": "",
-    "region_key": "water_spirit_cave",
-    "star_boost": false,
-    "start_time": 1796408799
-  },
-  "723170866892111984": {
-    "ch": 1566694838756315156,
-    "duration_hours": 2,
-    "end_time": 1796412779,
+    "end_time": 1796574539,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -653,7 +637,23 @@
     "pet_talent2": "",
     "region_key": "water_spirit_cave",
     "star_boost": false,
-    "start_time": 1796405795
+    "start_time": 1796567411
+  },
+  "723170866892111984": {
+    "ch": 1566694838756315156,
+    "duration_hours": 2,
+    "end_time": 1796577326,
+    "finish_notified": false,
+    "funds": 0,
+    "no_interest": false,
+    "notify_on_finish": true,
+    "pet_along": false,
+    "pet_stage": 0,
+    "pet_talent1": "",
+    "pet_talent2": "",
+    "region_key": "water_spirit_cave",
+    "star_boost": false,
+    "start_time": 1796570342
   },
   "724983832788598805": {
     "ch": 1517517762833027072,
@@ -673,19 +673,19 @@
   },
   "741919638505652226": {
     "ch": 1566404873417785445,
-    "duration_hours": 9,
-    "end_time": 1796439489,
+    "duration_hours": 5,
+    "end_time": 1796533578,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
-    "notify_on_finish": true,
+    "notify_on_finish": false,
     "pet_along": true,
     "pet_stage": 3,
     "pet_talent1": "求生專家",
     "pet_talent2": "招人喜歡",
-    "region_key": "red_dragon_range",
+    "region_key": "twisted_jungle",
     "star_boost": false,
-    "start_time": 1796408061
+    "start_time": 1796516118
   },
   "811232678590152790": {
     "ch": 1516826576669507876,
@@ -722,7 +722,7 @@
   "843071419671904308": {
     "ch": 1516835735322230956,
     "duration_hours": 12,
-    "end_time": 1796422675,
+    "end_time": 1796614046,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -733,7 +733,7 @@
     "pet_talent2": "",
     "region_key": "bb_museum",
     "star_boost": false,
-    "start_time": 1796380771
+    "start_time": 1796572142
   },
   "849778938308853821": {
     "ch": 1521890393002872952,
@@ -754,7 +754,7 @@
   "850359830404661258": {
     "ch": 1517890241673953511,
     "duration_hours": 12,
-    "end_time": 1796451436,
+    "end_time": 1796586669,
     "finish_notified": false,
     "funds": 5000,
     "no_interest": false,
@@ -765,7 +765,23 @@
     "pet_talent2": "尋寶專家",
     "region_key": "red_dragon_range",
     "star_boost": false,
-    "start_time": 1796407372
+    "start_time": 1796542605
+  },
+  "854140533890744350": {
+    "ch": 1566709269758353460,
+    "duration_hours": 2,
+    "end_time": 1796552653,
+    "finish_notified": false,
+    "funds": 0,
+    "no_interest": false,
+    "notify_on_finish": false,
+    "pet_along": false,
+    "pet_stage": 0,
+    "pet_talent1": "",
+    "pet_talent2": "",
+    "region_key": "mushroom_kingdom",
+    "star_boost": false,
+    "start_time": 1796545669
   },
   "856481432581701643": {
     "ch": 1531291947040243773,
@@ -783,26 +799,10 @@
     "star_boost": false,
     "start_time": 1793803184
   },
-  "876757185152028692": {
-    "ch": 1516833771041722439,
-    "duration_hours": 2,
-    "end_time": 1796380295,
-    "finish_notified": false,
-    "funds": 0,
-    "no_interest": false,
-    "notify_on_finish": false,
-    "pet_along": true,
-    "pet_stage": 3,
-    "pet_talent1": "膽小鬼",
-    "pet_talent2": "求生專家",
-    "region_key": "water_spirit_cave",
-    "star_boost": false,
-    "start_time": 1796374391
-  },
   "879413644495028254": {
     "ch": 1566131508471926854,
     "duration_hours": 2,
-    "end_time": 1796403830,
+    "end_time": 1796573636,
     "finish_notified": true,
     "funds": 0,
     "no_interest": false,
@@ -813,12 +813,28 @@
     "pet_talent2": "",
     "region_key": "ghost_graveyard",
     "star_boost": false,
-    "start_time": 1796396774
+    "start_time": 1796566580
+  },
+  "959450115007975444": {
+    "ch": 1518445582488961034,
+    "duration_hours": 12,
+    "end_time": 1796612665,
+    "finish_notified": false,
+    "funds": 8000,
+    "no_interest": false,
+    "notify_on_finish": true,
+    "pet_along": true,
+    "pet_stage": 3,
+    "pet_talent1": "尋寶專家",
+    "pet_talent2": "膽小鬼",
+    "region_key": "red_dragon_range",
+    "star_boost": false,
+    "start_time": 1796568601
   },
   "988795213768171581": {
     "ch": 1566362764161843280,
     "duration_hours": 2,
-    "end_time": 1796396897,
+    "end_time": 1796487741,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -829,6 +845,6 @@
     "pet_talent2": "",
     "region_key": "ghost_graveyard",
     "star_boost": false,
-    "start_time": 1796389697
+    "start_time": 1796480541
   }
 }

@@ -74,10 +74,6 @@
     }
   },
   "610001650089721886": {
-    "stock_0050": {
-      "avg_cost": 104,
-      "shares": 500
-    },
     "stock_tsmc": {
       "avg_cost": 2260,
       "shares": 3

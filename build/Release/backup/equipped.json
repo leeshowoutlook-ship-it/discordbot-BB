@@ -64,12 +64,12 @@
     "weapon": "EQ_W_C_UR"
   },
   "1370580104350138414": {
-    "clothes": "EQ_C_D_UR",
-    "glove": "EQ_G_B_SR",
-    "orb": "",
+    "clothes": "EQ_C_A_UR",
+    "glove": "EQ_G_A_UR",
+    "orb": "EQ_K_VIKING",
     "ring": "",
-    "shoes": "EQ_S_A_SR",
-    "weapon": "EQ_W_B_SR"
+    "shoes": "EQ_S_A_UR",
+    "weapon": "EQ_W_A_UR"
   },
   "1376473181724082227": {
     "clothes": "EQ_C_C_UR",

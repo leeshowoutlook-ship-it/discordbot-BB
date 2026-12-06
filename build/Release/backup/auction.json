@@ -1,32 +1,6 @@
 {
   "listings": [
     {
-      "created_at": 1795927171,
-      "currency": "chips",
-      "expires_at": 1796531971,
-      "id": 449,
-      "is_buy": false,
-      "item_id": 80002,
-      "item_key": "weekly_hunt_scroll",
-      "item_name": "每週怪物狩獵卷",
-      "price": 9999999999999,
-      "qty": 2,
-      "uid": "741919638505652226"
-    },
-    {
-      "created_at": 1795931897,
-      "currency": "chips",
-      "expires_at": 1796536697,
-      "id": 450,
-      "is_buy": false,
-      "item_id": 80002,
-      "item_key": "weekly_hunt_scroll",
-      "item_name": "每週怪物狩獵卷",
-      "price": 99999,
-      "qty": 1,
-      "uid": "1008386641834025011"
-    },
-    {
       "created_at": 1795997284,
       "currency": "chips",
       "expires_at": 1796602084,
@@ -51,32 +25,6 @@
       "price": 999999999,
       "qty": 3,
       "uid": "1047734346372612116"
-    },
-    {
-      "created_at": 1796141651,
-      "currency": "chips",
-      "expires_at": 1796746451,
-      "id": 461,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 10000,
-      "qty": 1,
-      "uid": "1387417573100093493"
-    },
-    {
-      "created_at": 1796141675,
-      "currency": "chips",
-      "expires_at": 1796746475,
-      "id": 462,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 10000,
-      "qty": 1,
-      "uid": "1387417573100093493"
     },
     {
       "created_at": 1796264541,
@@ -105,19 +53,6 @@
       "uid": "592685139717390346"
     },
     {
-      "created_at": 1796264684,
-      "currency": "chips",
-      "expires_at": 1796869484,
-      "id": 478,
-      "is_buy": false,
-      "item_id": 96740,
-      "item_key": "oh_dualblade_10",
-      "item_name": "新手訓練用雙刀",
-      "price": 100000,
-      "qty": 1,
-      "uid": "592685139717390346"
-    },
-    {
       "created_at": 1796264849,
       "currency": "chips",
       "expires_at": 1796869649,
@@ -129,71 +64,6 @@
       "price": 99999,
       "qty": 1,
       "uid": "959450115007975444"
-    },
-    {
-      "created_at": 1796271293,
-      "currency": "chips",
-      "expires_at": 1796876093,
-      "id": 485,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 9999,
-      "qty": 1,
-      "uid": "439624259589898250"
-    },
-    {
-      "created_at": 1796271310,
-      "currency": "chips",
-      "expires_at": 1796876110,
-      "id": 486,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 9999,
-      "qty": 1,
-      "uid": "439624259589898250"
-    },
-    {
-      "created_at": 1796271327,
-      "currency": "chips",
-      "expires_at": 1796876127,
-      "id": 487,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 9999,
-      "qty": 1,
-      "uid": "439624259589898250"
-    },
-    {
-      "created_at": 1796271344,
-      "currency": "chips",
-      "expires_at": 1796876144,
-      "id": 488,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 9999,
-      "qty": 1,
-      "uid": "439624259589898250"
-    },
-    {
-      "created_at": 1796271370,
-      "currency": "chips",
-      "expires_at": 1796876170,
-      "id": 489,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 9999,
-      "qty": 1,
-      "uid": "439624259589898250"
     },
     {
       "created_at": 1796351999,
@@ -209,19 +79,6 @@
       "uid": "1387417573100093493"
     },
     {
-      "created_at": 1796355541,
-      "currency": "chips",
-      "expires_at": 1796960341,
-      "id": 492,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 9999,
-      "qty": 1,
-      "uid": "1370580104350138414"
-    },
-    {
       "created_at": 1796408254,
       "currency": "chips",
       "expires_at": 1797013054,
@@ -233,7 +90,111 @@
       "price": 999999999,
       "qty": 2,
       "uid": "1503509660311752714"
+    },
+    {
+      "created_at": 1796449401,
+      "currency": "chips",
+      "expires_at": 1797054201,
+      "id": 495,
+      "is_buy": false,
+      "item_id": 70001,
+      "item_key": "star_unknown",
+      "item_name": "未知的星星",
+      "price": 10000,
+      "qty": 1,
+      "uid": "1387417573100093493"
+    },
+    {
+      "created_at": 1796449406,
+      "currency": "chips",
+      "expires_at": 1797054206,
+      "id": 496,
+      "is_buy": false,
+      "item_id": 70001,
+      "item_key": "star_unknown",
+      "item_name": "未知的星星",
+      "price": 38888,
+      "qty": 4,
+      "uid": "1500454493043822602"
+    },
+    {
+      "created_at": 1796449443,
+      "currency": "chips",
+      "expires_at": 1797054243,
+      "id": 497,
+      "is_buy": false,
+      "item_id": 70001,
+      "item_key": "star_unknown",
+      "item_name": "未知的星星",
+      "price": 10000,
+      "qty": 1,
+      "uid": "1387417573100093493"
+    },
+    {
+      "created_at": 1796532265,
+      "currency": "chips",
+      "expires_at": 1797137065,
+      "id": 499,
+      "is_buy": false,
+      "item_id": 80002,
+      "item_key": "weekly_hunt_scroll",
+      "item_name": "每週怪物狩獵卷",
+      "price": 999999999999999,
+      "qty": 5,
+      "uid": "741919638505652226"
+    },
+    {
+      "created_at": 1796541531,
+      "currency": "coins",
+      "expires_at": 1797146331,
+      "id": 500,
+      "is_buy": false,
+      "item_id": 96724,
+      "item_key": "wpn_wolf_fang",
+      "item_name": "狼牙",
+      "price": 250000,
+      "qty": 10,
+      "uid": "978574913306755084"
+    },
+    {
+      "created_at": 1796541683,
+      "currency": "coins",
+      "expires_at": 1797146483,
+      "id": 501,
+      "is_buy": false,
+      "item_id": 96701,
+      "item_key": "wpn_golden_staff",
+      "item_name": "黃金杖",
+      "price": 50000,
+      "qty": 1,
+      "uid": "978574913306755084"
+    },
+    {
+      "created_at": 1796541770,
+      "currency": "coins",
+      "expires_at": 1797146570,
+      "id": 502,
+      "is_buy": false,
+      "item_id": 96791,
+      "item_key": "wpn_dog_beat_stick",
+      "item_name": "打狗棒",
+      "price": 300000,
+      "qty": 3,
+      "uid": "978574913306755084"
+    },
+    {
+      "created_at": 1796542018,
+      "currency": "coins",
+      "expires_at": 1797146818,
+      "id": 503,
+      "is_buy": false,
+      "item_id": 96790,
+      "item_key": "wpn_palm_spike",
+      "item_name": "掌刺",
+      "price": 120000,
+      "qty": 5,
+      "uid": "978574913306755084"
     }
   ],
-  "next_id": 494
+  "next_id": 504
 }
