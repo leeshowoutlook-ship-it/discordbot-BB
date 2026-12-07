@@ -519,7 +519,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "xbow_ranger4", 10, "buff_pct", {1,2,3,4,5,6,7,8,9,10}, "", {}},
     {"xbow_ranger4_snipe", "烈炎神狙",
         "用最短的時間，打最多的傷害，我、即是、光。召喚烈炎灌注弩箭貫穿敵人，技能係數如上", "xbow_ranger4", 10,
-        "damage_coef", {470,480,490,500,510,520,530,540,550,560}, "", {"弩"}},
+        "damage_coef", {470,486,500,513,525,535,543,550,556,560}, "", {"弩"}},
 
     // 四轉：遊俠(ranger) → 寒冰射手 專屬技能
     {"ranger4_deathmark", "閃。索命",
@@ -536,18 +536,18 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "ranger4", 10, "buff_pct", {1,2,3,4,5,6,7,8,9,10}, "", {}},
     {"ranger4_snipe", "冰霜射擊",
         "畢竟我是寒冰射手嘛。連射三箭貫穿冰霜之力，技能係數如上，共可攻擊3下", "ranger4", 10,
-        "damage_coef", {86,88,90,92,94,96,98,100,102,105}, "", {"弓"}, 3},
+        "damage_coef", {86,89,93,96,98,100,102,103,104,105}, "", {"弓"}, 3},
 
     // 四轉：十字軍(crusader) → 英雄 專屬技能
     {"crusader4_dance", "無雙劍舞",
         "這版本真的無雙，看到誰就扁、看到誰就舞，看到怪我就是給他框框兩下。揮劍連砍敵人，技能係數如上，共可攻擊2下；"
         "身法固定鎖定在攻速階梯的最快階（不論武器疊了幾階都封頂在這），是英雄線最適合刷怪的技能"
         "（鬥氣爆發才是犧牲速度換爆發的打王技能）",
-        "crusader4", 10, "damage_coef", {192,207,222,237,252,266,281,296,311,326}, "", {"大劍"}, 2},
+        "crusader4", 10, "damage_coef", {192,216,238,257,274,289,302,312,320,326}, "", {"大劍"}, 2},
     {"crusader4_burst", "鬥氣爆發",
         "榨乾自己的所有潛力，以攻擊速度為代價蓄能造成極大傷害量。蓄力一擊轟向敵人，技能係數如上；"
         "代價是攻擊間隔額外變慢（1~3級慢4階、4~7級慢3階、8~10級慢2階，不受攻速下限保護）",
-        "crusader4", 10, "damage_coef", {1050,1194,1339,1483,1628,1772,1917,2061,2206,2350}, "", {"大劍"}},
+        "crusader4", 10, "damage_coef", {1050,1281,1491,1679,1845,1989,2112,2213,2292,2350}, "", {"大劍"}},
     {"crusader4_descent", "英雄降臨",
         "作為英雄，對首領的擊打能力大幅度增強，增加對首領傷害（每級 +2%，滿級+20%，只在野王/突襲生效，不與隊友共享）",
         "crusader4", 10, "buff_pct", {2,4,6,8,10,12,14,16,18,20}, "", {}},
@@ -559,12 +559,12 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "knight4", 10, "buff_pct", {2,4,6,8,10,12,14,16,18,20}, "", {}},
     {"knight4_shockwave", "騎士衝擊波",
         "騎士衝擊波！騎士衝擊波！騎士衝擊波！啪，沒了？對單體敵人揮出衝擊波，技能係數如上",
-        "knight4", 10, "damage_coef", {450,494,539,583,628,672,717,761,806,850}, "", {"大劍"}},
+        "knight4", 10, "damage_coef", {450,521,586,644,695,739,777,808,832,850}, "", {"大劍"}},
     {"knight4_divine_strike", "鬼神之擊",
         "召喚巨大聖錘對所有敵人造成巨量輸出，一次最多可以打到15名敵人，但出手速度緩慢。"
         "固定每300秒才能使用一次（不受任何攻速加成影響）；冒險時一次最多清3隻怪（一擊秒殺才算），"
         "首領突襲／野外首領只有單一目標，就只打這一下，技能係數如上",
-        "knight4", 10, "damage_coef", {900,989,1078,1167,1256,1344,1433,1522,1611,1700}, "", {"大劍"}},
+        "knight4", 10, "damage_coef", {900,1041,1170,1286,1388,1477,1553,1615,1664,1700}, "", {"大劍"}},
     {"knight4_shield_mastery", "盾防精通",
         "當中規中矩的聖騎士，也沒什麼不好。副武器是盾牌時，額外把副武器攻擊力的一部分也算進主要輸出"
         "（每級+10%副武器攻擊力，滿級+50%；例：副武器35攻擊力，滿級額外+17攻擊力）",
@@ -579,11 +579,11 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
     {"il_wizard4_firestorm", "火焰風暴",
         "第一個掌握的火屬性魔法，還不太掌握與自身屬性相悖的魔法，因此只能夠使用大範圍AOE。"
         "召喚熾焰席捲敵人（屬火），對敵人造成無視防禦力的傷害，技能係數如上",
-        "il_wizard4", 10, "damage_coef", {530,560,590,620,650,680,710,740,770,800}, "", {"法杖"}},
+        "il_wizard4", 10, "damage_coef", {530,578,622,661,695,725,751,772,788,800}, "", {"法杖"}},
     {"il_wizard4_lightning_needle", "雷針",
         "可以精準如針灸般對敵人進行刺擊，是自身魔力掌握的證明，必定爆擊。"
         "召喚雷針貫穿敵人（屬雷），技能係數如上；1~5級打2下，6~10級打3下",
-        "il_wizard4", 10, "damage_coef", {78,86,94,102,110,118,126,134,142,150}, "", {"法杖"}, 2},
+        "il_wizard4", 10, "damage_coef", {78,91,103,113,122,130,137,143,147,150}, "", {"法杖"}, 2},
     {"il_wizard4_freeze", "凝冰結凍",
         "作為陪伴你一生的原生冰屬性，熟練掌握的特性，使得你原本的技能威力更加強大。"
         "自己使用冰屬性技能（魔力爪／冰雷合擊）時，技能係數本身額外 +10%~100%（每級+10%）",
@@ -594,7 +594,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "神的發言人，不會留下慈悲。機制型攻擊技能，不受攻擊力／爆擊／防禦力影響，直接對目標造成固定傷害："
         "冒險時每一下固定扣「怪物最大HP」的12%~50%（每級+2%）；首領突襲／野王戰中，每一下固定扣「首領最大HP」的"
         "0.012%~0.05%（冒險版本的千分之一，因為首領血量差太多），一樣受攻速影響出手頻率",
-        "bishop4", 20, "damage_coef", {12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50}, "", {"法杖"}},
+        "bishop4", 20, "damage_coef", {12,15,18,21,24,27,30,32,34,36,38,40,42,44,45,46,47,48,49,50}, "", {"法杖"}},
     {"bishop4_purify", "感化蒼生",
         "教會招人喔<3。目標首領／野王若帶有「強聖」抗性，直接消除這個抗性（讓它變成中立，不是變成弱點），"
         "全隊（取最高，誰有點都算）共享——目前遊戲裡還沒有任何「強聖」的首領/地圖，是預留給以後設計用的",
@@ -615,7 +615,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
     // 四轉：暗殺者(dart_kid) → 夜使者 專屬技能
     {"dart_kid4_triple", "三飛閃",
         "尊貴的夜使者大人最寶貴的技能。快速投擲三枚飛鏢攻擊敵人，技能係數如上，共可攻擊3下",
-        "dart_kid4", 15, "damage_coef", {104,112,118,126,134,142,148,156,164,170,178,186,194,200,208}, "", {"拳套"}, 3},
+        "dart_kid4", 15, "damage_coef", {104,116,127,138,148,157,165,173,180,186,192,197,201,205,208}, "", {"拳套"}, 3},
     {"dart_kid4_taunt", "挑釁",
         "你多屌。冒險時經驗值／金錢掉落額外 ×1.03~1.30（每級+0.03）",
         "dart_kid4", 10, "buff_pct", {1.03,1.06,1.09,1.12,1.15,1.18,1.21,1.24,1.27,1.30}, "", {}},
@@ -631,7 +631,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
     // 四轉：神偷(dagger_kid，選毒之菇媒介) → 蝮蛇 專屬技能
     {"dagger_kid4_fatal", "致命暗殺",
         "將毒的技藝與自身經歷結合的連續組合技，將重心放在毒素的嵌入上。快速對敵人造成四下傷害，技能係數如上",
-        "dagger_kid4_poison", 10, "damage_coef", {74,77,79,82,84,86,89,91,94,96}, "", {"匕首"}, 4},
+        "dagger_kid4_poison", 10, "damage_coef", {74,78,82,85,88,90,92,94,95,96}, "", {"匕首"}, 4},
     {"dagger_kid4_toxin", "淬毒",
         "蝮蛇的基本功，造成致命威脅。將自身的「致命暗殺」更改為「致命暗殺(毒)」，附上嚴重的毒屬性反應——"
         "改成造成毒屬性傷害，每級額外給予「致命暗殺」+1%~10%技能係數",
@@ -652,7 +652,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "dagger_kid4_sword", 5, "buff_pct", {6,12,18,24,30}, "", {}},
     {"dagger_kid4_sword_fatal", "致命暗殺",
         "一心一意以奪走敵人生命為目標領悟的技能，彷彿揮出的每一刀都是生命的最後一刀。快速對敵人造成四下傷害，技能係數如上",
-        "dagger_kid4_sword", 10, "damage_coef", {74,77,79,82,84,86,89,91,94,96}, "", {"匕首"}, 4},
+        "dagger_kid4_sword", 10, "damage_coef", {74,78,82,85,88,90,92,94,95,96}, "", {"匕首"}, 4},
     {"dagger_kid4_sword_followup", "補刀",
         "專業的殺手，不會放跑任何一具屍體。在「致命暗殺」結束後，額外造成一擊不吃爆擊傷害的痛擊，技能係數如上",
         "dagger_kid4_sword", 10, "buff_pct", {110,120,130,140,150,160,170,180,190,200}, "", {}},
@@ -6043,6 +6043,11 @@ static dpp::message make_maple_wb_region_list_msg(dpp::snowflake uid, int page =
             auto& g = MAPLE_WB_EXPLORE_GROUPS[rows[ri].explore_group];
             const MapleWbRegionDef* ref = g.region_keys.empty() ? nullptr : maple_find_wb_region(g.region_keys[0]);
             int lv = ref ? ref->suggested_level : 0;
+            std::string respawn_text = ref
+                ? ((ref->respawn_min_lo == ref->respawn_min_hi)
+                    ? std::to_string(ref->respawn_min_lo)
+                    : std::to_string(ref->respawn_min_lo) + "~" + std::to_string(ref->respawn_min_hi))
+                : "?";
             int hunters = 0;
             bool up = false;
             { std::lock_guard<std::mutex> lk(data_mutex);
@@ -6056,7 +6061,8 @@ static dpp::message make_maple_wb_region_list_msg(dpp::snowflake uid, int page =
               }
               // 這裡已經持有 data_mutex，要用 _locked 版本（maple_wb_is_up 會再鎖一次，同執行緒重複鎖會卡死/崩潰）
               for (auto& rk : keys) if (maple_wb_is_up_locked(rk, now)) { up = true; break; } }
-            std::string text = "**" + g.label + "**　建議 Lv. " + std::to_string(lv) + "~\n" + g.desc + "\n";
+            std::string text = "**" + g.label + "**　建議 Lv. " + std::to_string(lv)
+                              + "~　（重生間隔 " + respawn_text + " 分鐘）\n" + g.desc + "\n";
             if (up) text += "😈 " + g.label + "似乎發生了奇怪的動靜...\n";
             if (hunters > 0) text += "🔍 目前 " + std::to_string(hunters) + " 人正在探索／挑戰\n";
             container.add_component_v2(dpp::component()

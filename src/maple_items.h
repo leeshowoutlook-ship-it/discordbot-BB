@@ -539,7 +539,7 @@ static const std::vector<MapleItemDef>& maple_items() {
             e.item_id = 96804;
             items.push_back(e);
         }
-        // 紅色武士刀：大劍，限職業劍士、限制等級110、限制副屬性150，攻速比一般大劍(70)快兩階段(45)，攻擊力73。
+        // 紅色武士刀：大劍，限職業劍士、限制等級110、限制副屬性150，攻速比一般大劍(75)快一階段(60)，攻擊力68。
         // 多多（回憶之路5）3% 掉落，不在商店販售。
         {
             MapleItemDef e;
@@ -549,8 +549,8 @@ static const std::vector<MapleItemDef>& maple_items() {
             e.level_req = 110;
             e.secondary_req = 150;
             e.sellable = true;
-            e.atk_bonus = 73;
-            e.atk_speed_sec = 45;
+            e.atk_bonus = 68;
+            e.atk_speed_sec = 60;
             e.weapon_type = "大劍";
             e.job_req = "warrior";
             e.price = 0;

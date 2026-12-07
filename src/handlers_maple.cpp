@@ -120,8 +120,11 @@ static dpp::message make_maple_wb_dex_msg(dpp::snowflake uid, int page) {
         std::lock_guard<std::mutex> lk(data_mutex);
         for (int i = page * MAPLE_WB_DEX_PAGE_SIZE; i < std::min(total, (page + 1) * MAPLE_WB_DEX_PAGE_SIZE); i++) {
             auto& r = MAPLE_WB_REGIONS[i];
+            std::string respawn_text = (r.respawn_min_lo == r.respawn_min_hi)
+                ? std::to_string(r.respawn_min_lo)
+                : std::to_string(r.respawn_min_lo) + "~" + std::to_string(r.respawn_min_hi);
             body += "### " + r.boss.name + "\n📍 " + r.name + "　Lv. **" + std::to_string(r.suggested_level)
-                  + "**　❤️ HP **" + std::to_string(r.boss.hp) + "**\n";
+                  + "**　❤️ HP **" + std::to_string(r.boss.hp) + "**　🔄重生間隔 **" + respawn_text + " 分鐘**\n";
             // 依掉落表順序列出掉過的
             std::vector<std::string> names;
             auto sit = g_wb_seen_drops.find(r.key);
