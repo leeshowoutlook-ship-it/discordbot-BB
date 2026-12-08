@@ -37,3 +37,10 @@ if(MSVC)
     target_compile_options(dcbot PRIVATE /utf-8 /Zm2000 /Z7)
     target_link_options(dcbot PRIVATE /STACK:8388608 /DEBUG)
 endif()
+
+# 寵物/怪物/王的圖片都存在 assets/ 底下，每次 build 完同步複製一份到執行檔旁邊，
+# 這樣程式用相對路徑「assets/xxx.png」就找得到，不用手動複製。
+add_custom_command(TARGET dcbot POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            "$<TARGET_FILE_DIR:dcbot>/assets")

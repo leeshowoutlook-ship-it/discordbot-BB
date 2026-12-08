@@ -30,7 +30,7 @@ static const std::vector<RaidBoss> RAID_BOSSES = {
     {
         "latus",
         "拉圖斯",
-        "https://cdn.discordapp.com/attachments/1514918524164898966/1524451843139436656/049842261287f346e4b5cb0906a01163.png?ex=6a4fcbea&is=6a4e7a6a&hm=1a6ee99e2b505f874d7d1c118350e023bf8fe48d1afc5d71508047793621a76a&",
+        "assets/raid/latus.png",
         1500, 40, 2
     },
     {
@@ -77,10 +77,16 @@ static BossAttack pick_boss_attack(bool forbid_aoe = false, bool forbid_single =
 // ─── Room message ─────────────────────────────────────────────────────────────
 
 static dpp::message make_raid_room_msg(const RaidRoom& room) {
+    dpp::message msg;
     dpp::embed e;
     e.set_title("⚔️ 組隊王挑戰 — 等待中");
     e.set_color(0x3498DB);
-    { auto* bd = find_raid_boss(room.boss_key); if (bd && !bd->image.empty()) e.set_image(bd->image); }
+    { auto* bd = find_raid_boss(room.boss_key);
+      if (bd && !bd->image.empty()) {
+          std::string thumb = attach_local_image(msg, bd->image);
+          if (!thumb.empty()) e.set_image(thumb);
+      }
+    }
 
     std::string members_str;
     for (auto& uid : room.member_uids) {
@@ -131,7 +137,6 @@ static dpp::message make_raid_room_msg(const RaidRoom& room) {
         .set_emoji("🗑️", 0);
     row1.add_component(dissolve_btn);
 
-    dpp::message msg;
     msg.add_embed(e).add_component(row1);
     return msg;
 }
@@ -194,6 +199,7 @@ static dpp::message make_raid_boss_select_msg(dpp::snowflake uid,
 // ─── Combat message ───────────────────────────────────────────────────────────
 
 static dpp::message make_raid_combat_msg(const RaidGame& g) {
+    dpp::message msg;
     dpp::embed e;
     e.set_color(0xE74C3C);
 
@@ -248,10 +254,9 @@ static dpp::message make_raid_combat_msg(const RaidGame& g) {
         auto& cp = g.players[g.current_player];
         e.set_title("Round " + std::to_string(g.round) + " — " + cp.display_name + " 的回合");
     }
-    e.set_image(g.boss_image);
+    { std::string thumb = attach_local_image(msg, g.boss_image); if (!thumb.empty()) e.set_image(thumb); }
     e.set_footer(dpp::embed_footer().set_text("⏱️ 20 分鐘內未完成視為失敗"));
 
-    dpp::message msg;
     msg.add_embed(e);
 
     if (g.game_over || g.boss_turn) return msg;
@@ -365,6 +370,7 @@ static dpp::message make_raid_quit_confirm_msg(dpp::snowflake ch) {
 
 static dpp::message make_raid_end_msg(const RaidGame& g,
     const std::vector<std::pair<std::string, std::string>>& reward_lines) {
+    dpp::message msg;
     dpp::embed e;
     if (g.victory) {
         e.set_title("🏆 討伐成功！").set_color(0xF1C40F);
@@ -373,7 +379,7 @@ static dpp::message make_raid_end_msg(const RaidGame& g,
         e.set_title("💀 討伐失敗").set_color(0x808080);
         e.set_description("全滅或時間到，**" + g.boss_name + "** 存活了下來。");
     }
-    e.set_image(g.boss_image);
+    { std::string thumb = attach_local_image(msg, g.boss_image); if (!thumb.empty()) e.set_image(thumb); }
 
     if (!g.log_line.empty())
         e.add_field("📋 最後戰況", g.log_line, false);
@@ -384,7 +390,7 @@ static dpp::message make_raid_end_msg(const RaidGame& g,
     if (!reward_str.empty())
         e.add_field("🎁 獎勵", reward_str, false);
 
-    dpp::message msg; msg.add_embed(e); return msg;
+    msg.add_embed(e); return msg;
 }
 
 // ─── Advance turn ─────────────────────────────────────────────────────────────

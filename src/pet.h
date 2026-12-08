@@ -264,6 +264,8 @@ static std::vector<std::string> talent_pool_excluding(const std::string& e1, con
 
 // ─── Pet helpers ──────────────────────────────────────────────────────────────
 
+// 回傳的是本地檔案路徑（assets/pet/...），不是網址，顯示前要先用 attach_local_image()
+// 掛到訊息附件上再拿 attachment:// URL 設縮圖。
 static std::string pet_image_url(const std::string& chain, int stage,
                                   const std::string& variant = "") {
     if (stage < 0 || stage > 3) return "";
@@ -271,81 +273,81 @@ static std::string pet_image_url(const std::string& chain, int stage,
     if (chain == "嫩寶") {
         if (variant == "苔蘚") {
             static const char* u[] = {
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517006784626167918/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517007352631529563/image.png",
-                "https://media.discordapp.net/attachments/1514918524164898966/1517223219638173836/content.png",
-                "https://media.discordapp.net/attachments/1514918524164898966/1517223220158402681/content.png"
+                "assets/pet/nunbao_egg.png",
+                "assets/pet/nunbao.png",
+                "assets/pet/nunbao_moss.png",
+                "assets/pet/nunbao_moss_snail.png"
             };
             return u[stage];
         }
         static const char* u[] = {
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517006784626167918/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007352631529563/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007352878989423/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007353172725971/image.png"
+            "assets/pet/nunbao_egg.png",
+            "assets/pet/nunbao.png",
+            "assets/pet/nunbao_red.png",
+            "assets/pet/nunbao_red_king.png"
         };
         return u[stage];
     }
     if (chain == "菇菇仔") {
         if (variant == "殭屍") {
             static const char* u[] = {
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517006737348104344/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517007192031494184/image.png",
-                "https://media.discordapp.net/attachments/1514918524164898966/1517223216496508939/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517223217348087990/image.png"
+                "assets/pet/gugu_egg.png",
+                "assets/pet/gugu.png",
+                "assets/pet/gugu_zombie.png",
+                "assets/pet/gugu_zombie_king.png"
             };
             return u[stage];
         }
         if (variant == "藍菇") {
             static const char* u[] = {
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517006737348104344/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517007192031494184/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517223218061246524/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517223218799312926/image.png"
+                "assets/pet/gugu_egg.png",
+                "assets/pet/gugu.png",
+                "assets/pet/gugu_blue.png",
+                "assets/pet/gugu_blue_king.png"
             };
             return u[stage];
         }
         static const char* u[] = {
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517006737348104344/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007192031494184/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007192396660987/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007192908103791/image.png"
+            "assets/pet/gugu_egg.png",
+            "assets/pet/gugu.png",
+            "assets/pet/gugu_baby.png",
+            "assets/pet/gugu_king.png"
         };
         return u[stage];
     }
     if (chain == "肥肥") {
         if (variant == "沙漠") {
             static const char* u[] = {
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517006814305321041/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517007193461887137/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517223220728561844/image.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517223221252984892/image.png"
+                "assets/pet/feifei_egg.png",
+                "assets/pet/feifei.png",
+                "assets/pet/feifei_black.png",
+                "assets/pet/feifei_black_steel.png"
             };
             return u[stage];
         }
         static const char* u[] = {
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517006814305321041/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007193461887137/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007193839501562/image.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517007194195890226/image.png"
+            "assets/pet/feifei_egg.png",
+            "assets/pet/feifei.png",
+            "assets/pet/feifei_ribbon.png",
+            "assets/pet/feifei_steel.png"
         };
         return u[stage];
     }
     if (chain == "小企鵝") {
         if (variant == "企鵝王") {
             static const char* u[] = {
-                "https://media.discordapp.net/attachments/1514918524164898966/1517215013033738270/content.png",
-                "https://cdn.discordapp.com/attachments/1514918524164898966/1517215049335439411/image.png",
-                "https://media.discordapp.net/attachments/1514918524164898966/1517215487556321370/image.png",
-                "https://media.discordapp.net/attachments/1514918524164898966/1517217516446027796/image.png"
+                "assets/pet/penguin_egg.png",
+                "assets/pet/penguin.png",
+                "assets/pet/penguin_king.png",
+                "assets/pet/penguin_black_king.png"
             };
             return u[stage];
         }
         static const char* u[] = {
-            "https://media.discordapp.net/attachments/1514918524164898966/1517215013033738270/content.png",
-            "https://cdn.discordapp.com/attachments/1514918524164898966/1517215049335439411/image.png",
-            "https://media.discordapp.net/attachments/1514918524164898966/1517217418253176994/image.png",
-            "https://media.discordapp.net/attachments/1514918524164898966/1517215512260513812/image.png"
+            "assets/pet/penguin_egg.png",
+            "assets/pet/penguin.png",
+            "assets/pet/penguin_spear.png",
+            "assets/pet/penguin_helmet.png"
         };
         return u[stage];
     }
@@ -1035,7 +1037,7 @@ static dpp::message make_pet_view_msg(dpp::snowflake uid,
             .set_style(notify ? dpp::cos_success : dpp::cos_secondary));
         msg.add_component_v2(r);
     };
-    std::string pet_img = pet_image_url(pet.chain, pet.stage, pet.variant);
+    std::string pet_img = attach_local_image(msg, pet_image_url(pet.chain, pet.stage, pet.variant));
     auto make_container = [&](const std::string& c) {
         dpp::component ct;
         ct.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x9B, 0x59, 0xB6));
@@ -3045,11 +3047,11 @@ static dpp::message make_petdex_msg(const std::string& chain = "嫩寶") {
 
     e.set_description(desc);
 
+    dpp::message msg;
     // Show image for stage 1 standard of selected chain
-    std::string img = pet_image_url(chain, 1, "");
+    std::string img = attach_local_image(msg, pet_image_url(chain, 1, ""));
     if (!img.empty()) e.set_thumbnail(img);
-
-    dpp::message msg; msg.add_embed(e);
+    msg.add_embed(e);
 
     // Dropdown to select chain
     dpp::component sel_row; sel_row.set_type(dpp::cot_action_row);

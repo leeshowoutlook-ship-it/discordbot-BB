@@ -8,6 +8,8 @@
 #include <atomic>
 #include <tuple>
 #include <cmath>
+#include <fstream>
+#include <sstream>
 
 // ─── Structs ──────────────────────────────────────────────────────────────────
 
@@ -1333,4 +1335,32 @@ static inline dpp::component v2_section(const std::string& text, const std::stri
     return dpp::component().set_type(dpp::cot_section)
         .add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(text))
         .set_accessory(dpp::component().set_type(dpp::cot_thumbnail).set_thumbnail(thumb_url));
+}
+
+// ─── 本地圖片附件（寵物/怪物/王圖）─────────────────────────────────────────────
+// 圖片都放在 assets/ 底下（build 時會自動複製到執行檔旁邊，見 CMakeLists.txt），
+// 不再使用會過期的 Discord CDN 連結。讀一次後快取 bytes，同一張圖之後不用重讀檔。
+inline const std::string& local_asset_bytes(const std::string& rel_path) {
+    static std::mutex m;
+    static std::map<std::string, std::string> cache;
+    std::lock_guard<std::mutex> lk(m);
+    auto it = cache.find(rel_path);
+    if (it != cache.end()) return it->second;
+    std::string bytes;
+    std::ifstream f(rel_path, std::ios::binary);
+    if (f.is_open()) { std::ostringstream oss; oss << f.rdbuf(); bytes = oss.str(); }
+    return cache.emplace(rel_path, std::move(bytes)).first->second;
+}
+
+// 把本地圖片掛到訊息的附件上，回傳可以塞進 embed/thumbnail 的 attachment:// URL；
+// 檔案讀不到就回傳空字串（呼叫端這時不該設定縮圖）。
+inline std::string attach_local_image(dpp::message& msg, const std::string& rel_path) {
+    if (rel_path.empty()) return "";
+    const std::string& bytes = local_asset_bytes(rel_path);
+    if (bytes.empty()) return "";
+    std::string fname = rel_path;
+    size_t slash = fname.find_last_of("/\\");
+    if (slash != std::string::npos) fname = fname.substr(slash + 1);
+    msg.add_file(fname, bytes, "image/png");
+    return "attachment://" + fname;
 }

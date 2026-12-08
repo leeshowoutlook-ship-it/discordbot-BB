@@ -2667,6 +2667,7 @@ struct MapleWbRegionDef {
     int max_winners = 3; // 這一輪最多幾人可以擊殺成功（預設3，個別首領可以覆寫）
     bool hidden_in_list = false; // true＝不在野外首領列表直接顯示／直接進入，只能透過其他入口（如夜市探索）抽到
     std::string weak_element; // ""＝無屬性弱點／"fire"/"ice"/"lightning"/"holy"，給騎士附魔的首領克制加成用
+    std::string image_url; // 本地檔案路徑（assets/wb/...），空＝暫無圖
 };
 
 static const std::vector<std::string> MAPLE_WB_WPN60_SET_NO_ROD = {
@@ -2707,26 +2708,26 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {1000, MAPLE_WB_WPN60_SET_NO_ROD},
         {100,  {"sc_earring_curse50"}},
         {30,   {"earring_snail"}},
-    }}},
+    }}, 3, false, "", "assets/wb/red_king.png"},
     {"subway_station3", "地鐵三號站", 15, 55, 60, true, {"冥界幽靈", 2300, 60, 150, 250, {
         {500, MAPLE_WB_WPN60_20_SET_NO_ROD},
         {100, MAPLE_WB_UNDERWORLD_WPN_SET},
         {30,  {"arm_underworld_clothes"}},
-    }}},
+    }}, 3, false, "", "assets/wb/subway_ghost.png"},
     {"east_rock4", "東方岩石山4", 20, 65, 75, true, {"樹妖王", 3000, 85, 250, 350, {
         {1000, MAPLE_WB_WPN20_SET_NO_ROD},
         {400,  {"sc_helmet60", "sc_shoes60", "sc_clothes60"}},
         {150,  {"sc_wpn_rod_curse50"}},
         {50,   {"sc_wpn_rod60"}},
         {10,   {"wpn_rod_club"}},
-    }}},
+    }}, 3, false, "", "assets/wb/tree_king.png"},
     {"turtle_beach", "海龜沙灘", 30, 45, 95, true, {"寄居蟹", 5000, 100, 280, 400, {
         {500, {"sc_glove_atk100"}},
         {300, {"sc_glove_sec_curse50"}},
         {100, {"sc_glove_atk20"}},
         {50,  {"sc_helmet_curse50"}},
         {5,   {"arm_crab_claw"}},
-    }}},
+    }}, 3, false, "", "assets/wb/hermit_crab.png"},
     {"cactus_desert", "仙人掌沙漠", 35, 68, 90, true, {"仙人長老", 7327, 110, 300, 420, {
         {450, MAPLE_WB_WPN60_20_SET_3TYPE},
         {100, MAPLE_WB_WPN_CURSE50_SET_3TYPE},
@@ -2734,7 +2735,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {2,   {"oh_shield_30"}},
         {2,   {"oh_bible_30"}},
         {2,   {"oh_grimoire_30"}},
-    }}},
+    }}, 3, false, "", "assets/wb/cactus_elder.png"},
     {"ice_canyon2", "冰雪峽谷II", 40, 120, 180, true, {"雪山巨狼", 8000, 115, 320, 460, {
         {250, {"sc_shoes20"}},
         {150, {"sc_shoes_curse50"}},
@@ -2744,7 +2745,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {800, {"sc_glove_sec60"}},
         {200, {"sc_glove_sec20"}},
         {50,  {"wpn_golden_staff"}},
-    }}},
+    }}, 3, false, "", "assets/wb/zombie_monkey_king.png"},
     {"advanced_dojo", "上級修煉場", 55, 158, 180, true, {"仙人娃娃", 30000, 500, 1300, 1900, {
         {200, {"sc_helmet20"}},
         {100, {"sc_helmet_curse50"}},
@@ -2753,7 +2754,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {2,   {"oh_scope_30"}},
         {2,   {"oh_dart_30"}},
         {2,   {"oh_dualblade_30"}},
-    }}},
+    }}, 3, false, "", "assets/wb/doll.png"},
     // 咕咕鐘：HP 114514、經驗 114、瘋幣 514，重生 68~90 分鐘；15 樣掉落各自獨立 2%
     {"cuckoo_clock", "咕咕鐘的玩具箱", 60, 68, 90, true, {"咕咕鐘", 114514, 114, 514, 514, {
         {20, {"arm_paper_helmet"}},
@@ -2771,17 +2772,17 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {20, {"etc_nameless_sword"}},
         {20, {"etc_holy_whip"}},
         {20, {"wpn_poseidon_fork"}},
-    }}},
+    }}, 3, false, "", "assets/wb/cuckoo_clock.png"},
     {"dead_forest4", "亡者之林IV", 65, 50, 120, true, {"厄運死神", 40000, 500, 1350, 2000, {
         {300, {"sc_clothes_curse50"}},
         {200, {"sc_clothes_curse50"}},
         {100, MAPLE_WB_WPN_CURSE50_SET},
-    }}},
+    }}, 3, false, "", "assets/wb/doom_reaper.png"},
     {"cursed_temple", "被詛咒的神殿", 80, 300, 480, true, {"巴洛古", 135000, 2500, 8000, 12000, {
         {1000, MAPLE_WB_WPN60_SET_NO_ROD},
         {300,  {"sc_glove_atk_curse50"}},
         {150,  {"sc_glove_atk60"}},
-    }}},
+    }}, 3, false, "", "assets/wb/balrog.png"},
     // 重生48~54小時＝2880~3240分鐘；一輪最多5人可擊殺成功（其餘首領預設3人）
     {"japan_shrine", "日本神社", 85, 2880, 3240, true, {"藍色蘑菇王", 200000, 0, 1000, 1000, {
         {800, {"sc_earring_atk100"}},
@@ -2792,7 +2793,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {200, {"arm_spore_shoes"}},
         {30,  {"sc_wpn_purewhite70"}},
         {30,  {"sc_equip_purewhite70"}},
-    }}, 5},
+    }}, 5, false, "", "assets/wb/blue_mushroom_king.png"},
     // 夜市徒步區7／7-1：兩個完全獨立的頻道（各自重生倒數、各自最多3隻黑輪王），
     // 不直接顯示在野外首領列表，只能透過「探索夜市」入口隨機抽到其中一邊查看狀態（見 maple_nmexplore_）。
     {"night_market7", "夜市徒步區7", 85, 780, 1020, true, {"黑輪王", 1459550, 10000, 100000, 250000, {
@@ -2804,7 +2805,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {30,   {"wpn_michael_pan"}},
         {50,   {"sc_equip_cleanwhite15"}},
         {50,   {"sc_wpn_cleanwhite15"}},
-    }, {250000, 100000, 150000}}, 3, true},
+    }, {250000, 100000, 150000}}, 3, true, "", "assets/wb/oden_king.png"},
     {"night_market7_1", "夜市徒步區7-1", 85, 780, 1020, true, {"黑輪王", 1459550, 10000, 100000, 250000, {
         {1000, MAPLE_WB_WPN_CURSE50_SET},
         {300,  {"sc_necklace60"}},
@@ -2814,7 +2815,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {30,   {"wpn_michael_pan"}},
         {50,   {"sc_equip_cleanwhite15"}},
         {50,   {"sc_wpn_cleanwhite15"}},
-    }, {250000, 100000, 150000}}, 3, true},
+    }, {250000, 100000, 150000}}, 3, true, "", "assets/wb/oden_king.png"},
     {"snow_valley", "雪人之谷", 90, 45, 68, true, {"雪毛怪人", 129100, 1000, 1000, 1000, {
         {400, {"sc_helmet60"}},
         {200, {"sc_helmet20"}},
@@ -2822,7 +2823,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {30,  {"wpn_wolf_fang"}},
         {20,  {"wpn_dog_beat_stick"}},
         {5,   {"wpn_ice_blue_skis"}},
-    }}},
+    }}, 3, false, "", "assets/wb/snow_yeti.png"},
     {"memory_road5", "回憶之路5", 120, 150, 220, true, {"多多", 300000, 7000, 20000, 35000, {
         {300, {"sc_helmet20"}},
         {100, {"sc_helmet_curse50"}},
@@ -2833,7 +2834,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {18,  {"wpn_red_katana"}},
         {30,  {"wpn_frozen_tuna_sniper"}},
         {30,  {"wpn_dark_red_brick_rifle"}},
-    }}},
+    }}, 3, false, "", "assets/wb/duoduo.png"},
     // 克雷塞爾莊園1／2：跟黑輪王一樣的探索規則（見 MAPLE_WB_EXPLORE_GROUPS 的 kressel_estate），
     // 莊園1最多同時1隻、莊園2最多同時2隻，其餘（hp/exp/$/重生間隔/掉落）兩邊相同。
     {"kressel_manor1", "克雷塞爾莊園1", 160, 5880, 7920, true, {"克雷塞爾", 4581500, 98000, 80000, 80000, {
@@ -2844,7 +2845,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {300, {"sc_wpn_cleanwhite15"}},
         {200, {"sc_kressel_cleanwhite25"}},
         {100, {"sc_ring_atk_curse50"}},
-    }}, 1, true, "fire"},
+    }}, 1, true, "fire", "assets/wb/kressel.png"},
     {"kressel_manor2", "克雷塞爾莊園2", 160, 5880, 7920, true, {"克雷塞爾", 4581500, 98000, 80000, 80000, {
         {700, {"sc_kressel_wpn10"}},
         {500, {"sc_kressel_equip10"}},
@@ -2853,7 +2854,7 @@ static const std::vector<MapleWbRegionDef> MAPLE_WB_REGIONS = {
         {300, {"sc_wpn_cleanwhite15"}},
         {200, {"sc_kressel_cleanwhite25"}},
         {100, {"sc_ring_atk_curse50"}},
-    }}, 2, true, "fire"},
+    }}, 2, true, "fire", "assets/wb/kressel.png"},
 };
 
 // 本伺服器野外首領：區域 key 後面接「@伺服器ID」（例：japan_shrine@1392583413717930174），
@@ -3357,6 +3358,7 @@ struct MapleRaidBossDef {
     bool full_checkin12  = false; // 每 MAPLE_RAID_FULLCHECKIN_INTERVAL_SEC 有效秒，全隊每個人都要各自簽到才會繼續
     bool roulette_duel   = false; // 每 MAPLE_RAID_ROULETTE_INTERVAL_SEC 有效秒，隨機1人跟電腦玩俄羅斯輪盤（互動對決，對決期間暫停計時）
     std::string weak_element; // ""＝無屬性弱點／"fire"/"ice"/"lightning"/"holy"，給騎士附魔的首領克制加成用
+    std::string image_url; // 本地檔案路徑（assets/raid/...），空＝暫無圖
 };
 
 // 猜數字：跟 !猜數字 同一套幾A幾B（4 個不重複數字），最多猜 10 次；10 次都沒猜中＝突襲失敗（不消耗次數）
@@ -3412,7 +3414,7 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
         {80,  MAPLE_OFFHAND30_SET},
         {40,  {"sc_wpn_purewhite70", "sc_equip_purewhite70"}},   // 純白 70%（武器／裝備隨機一張）
         {20,  {"sc_wpn_cleanwhite10", "sc_equip_cleanwhite10"}}, // 潔白 10%（武器／裝備隨機一張）
-    }, true, 2, true, 40}, // 入場需全員Lv40+
+    }, true, 2, true, 40, false, false, false, "", "assets/raid/cygnus.png"}, // 入場需全員Lv40+
     // 殘暴炎魔：掉落表目前只有象徵兌換道具，其餘尚未設計。
     // 特殊機制：每5分鐘隨機點1人簽到、每12分鐘全員簽到、每10分鐘隨機1人跟電腦玩俄羅斯輪盤
     // （贏了全隊5分鐘雙倍傷害；輸了換另一人重試，兩人都輸則那兩人接下來10分鐘無法輸出；沒有其他人可重試則輸的人自己10分鐘無法輸出）。
@@ -3427,7 +3429,7 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
         {150, {"arm_flame_demon_helmet"}},                       // 殘暴炎魔頭盔
         {30,  {"sc_helmet_curse30"}},                            // 頭盔主屬性詛咒卷軸 30%
         {1,   {"arm_chaos_flame_demon_helmet"}},                 // 混沌炎魔頭盔 0.1%
-    }, false, 1, false, 70, true, true, true}, // 入場需全員Lv70+；open=false，由 MAPLE_FLAME_DEMON_OPEN_AT（12/15 08:00）自動開放，開放前列表顯示開放時間
+    }, false, 1, false, 70, true, true, true, "", "assets/raid/flame_demon.png"}, // 入場需全員Lv70+；open=false，由 MAPLE_FLAME_DEMON_OPEN_AT（12/15 08:00）自動開放，開放前列表顯示開放時間
 };
 
 // 首領目前是否開放：設定裡 open=true，或已經到了預定的自動開放時間
@@ -6163,12 +6165,14 @@ static dpp::message make_maple_wb_status_msg(dpp::snowflake uid) {
     content += "\n你已經纏鬥了 **" + maple_fmt_duration(std::max((time_t)0, time(nullptr) - c.wb_started_at)) + "**...\n";
     content += "-# 勝負未定，用「查看戰況」確認結果。若中途被別人搶先討伐，這趟就會無功而返。";
 
-    dpp::component container;
-    container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xE7, 0x4C, 0x3C));
-    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));
-
     dpp::message msg;
     msg.set_flags(dpp::m_using_components_v2);
+    std::string boss_thumb = (region ? attach_local_image(msg, region->image_url) : "");
+
+    dpp::component container;
+    container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xE7, 0x4C, 0x3C));
+    container.add_component_v2(v2_section(content, boss_thumb));
+
     msg.add_component_v2(container);
 
     dpp::component row; row.set_type(dpp::cot_action_row);
@@ -6218,14 +6222,16 @@ static dpp::message make_maple_nm_status_msg(dpp::snowflake uid) {
     std::string region_name = region ? region->name : c.nm_explore_region;
     if (maple_wb_scope_guild(c.nm_explore_region)) region_name += "（本伺服器）";
     std::string content = "## " + grp_label + "\n你走進了 **" + region_name + "**...\n\n";
+    std::string boss_thumb;
     if (up) {
         content += "😈 空氣中瀰漫著一股邪惡的氣息...\n對手：**" + region->boss.name + "**";
         int hunters = maple_wb_hunters_count(c.nm_explore_region);
         if (hunters > 0) content += "\n🔍 目前 " + std::to_string(hunters) + " 人正在挑戰";
+        boss_thumb = attach_local_image(msg, region->image_url);
     } else {
         content += "🌌 靜悄悄的，沒有感覺到什麼邪惡的氣息...";
     }
-    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));
+    container.add_component_v2(v2_section(content, boss_thumb));
     msg.add_component_v2(container);
 
     dpp::component row; row.set_type(dpp::cot_action_row);
@@ -6426,7 +6432,7 @@ static dpp::message make_maple_raid_lobby_msg(dpp::snowflake uid, const std::str
 
     std::string content;
     bool exists = false, is_leader = false, is_member = false;
-    std::string boss_name; int64_t boss_hp = 0; bool hide_hp = false;
+    std::string boss_name; int64_t boss_hp = 0; bool hide_hp = false; std::string boss_image_path;
     std::vector<std::string> member_lines;
     bool has_companion = false, can_toggle_companion_on = false;
     int room_cap = MAPLE_RAID_ROOM_MAX_MEMBERS; bool trio = false;
@@ -6444,6 +6450,7 @@ static dpp::message make_maple_raid_lobby_msg(dpp::snowflake uid, const std::str
             boss_name = boss ? boss->name : room->boss_key;
             boss_hp = maple_raid_room_hp(*room, boss);
             hide_hp = boss && boss->hide_hp;
+            if (boss) boss_image_path = boss->image_url;
             for (auto& m : room->members) {
                 member_lines.push_back((m.uid == room->leader_uid ? "👑 " : "• ") + m.display_name
                                        + (m.claim ? "" : "（只幫打，不領獎）"));
@@ -6481,9 +6488,11 @@ static dpp::message make_maple_raid_lobby_msg(dpp::snowflake uid, const std::str
                      + "（本週已用 " + attempt_text + "）";
     }
 
+    std::string boss_thumb = attach_local_image(msg, boss_image_path);
+
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xC0, 0x39, 0x2B));
-    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));
+    container.add_component_v2(v2_section(content, boss_thumb));
     msg.add_component_v2(container);
 
     if (exists && show_claim_toggle) {
@@ -6570,6 +6579,7 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
     std::string content;
     bool exists = false, is_leader = false, paused = false, defeated = false, is_designee = false;
     bool show_checkin = false, is_guesser = false, is_dueler = false;
+    std::string boss_image_path;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
         MapleRaidRoom* room = maple_find_raid_room(room_id);
@@ -6591,6 +6601,7 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                                       || (!pool_mode && !room->guess_active));
 
             bool hide_hp = boss && boss->hide_hp;
+            if (boss) boss_image_path = boss->image_url;
             content = "## ⚔️ 討伐中 — " + (boss ? boss->name : room->boss_key) + "\n"
                      + (hide_hp ? std::string("血量未知，持續攻擊中…") : ("血量：" + std::to_string(dealt) + " / " + std::to_string(hp) + "（" + std::to_string(pct) + "%）"))
                      + "\n隊員：" + std::to_string(room->members.size() + (room->has_companion ? 1 : 0)) + " 人\n";
@@ -6667,9 +6678,11 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
     }
     if (!exists) content = "## ❌ 找不到這場討伐\n可能已經結算過了。";
 
+    std::string boss_thumb = attach_local_image(msg, boss_image_path);
+
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(defeated ? dpp::utility::rgb(0xF1, 0xC4, 0x0F) : dpp::utility::rgb(0xC0, 0x39, 0x2B));
-    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));
+    container.add_component_v2(v2_section(content, boss_thumb));
     msg.add_component_v2(container);
 
     if (exists) {

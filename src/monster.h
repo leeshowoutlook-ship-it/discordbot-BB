@@ -26,37 +26,23 @@ struct MonsterDef {
 
 static const std::vector<MonsterDef> MONSTERS = {
     // ── 簡單 ──
-    {"easy_1", "練習用木頭人", "easy",  20, 100, 0, 500,  150, 300, 10,
-     "https://media.discordapp.net/attachments/1514918524164898966/1521821688084299847/2026-07-01_5.59.35.png?ex=6a463a64&is=6a44e8e4&hm=b82e65d31f8a06b9c044e06c097ab275b77a6163379799d2884b250aa44de52b&=&format=webp&quality=lossless"},
-    {"easy_2", "綠水靈",       "easy",  25,  55, 5, 500,  150, 300, 10,
-     "https://media.discordapp.net/attachments/1514918524164898966/1521821688277504152/2026-07-01_5.59.49.png?ex=6a463a64&is=6a44e8e4&hm=a3c342a54cdc42abdf284b54a8fef6c966c03d70fa0a8ac352f699fb30099c8d&=&format=webp&quality=lossless"},
+    {"easy_1", "練習用木頭人", "easy",  20, 100, 0, 500,  150, 300, 10, "assets/monster/easy_1.png"},
+    {"easy_2", "綠水靈",       "easy",  25,  55, 5, 500,  150, 300, 10, "assets/monster/easy_2.png"},
     // ── 普通 ──
-    {"norm_1", "黑斧木妖",     "normal",18,  60,15,1000,  350, 500, 10,
-     "https://media.discordapp.net/attachments/1514918524164898966/1521821688789209089/2026-07-01_6.14.25.png?ex=6a463a64&is=6a44e8e4&hm=729da3cd7918f351fb9019224b07dde98248c553b98ce3044ac7315cde29eab6&=&format=webp&quality=lossless"},
-    {"norm_2", "惡魔水靈",     "normal",10, 160,10,1000,  350, 500, 10,
-     "https://media.discordapp.net/attachments/1514918524164898966/1521821688545804338/2026-07-01_6.13.43.png?ex=6a463a64&is=6a44e8e4&hm=5fc17acd98051a877f93c65c6298961db6fb236aac76503068ba89820da41898&=&format=webp&quality=lossless"},
-    {"norm_3", "小雪球",       "normal",30,  90, 0,1000,  350, 500, 10,
-     "https://media.discordapp.net/attachments/1514918524164898966/1521821689011503165/2026-07-01_6.14.54.png?ex=6a463a64&is=6a44e8e4&hm=a6530195dbf803e785ad4ef0371bf6c88632169414896b09afbe8b3993c0752f&=&format=webp&quality=lossless"},
-    {"norm_4", "青龍",         "normal",40,  60, 5,1000,  350, 500, 10,
-     "https://media.discordapp.net/attachments/1514918524164898966/1521821689279811704/2026-07-01_6.15.14.png?ex=6a463a64&is=6a44e8e4&hm=f1ef0a982582a8b1759e95f8e2aec7a8057453d669fcfaf06461efccda067998&=&format=webp&quality=lossless"},
+    {"norm_1", "黑斧木妖",     "normal",18,  60,15,1000,  350, 500, 10, "assets/monster/norm_1.png"},
+    {"norm_2", "惡魔水靈",     "normal",10, 160,10,1000,  350, 500, 10, "assets/monster/norm_2.png"},
+    {"norm_3", "小雪球",       "normal",30,  90, 0,1000,  350, 500, 10, "assets/monster/norm_3.png"},
+    {"norm_4", "青龍",         "normal",40,  60, 5,1000,  350, 500, 10, "assets/monster/norm_4.png"},
     // ── 困難 ──
-    {"hard_1", "咕咕鐘",       "hard",  18, 170, 3,1500,  500, 750, 10,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522286430871879750/image.png?ex=6a47eb37&is=6a4699b7&hm=6942c56ded1008258e60178fd596e557bdf9ca503df56a096898bb24369c73b3&"},
-    {"hard_2", "怨靈女巫",     "hard",  20, 200, 0,1500,  500, 750, 10,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522289042778095676/image.png?ex=6a47eda6&is=6a469c26&hm=92d2c6728549f0caf569db6edf5d506346f1b6c096234fb42f71805d48eebbf6&"},
-    {"hard_3", "巴洛古",       "hard",  60,  70, 1,1500,  500, 750, 10,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522286491659665439/image.png?ex=6a47eb46&is=6a4699c6&hm=d86293653c58f51b1131063d342ae71b4b8bf3543e0b5b456d93b2d8e6d1f4e7c3&"},
-    {"hard_4", "雪毛怪人",     "hard", 120,  30,10,1500,  500, 750, 10,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522294231245258752/image.png?ex=6a47f27b&is=6a46a0fb&hm=21c7e9ea71ac2b0768e081a188e9e4a2a162f043e449b38d378470669d5f5c02&"},
+    {"hard_1", "咕咕鐘",       "hard",  18, 170, 3,1500,  500, 750, 10, "assets/monster/hard_1.png"},
+    {"hard_2", "怨靈女巫",     "hard",  20, 200, 0,1500,  500, 750, 10, "assets/monster/hard_2.png"},
+    {"hard_3", "巴洛古",       "hard",  60,  70, 1,1500,  500, 750, 10, "assets/monster/hard_3.png"},
+    {"hard_4", "雪毛怪人",     "hard", 120,  30,10,1500,  500, 750, 10, "assets/monster/hard_4.png"},
     // ── 王 ──
-    {"king_1", "地獄巴洛谷",   "king",  28, 140, 5,3000,  600,1000, 30,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522294232323326024/image.png?ex=6a47f27b&is=6a46a0fb&hm=ece7b03782a16406a1a6021eaecdc8fd0c281f624b1b7150ee533286618948ac&"},
-    {"king_2", "噴火龍",       "king",  45, 100, 0,3000,  600,1000, 30,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522289043210113284/image.png?ex=6a47eda6&is=6a469c26&hm=64454106196fb58547f6cab644d5ff54dcee8ca0f27827c20ac9a5faa7bae9f8&"},
-    {"king_3", "天使綠水靈",   "king",  14, 200,10,3000,  600,1000, 30,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522294231899832471/images.png?ex=6a47f27b&is=6a46a0fb&hm=f4b81d0b4f3c6f83e475bb6801b01615623c1f327f98d717b504ed899a6dc6b5&"},
-    {"king_4", "拉圖斯",       "king",  60,  20,25,3000,  600,1000, 30,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1522289092690317322/image.png?ex=6a4f2df2&is=6a4ddc72&hm=0243c8eb3bab92c815006b706f7c5335c02af8945ee670cacf8e44a647f42dbc&"},
+    {"king_1", "地獄巴洛谷",   "king",  28, 140, 5,3000,  600,1000, 30, "assets/monster/king_1.png"},
+    {"king_2", "噴火龍",       "king",  45, 100, 0,3000,  600,1000, 30, "assets/monster/king_2.png"},
+    {"king_3", "天使綠水靈",   "king",  14, 200,10,3000,  600,1000, 30, "assets/monster/king_3.png"},
+    {"king_4", "拉圖斯",       "king",  60,  20,25,3000,  600,1000, 30, "assets/monster/king_4.png"},
 };
 
 static const MonsterDef* find_monster(const std::string& key) {
@@ -243,34 +229,42 @@ static dpp::message make_combat_msg(const MonsterHuntGame& g,
                                     bool resumed = false) {
     std::string uid_s = std::to_string((uint64_t)g.uid);
 
-    std::string content;
-    if (resumed) content += "⚔️ 目前已有進行中的狩獵，為你導向該場戰鬥！\n\n";
-    content += "## ⚔️ 狩獵中：" + g.monster_name + "　回合 " + std::to_string(g.turn) + "\n";
-    content += "**👹 " + g.monster_name + "**\n";
-    content += "❤️ " + hp_bar(g.monster_hp, g.monster_max_hp) + "\n";
+    dpp::message msg;
+    msg.set_flags(dpp::m_using_components_v2);
+
+    std::string header;
+    if (resumed) header += "⚔️ 目前已有進行中的狩獵，為你導向該場戰鬥！\n\n";
+    header += "## ⚔️ 狩獵中：" + g.monster_name + "　回合 " + std::to_string(g.turn) + "\n";
+
+    std::string monster_content = header;
+    monster_content += "**👹 " + g.monster_name + "**\n";
+    monster_content += "❤️ " + hp_bar(g.monster_hp, g.monster_max_hp) + "\n";
     if (g.atk_down_turns > 0)
-        content += "⬇️ 攻擊力削弱中（剩 **" + std::to_string(g.atk_down_turns) + "** 次）\n";
-    content += "\n**🐾 你的寵物**\n";
-    content += "❤️ " + hp_bar(g.pet_hp, g.pet_max_hp) + "\n";
-    content += "⚔️ 攻擊力 " + std::to_string(g.pet_atk) + "　🛡️ 防禦力 " + std::to_string(g.pet_def) + "\n";
+        monster_content += "⬇️ 攻擊力削弱中（剩 **" + std::to_string(g.atk_down_turns) + "** 次）\n";
+
+    std::string pet_content = "**🐾 你的寵物**\n";
+    pet_content += "❤️ " + hp_bar(g.pet_hp, g.pet_max_hp) + "\n";
+    pet_content += "⚔️ 攻擊力 " + std::to_string(g.pet_atk) + "　🛡️ 防禦力 " + std::to_string(g.pet_def) + "\n";
     if (g.orb_key == "EQ_K_VIKING") {
         double r = (g.pet_max_hp > 0) ? (double)g.pet_hp / g.pet_max_hp : 1.0;
-        if (r < 0.25)      content += "🔥 **狂暴爆發！** 傷害 ×1.7（HP≤25%）\n";
-        else if (r < 0.50) content += "⚡ **憤怒之力！** 傷害 ×1.4（HP≤50%）\n";
+        if (r < 0.25)      pet_content += "🔥 **狂暴爆發！** 傷害 ×1.7（HP≤25%）\n";
+        else if (r < 0.50) pet_content += "⚡ **憤怒之力！** 傷害 ×1.4（HP≤50%）\n";
     } else if (g.orb_key == "EQ_K_VIKING_TRUE") {
         double r = (g.pet_max_hp > 0) ? (double)g.pet_hp / g.pet_max_hp : 1.0;
-        if (r < 0.25)      content += "🔥 **狂暴爆發！** 傷害 ×2.0（HP≤25%）\n";
-        else if (r < 0.50) content += "⚡ **憤怒之力！** 傷害 ×1.6（HP≤50%）\n";
+        if (r < 0.25)      pet_content += "🔥 **狂暴爆發！** 傷害 ×2.0（HP≤25%）\n";
+        else if (r < 0.50) pet_content += "⚡ **憤怒之力！** 傷害 ×1.6（HP≤50%）\n";
     }
-    if (!g.log_line.empty()) content += "\n📋 " + g.log_line;
-    content += "\n\n-# 👤 " + display_name + "　|　限時 10 分鐘";
+    if (!g.log_line.empty()) pet_content += "\n📋 " + g.log_line;
+    pet_content += "\n\n-# 👤 " + display_name + "　|　限時 10 分鐘";
+
+    auto* md = find_monster(g.monster_key);
+    std::string monster_thumb = (md ? attach_local_image(msg, md->image_url) : "");
 
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xC0, 0x39, 0x2B));
-    container.add_component_v2(v2_section(content, avatar_url));
+    container.add_component_v2(v2_section(monster_content, monster_thumb));
+    container.add_component_v2(v2_section(pet_content, avatar_url));
 
-    dpp::message msg;
-    msg.set_flags(dpp::m_using_components_v2);
     msg.add_component_v2(container);
 
     dpp::component row; row.set_type(dpp::cot_action_row);
@@ -595,12 +589,12 @@ static const std::vector<VillageGroupDef> VILLAGE_GROUPS = {
      "五隻綠水靈一齊出現！全體同時反擊，消滅越多傷害越低。建議使用高防禦裝備。",
      {{"嫩芽水靈",30,8,0,2},{"水靈衛兵",50,10,3,2},{"水靈首領",70,15,5,1}},
      3000, 600, 1000, 30,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1526986470987006074/image.png?ex=6a590478&is=6a57b2f8&hm=8223bc4aee19ba51385263522d50b7dc4e35e0f50a71262a99a2aa0e57bbff8b&"},
+     "assets/monster/village_water_spirits.png"},
     {"mushroom_village", "菇菇村落",
      "四隻菇菇佔據村落！防禦力高，消滅越多反擊傷害越低。建議使用高攻擊力裝備。",
      {{"胖菇菇",30,6,8,2},{"毒菇衛兵",60,9,13,1},{"菇菇族長",80,12,15,1}},
      3000, 700, 1200, 30,
-     "https://cdn.discordapp.com/attachments/1514918524164898966/1526986858192437408/image.png?ex=6a5904d5&is=6a57b355&hm=02c1906a7f7e02d6466fcf7fa5a6f6b4d8e548d09d9dc775236e15a3bc5156b0&"},
+     "assets/monster/village_mushroom.png"},
 };
 
 static const VillageGroupDef* find_village_group(const std::string& key) {
@@ -659,34 +653,39 @@ static dpp::message make_village_combat_msg(const VillageGame& g,
     std::string uid_s = std::to_string((uint64_t)g.uid);
     const VillageGroupDef* gd = find_village_group(g.group_key);
 
-    std::string content = "## 🏘️ " + (gd ? gd->name : "怪物村落") + "　回合 " + std::to_string(g.turn) + "\n";
-    content += "**👹 敵方**\n";
+    dpp::message msg;
+    msg.set_flags(dpp::m_using_components_v2);
+
+    std::string enemy_content = "## 🏘️ " + (gd ? gd->name : "怪物村落") + "　回合 " + std::to_string(g.turn) + "\n";
+    enemy_content += "**👹 敵方**\n";
     for (auto& s : g.spirits)
-        content += "• **" + s.name + "**　" + hp_bar(s.hp, s.max_hp, 8) + "\n";
+        enemy_content += "• **" + s.name + "**　" + hp_bar(s.hp, s.max_hp, 8) + "\n";
     int total_atk = 0, alive_count = 0;
     for (auto& s : g.spirits) if (s.hp > 0) { total_atk += s.atk; alive_count++; }
-    content += "（存活 " + std::to_string(alive_count) + " 隻，合計攻擊 " + std::to_string(total_atk) + "）\n";
-    content += "\n**🐾 你的寵物**\n";
-    content += "❤️ " + hp_bar(g.pet_hp, g.pet_max_hp) + "\n";
-    content += "⚔️ 攻擊力 " + std::to_string(g.pet_atk) + "　🛡️ 防禦力 " + std::to_string(g.pet_def) + "\n";
+    enemy_content += "（存活 " + std::to_string(alive_count) + " 隻，合計攻擊 " + std::to_string(total_atk) + "）\n";
+
+    std::string pet_content = "**🐾 你的寵物**\n";
+    pet_content += "❤️ " + hp_bar(g.pet_hp, g.pet_max_hp) + "\n";
+    pet_content += "⚔️ 攻擊力 " + std::to_string(g.pet_atk) + "　🛡️ 防禦力 " + std::to_string(g.pet_def) + "\n";
     if (g.orb_key == "EQ_K_VIKING") {
         double r = (g.pet_max_hp > 0) ? (double)g.pet_hp / g.pet_max_hp : 1.0;
-        if (r < 0.25)      content += "🔥 **狂暴爆發！** 傷害 ×1.7（HP≤25%）\n";
-        else if (r < 0.50) content += "⚡ **憤怒之力！** 傷害 ×1.4（HP≤50%）\n";
+        if (r < 0.25)      pet_content += "🔥 **狂暴爆發！** 傷害 ×1.7（HP≤25%）\n";
+        else if (r < 0.50) pet_content += "⚡ **憤怒之力！** 傷害 ×1.4（HP≤50%）\n";
     } else if (g.orb_key == "EQ_K_VIKING_TRUE") {
         double r = (g.pet_max_hp > 0) ? (double)g.pet_hp / g.pet_max_hp : 1.0;
-        if (r < 0.25)      content += "🔥 **狂暴爆發！** 傷害 ×2.0（HP≤25%）\n";
-        else if (r < 0.50) content += "⚡ **憤怒之力！** 傷害 ×1.6（HP≤50%）\n";
+        if (r < 0.25)      pet_content += "🔥 **狂暴爆發！** 傷害 ×2.0（HP≤25%）\n";
+        else if (r < 0.50) pet_content += "⚡ **憤怒之力！** 傷害 ×1.6（HP≤50%）\n";
     }
-    if (!g.log_line.empty()) content += "\n📋 " + g.log_line;
-    content += "\n\n-# 👤 " + display_name + "　|　限時 10 分鐘";
+    if (!g.log_line.empty()) pet_content += "\n📋 " + g.log_line;
+    pet_content += "\n\n-# 👤 " + display_name + "　|　限時 10 分鐘";
+
+    std::string group_thumb = (gd ? attach_local_image(msg, gd->image_url) : "");
 
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x1A, 0xBC, 0x9C));
-    container.add_component_v2(v2_section(content, avatar_url));
+    container.add_component_v2(v2_section(enemy_content, group_thumb));
+    container.add_component_v2(v2_section(pet_content, avatar_url));
 
-    dpp::message msg;
-    msg.set_flags(dpp::m_using_components_v2);
     msg.add_component_v2(container);
 
     dpp::component row; row.set_type(dpp::cot_action_row);
