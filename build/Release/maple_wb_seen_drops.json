@@ -106,8 +106,10 @@
  "kressel_manor1": [
   "sc_curse_shield",
   "sc_kressel_cleanwhite25",
+  "sc_kressel_equip10",
   "sc_kressel_wpn10",
-  "sc_ring_atk_curse50"
+  "sc_ring_atk_curse50",
+  "sc_wpn_cleanwhite15"
  ],
  "kressel_manor2": [
   "sc_curse_shield",
@@ -115,7 +117,8 @@
   "sc_kressel_cleanwhite25",
   "sc_kressel_equip10",
   "sc_kressel_wpn10",
-  "sc_ring_atk_curse50"
+  "sc_ring_atk_curse50",
+  "sc_wpn_cleanwhite15"
  ],
  "memory_road5": [
   "sc_clothes20",

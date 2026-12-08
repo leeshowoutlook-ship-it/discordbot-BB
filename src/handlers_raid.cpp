@@ -193,6 +193,39 @@ void handle_raid_button(const dpp::button_click_t& ev)
         return;
     }
 
+    // ── rroom_leave_{ch}：隊員離開等待中的房間（開房者離開＝解散房間）──────────
+    if (cid.rfind("rroom_leave_", 0) == 0) {
+        dpp::snowflake ch(std::stoull(cid.substr(12)));
+        dpp::timer tid = 0;
+        bool dissolved = false;
+        dpp::message upd;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto it = raid_rooms.find(ch);
+            if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+            auto& room = it->second;
+            auto mit = std::find(room.member_uids.begin(), room.member_uids.end(), uid);
+            if (mit == room.member_uids.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在這個房間裡！").set_flags(dpp::m_ephemeral)); return; }
+            if (uid == room.host_uid) {
+                tid = room.timer_id;
+                raid_rooms.erase(it);
+                dissolved = true;
+            } else {
+                room.member_uids.erase(mit);
+                room.member_names.erase(uid);
+                room.member_avatars.erase(uid);
+                upd = make_raid_room_msg(room);
+            }
+        }
+        if (dissolved) {
+            if (tid) g_bot->stop_timer(tid);
+            ev.reply(dpp::ir_update_message, dpp::message("🗑️ 開房者 **" + dn + "** 離開，組隊房間已解散。"));
+        } else {
+            ev.reply(dpp::ir_update_message, upd);
+        }
+        return;
+    }
+
     // ── rroom_dissolve_{ch} ───────────────────────────────────────────────────
     if (cid.rfind("rroom_dissolve_", 0) == 0) {
         dpp::snowflake ch(std::stoull(cid.substr(15)));

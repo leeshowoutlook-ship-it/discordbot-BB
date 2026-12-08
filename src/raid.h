@@ -115,6 +115,14 @@ static dpp::message make_raid_room_msg(const RaidRoom& room) {
         .set_disabled(room.member_uids.size() < 2);
     row1.add_component(start_btn);
 
+    dpp::component leave_btn;
+    leave_btn.set_type(dpp::cot_button)
+        .set_label("離開")
+        .set_id("rroom_leave_" + std::to_string((uint64_t)room.channel_id))
+        .set_style(dpp::cos_secondary)
+        .set_emoji("🏃", 0);
+    row1.add_component(leave_btn);
+
     dpp::component dissolve_btn;
     dissolve_btn.set_type(dpp::cot_button)
         .set_label("解散")

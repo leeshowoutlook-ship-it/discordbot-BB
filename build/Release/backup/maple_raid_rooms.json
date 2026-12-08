@@ -1,1 +1,82 @@
-[]
+[
+  {
+    "accum_dmg": 4594095.0,
+    "accum_secs": 1500,
+    "boss_key": "cygnus",
+    "channel_id": 1516713893588635689,
+    "checkin_pending": [
+      1390285382381338627
+    ],
+    "checkin_turn": 0,
+    "created_at": 1796697500,
+    "dmg_disabled_uids": [],
+    "dmg_disabled_until_secs": -1,
+    "dmg_mult_until_secs": -1,
+    "dmg_mult_x10": 15,
+    "fullcheckin_pending": [],
+    "guess_active": false,
+    "guess_history": [
+      [
+        "0123",
+        "0A2B"
+      ],
+      [
+        "4567",
+        "1A0B"
+      ],
+      [
+        "1068",
+        "0A1B"
+      ],
+      [
+        "4905",
+        "2A1B"
+      ],
+      [
+        "4209",
+        "1A2B"
+      ],
+      [
+        "4930",
+        "4A0B"
+      ]
+    ],
+    "guess_note": "🎯 <@1390285382381338627> 第 6 次猜中（答案 `4930`）！接下來 8 分鐘傷害 ×1.5",
+    "guess_secret": "4930",
+    "guess_uid": 1390285382381338627,
+    "has_companion": true,
+    "id": "r3",
+    "leader_uid": 592685139717390346,
+    "members": [
+      {
+        "claim": true,
+        "display_name": "天元",
+        "uid": 592685139717390346
+      },
+      {
+        "claim": true,
+        "display_name": "zxcvb_1226",
+        "uid": 1390285382381338627
+      }
+    ],
+    "next_guess_secs": 1920,
+    "rd_active": false,
+    "rd_bullet_chamber": 0,
+    "rd_chamber5_by_computer": false,
+    "rd_chamber5_shooter": 0,
+    "rd_current_chamber": 1,
+    "rd_first_uid": 0,
+    "rd_is_retry": false,
+    "rd_log": [],
+    "rd_player_turn": true,
+    "rd_shots_this_turn": 0,
+    "rd_uid": 0,
+    "resume_at": 0,
+    "roulette_note": "",
+    "shield_buff_active": false,
+    "shield_skips_used": 0,
+    "state": "fighting",
+    "team_dps_x100": 204182,
+    "trio_mode": false
+  }
+]

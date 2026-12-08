@@ -1157,9 +1157,9 @@ static const std::vector<MapleCompanionBuffDef> MAPLE_COMPANION_BUFFS = {
     {"knight_magic_break", "魔防消除", "總傷害 +10%（魔防消除滿級效果的一半，只有法師系可以租借，只在冒險生效）", 260000, true},
     {"snow_crystal",       "飄雪結晶", "攻擊力 +20（固定值，加的是攻擊力不是傷害%，只在冒險生效）",    60000,  false},
     {"crusader_encourage", "激勵",     "首領傷害 +10%、攻擊力 +5（激勵滿級效果的一半，首領傷害只在突襲首領生效，其餘效果只在冒險生效）", 260000, false},
-    {"xbow_ranger4_crit",  "會心之眼", "攻擊技能係數額外 +30%、爆擊傷害+10%、爆擊機率+5%（會心之眼滿級效果的一半，只在冒險生效）", 300000, false},
-    {"xbow_ranger4_speed", "最終極速", "自身攻速額外+1階（最終極速滿級隊友效果的一半，只在冒險生效）", 260000, false},
-    {"il_wizard4_resist_hell", "抗擊地獄", "地圖本身已有屬性弱點標記時，屬性攻擊額外+12.5%傷害（抗擊地獄滿級效果的一半，只在冒險生效）", 280000, false},
+    {"xbow_ranger4_crit",  "會心之眼", "攻擊技能係數額外 +30%、爆擊傷害+10%、爆擊機率+5%（會心之眼滿級效果的一半，冒險與突襲首領都生效，突襲時給全隊）", 300000, false},
+    {"xbow_ranger4_speed", "最終極速", "自身攻速額外+1階（最終極速滿級隊友效果的一半，冒險與突襲首領都生效，突襲時給全隊）", 260000, false},
+    {"il_wizard4_resist_hell", "抗擊地獄", "地圖本身已有屬性弱點標記時，屬性攻擊額外+12.5%傷害（抗擊地獄滿級效果的一半；突襲首領時給全隊2.5級抗擊地獄）", 280000, false},
 };
 // 擁有者帳號（NOTIFY_USER_ID）租借假人夥伴免費
 static bool maple_companion_is_free(dpp::snowflake uid) {
@@ -3427,16 +3427,21 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
         {150, {"arm_flame_demon_helmet"}},                       // 殘暴炎魔頭盔
         {30,  {"sc_helmet_curse30"}},                            // 頭盔主屬性詛咒卷軸 30%
         {1,   {"arm_chaos_flame_demon_helmet"}},                 // 混沌炎魔頭盔 0.1%
-    }, false, 1, false, 70, true, true, true}, // 入場需全員Lv70+；還沒做好，暫時關閉（列表隱藏）
+    }, false, 1, false, 70, true, true, true}, // 入場需全員Lv70+；open=false，由 MAPLE_FLAME_DEMON_OPEN_AT（12/15 08:00）自動開放，開放前列表顯示開放時間
 };
 
 // 首領目前是否開放：設定裡 open=true，或已經到了預定的自動開放時間
 // 殘暴炎魔：2026/12/15（週二）早上 08:00（UTC+8）每週更新時自動開放 = 2026-12-15 00:00 UTC
 static const time_t MAPLE_FLAME_DEMON_OPEN_AT = 1797292800;
+// 預定自動開放時間（沒有排程＝0）
+static time_t maple_raid_boss_open_at(const MapleRaidBossDef& b) {
+    if (b.key == "flame_demon") return MAPLE_FLAME_DEMON_OPEN_AT;
+    return 0;
+}
 static bool maple_raid_boss_open(const MapleRaidBossDef& b) {
     if (b.open) return true;
-    if (b.key == "flame_demon") return time(nullptr) >= MAPLE_FLAME_DEMON_OPEN_AT;
-    return false;
+    time_t at = maple_raid_boss_open_at(b);
+    return at > 0 && time(nullptr) >= at;
 }
 static const MapleRaidBossDef* maple_find_raid_boss(const std::string& key) {
     for (auto& b : MAPLE_RAID_BOSSES) if (b.key == key) return &b;
@@ -3466,16 +3471,25 @@ static int64_t maple_raid_room_hp(const MapleRaidRoom& room, const MapleRaidBoss
     return room.trio_mode ? boss->hp / 2 : boss->hp;
 }
 
-// 假人夥伴在突襲房間裡提供的團隊buff虛擬數值（固定滿級）：只有速度激發／天使祝福／魔防消除／激勵會分享給全隊
+// 假人夥伴在突襲房間裡提供的團隊buff虛擬數值：速度激發／天使祝福／魔防消除／激勵給滿級；會心之眼／最終極速／抗擊地獄給一半等級（跟冒險租借一樣）
 // （祈禱租借只有冒險經驗加成、飄雪結晶只在冒險生效，兩者都不會在突襲提供團隊buff）。呼叫前必須持有 data_mutex
 static double maple_raid_companion_skill_value_locked(const MapleRaidRoom& room, const std::string& skill_key) {
     if (!room.has_companion) return 0.0;
-    if (skill_key != "haste" && skill_key != "angel_blessing" && skill_key != "knight_magic_break"
-        && skill_key != "crusader_encourage") return 0.0;
+    const bool full_lvl = skill_key == "haste" || skill_key == "angel_blessing" || skill_key == "knight_magic_break"
+                       || skill_key == "crusader_encourage";
+    const bool half_lvl = skill_key == "xbow_ranger4_crit" || skill_key == "xbow_ranger4_speed"
+                       || skill_key == "il_wizard4_resist_hell";
+    if (!full_lvl && !half_lvl) return 0.0;
     auto it = maple_data.find(room.leader_uid);
     if (it == maple_data.end()) return 0.0;
     const MapleCompanionBuffDef* b = maple_companion_active(it->second);
     if (!b || b->key != skill_key) return 0.0;
+    // 會心之眼／最終極速／抗擊地獄：跟冒險租借一樣只給一半等級（會心之眼5級、最終極速2級＝隊友+1階、抗擊地獄2.5級）
+    if (half_lvl) {
+        if (skill_key == "xbow_ranger4_crit")  return std::max(0.0, maple_companion_crit_eye_override(it->second));
+        if (skill_key == "xbow_ranger4_speed") return maple_companion_fv_override(it->second);
+        return maple_companion_resist_hell_override(it->second);
+    }
     const MapleSkillDef* sd = maple_find_skill(skill_key);
     return (sd && !sd->values.empty()) ? sd->values.back() : 0.0;
 }
@@ -6293,7 +6307,8 @@ static dpp::message make_maple_raid_boss_list_msg(dpp::snowflake uid) {
         .set_spacing(dpp::sep_small).set_divider(true));
 
     for (auto& b : MAPLE_RAID_BOSSES) {
-        if (!maple_raid_boss_open(b)) continue; // 還沒開放的首領（例如殘暴炎魔）直接不顯示
+        // 還沒開放的首領：有排定開放時間的（例如殘暴炎魔）照常顯示並標註開放時間，沒有排程的直接不顯示
+        if (!maple_raid_boss_open(b) && maple_raid_boss_open_at(b) == 0) continue;
         int open_rooms = 0;
         { std::lock_guard<std::mutex> lk(data_mutex);
           for (auto& [id, r] : maple_raid_rooms) if (r.boss_key == b.key) open_rooms++; }
@@ -6320,12 +6335,24 @@ static dpp::message make_maple_raid_boss_list_msg(dpp::snowflake uid) {
                   + std::to_string(MAPLE_RAID_GUESS_MAX_TRIES) + " 次），越快猜中增傷越高；10 次沒猜中＝突襲失敗（不扣次數）";
         if (b.min_level > 0) text += "\n-# 🔒 入場需要等級 " + std::to_string(b.min_level) + " 以上";
         const bool b_open = maple_raid_boss_open(b);
-        if (!b_open) text += "\n-# 🚧尚未開放";
+        std::string open_label = "尚未開放";
+        if (!b_open) {
+            time_t at = maple_raid_boss_open_at(b);
+            if (at > 0) {
+                time_t local = at + 8 * 3600; // 顯示用 UTC+8
+                std::tm tmv{}; gmtime_s(&tmv, &local);
+                char buf[32]; std::strftime(buf, sizeof(buf), "%m/%d %H:%M", &tmv);
+                open_label = std::string(buf) + " 開啟";
+                text += "\n-# 🚧 尚未開放，**" + open_label + "**";
+            } else {
+                text += "\n-# 🚧尚未開放";
+            }
+        }
         container.add_component_v2(dpp::component()
             .set_type(dpp::cot_section)
             .add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(text))
             .set_accessory(dpp::component().set_type(dpp::cot_button)
-                .set_label(b_open ? "查看房間" : "尚未開放")
+                .set_label(b_open ? "查看房間" : open_label)
                 .set_id("maple_raidsel_" + uid_s + "_" + b.key)
                 .set_style(b_open ? dpp::cos_success : dpp::cos_secondary)
                 .set_disabled(!b_open)));
