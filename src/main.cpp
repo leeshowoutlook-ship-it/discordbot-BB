@@ -217,6 +217,7 @@ static bool trade_item_blocked(dpp::snowflake uid, const std::string& key) {
 //  拍賣成交/取消要在同一個鎖裡面判斷+扣款+給道具一次做完，不能呼叫會自己上鎖的版本，會自我死鎖。)
 static bool auction_locked_item_blocked(dpp::snowflake uid, const std::string& key) {
     if (key == "orb_ticket") return true;
+    if (key == "hunt_scroll" || key == "weekly_hunt_scroll") return true;
     if (key == "col_rd_lovebook") {
         auto it = inventory_data.find(uid);
         if (it != inventory_data.end()) {
