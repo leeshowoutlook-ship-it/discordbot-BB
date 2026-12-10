@@ -247,19 +247,6 @@ static bool page_is_mine(dpp::snowflake msg_id, dpp::snowflake uid) {
     return it == msg_owner.end() || it->second == uid;
 }
 
-// Returns true if uid owns the message (or no tracked owner). Sends ephemeral error otherwise.
-static bool check_owner(const dpp::interaction_create_t& ev, dpp::snowflake uid) {
-    dpp::snowflake msg_id = ev.command.message_id;
-    std::lock_guard<std::mutex> lk(data_mutex);
-    auto it = msg_owner.find(msg_id);
-    if (it != msg_owner.end() && it->second != uid) {
-        ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 這不是你的操作！").set_flags(dpp::m_ephemeral));
-        return false;
-    }
-    return true;
-}
-
 // ─── Duration parsing ─────────────────────────────────────────────────────────
 
 // Parses "5h", "30m", "90s" and returns seconds.  Defaults to 1 hour.

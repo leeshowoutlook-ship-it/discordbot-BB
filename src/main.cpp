@@ -36,6 +36,7 @@
 #include "stock.h"
 #include "announcement.h"
 #include "devmsg.h"
+#include "itemsearch.h"
 #include "officer.h"
 #include "settings.h"
 #include "handler_decls.h"
@@ -978,7 +979,7 @@ int main(int argc, char* argv[]) {
         auto is_our_cmd = [&]() -> bool {
             static const std::vector<std::string> EXACT = {
                 "!富豪榜","!虧損榜","!領取","!每週領取",
-                "!錢包","!幫助","!help","!寵物","!背包","!寵物圖鑑","!商店","!大廳",
+                "!錢包","!幫助","!help","!寵物","!背包","!寵物圖鑑","!商店","!大廳","!搜索",
                 "!管理員權限","!警告榜單","!記帳","!狼人殺","!狼人殺榜單","!銀行",
                 "!一夜狼人","!一夜狼人規則","!狼人殺規則",
                 "!臥底","!誰是臥底",
@@ -1004,7 +1005,7 @@ int main(int argc, char* argv[]) {
             // Prefix-match commands (with args)
             static const std::vector<std::string> PREFIX = {
                 "!21 ","!骰子 ","!射 ","!火箭 ","!刮 ","!猜 ","!轉 ",
-                "!幸運頻道 ","!警告 ","!轉帳 ","!交易 ","!卷軸使用 ","!輪盤 ","!猜拳 ","！猜拳 ",
+                "!幸運頻道 ","!警告 ","!轉帳 ","!交易 ","!卷軸使用 ","!輪盤 ","!猜拳 ","！猜拳 ","!搜索 ",
                 "!公告 ","！公告 ",
                 "!經驗活動 ","！經驗活動 ",
                 "!掉落活動 ","！掉落活動 ","!擊殺紀錄 ","！擊殺紀錄 ",
@@ -1253,6 +1254,14 @@ int main(int argc, char* argv[]) {
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
                 }
             });
+        }
+        else if (content == "!搜索" || content.rfind("!搜索 ", 0) == 0) {
+            std::string kw = content == "!搜索" ? "" : content.substr(std::string("!搜索 ").size());
+            dpp::message m = kw.empty()
+                ? dpp::message("請輸入關鍵字，例如：!搜索 濃縮液")
+                : item_search_result_msg(kw);
+            m.channel_id = ch;
+            bot.message_create(m);
         }
         else if (content == "!收藏") {
             std::string dn_ = ev.msg.member.get_nickname().empty() ? ev.msg.author.global_name : ev.msg.member.get_nickname();
@@ -1881,6 +1890,7 @@ int main(int argc, char* argv[]) {
 
       try {
         if (devmsg_handle_button(ev)) return;
+        if (item_search_handle_button(ev)) return;
         if (nn_handle_button(ev)) return;
         if (nb_handle_button(ev)) return;
         // ── 幫助翻頁 ──────────────────────────────────────────────────────────
@@ -3183,6 +3193,7 @@ int main(int argc, char* argv[]) {
         if (cid.rfind("maple_raidguessm_", 0) == 0 || cid.rfind("maple_factionptsm_", 0) == 0) { handle_maple_modal(ev); return; }
         if (nb_handle_form(ev)) return;
         if (devmsg_handle_form(ev)) return;
+        if (item_search_handle_form(ev)) return;
 
         // Pet rename modal
         if (cid.rfind("pet_rename_modal_", 0) == 0 || cid.rfind("pet_release_modal_", 0) == 0) {
@@ -4035,6 +4046,12 @@ int main(int argc, char* argv[]) {
         else if (cmd_name == "拍賣" || cmd_name == "auction") {
             ev.reply(dpp::ir_channel_message_with_source, make_auction_home_msg(uid));
         }
+        else if (cmd_name == "搜索" || cmd_name == "search") {
+            auto kp = ev.get_parameter("關鍵字");
+            if (!std::holds_alternative<std::string>(kp)) kp = ev.get_parameter("keyword");
+            std::string kw = std::holds_alternative<std::string>(kp) ? std::get<std::string>(kp) : "";
+            ev.reply(dpp::ir_channel_message_with_source, item_search_result_msg(kw));
+        }
         else if (cmd_name == "背包" || cmd_name == "bag" || cmd_name == "petuse" || cmd_name == "寵物圖鑑" || cmd_name == "petdex") {
             handle_pet_slash(ev, cmd_name);
         }
@@ -4638,6 +4655,10 @@ int main(int argc, char* argv[]) {
                 dpp::slashcommand("undercover","Start Undercover (Who is spy?)", bot.me.id),
                 dpp::slashcommand("猜數字",    "猜四位不重複數字（1A2B）",       bot.me.id),
                 dpp::slashcommand("guess",     "Guess the 4-digit number (1A2B)",bot.me.id),
+                dpp::slashcommand("搜索", "查詢道具 ID（輸入名稱關鍵字，不顯示說明）", bot.me.id)
+                    .add_option(dpp::command_option(dpp::co_string, "關鍵字", "道具名稱關鍵字", true)),
+                dpp::slashcommand("search", "Look up item IDs by name keyword (no descriptions shown)", bot.me.id)
+                    .add_option(dpp::command_option(dpp::co_string, "keyword", "Item name keyword", true)),
                 dpp::slashcommand("妞妞", "妞妞 — 跟莊家比牛（輸贏都照牌型倍數）", bot.me.id)
                     .add_option(dpp::command_option(dpp::co_string, "籌碼", "下注碼數（數字 或 ALL）", true)),
                 dpp::slashcommand("niuniu", "Niu Niu card game vs the dealer", bot.me.id)

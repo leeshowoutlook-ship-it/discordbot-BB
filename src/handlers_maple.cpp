@@ -745,6 +745,12 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
+    if (cid.rfind("maple_calc_", 0) == 0) {
+        if (!check_owner("maple_calc_")) return;
+        ev.reply(dpp::ir_update_message, make_maple_calc_msg(uid));
+        return;
+    }
+
     if (cid.rfind("maple_ap_", 0) == 0) {
         if (!check_owner("maple_ap_")) return;
         MapleCharacter c0 = maple_get_or_create(uid);

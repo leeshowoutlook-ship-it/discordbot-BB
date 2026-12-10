@@ -27,10 +27,16 @@ target_link_libraries(dcbot PRIVATE dpp::dpp nlohmann_json::nlohmann_json)
 # 每個 .cpp 都會直接或間接 #include <dpp/dpp.h>、<nlohmann/json.hpp>、types.h，
 # 每個檔案各自重新解析一次這些大型標頭是編譯慢、吃記憶體的主因。
 # 預編譯標頭讓這些內容只解析一次、其餘檔案共用結果。
+# helpers.h / guild_members.h / chips.h / handler_decls.h 這四個也是全部 14 個 .cpp 都會
+# 直接或間接 include 到的檔案，放進 PCH 不會多觸發任何重編（本來改這幾個檔就已經是全部重編了）。
 target_precompile_headers(dcbot PRIVATE
     <dpp/dpp.h>
     <nlohmann/json.hpp>
     "${CMAKE_CURRENT_SOURCE_DIR}/src/types.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/helpers.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/guild_members.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/chips.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/handler_decls.h"
 )
 
 if(MSVC)

@@ -1370,20 +1370,21 @@ static int maple_skill_book_cap(const MapleCharacter& c, const std::string& skil
     auto it = c.skill_book_cap.find(skill_key);
     return it != c.skill_book_cap.end() ? it->second : 0;
 }
+// 這個技能目前的「轉職層級門檻」是否已經滿足（不管技能書、不管是否還有剩餘點數／滿級）
+static bool maple_skill_tier_ok(const MapleCharacter& c, const MapleSkillDef& sd) {
+    if (sd.job == "beginner") return true;
+    // 四轉：完成「上交方塊濃縮液」且總共投入至少116點技能點才能點（通用的job4，或自己三轉職業專屬的那組）
+    if (sd.job == "job4" || sd.job == maple_job4_class_key(c))
+        return c.job4_stage >= 4 && maple_sp_spent(c) >= MAPLE_TIER4_UNLOCK_TOTAL_SP;
+    if (maple_skill_is_tier3(sd))
+        return maple_job_of(c).tier == 3 && maple_tier2_sp_spent(c) >= MAPLE_TIER3_UNLOCK_TIER2_SP;
+    if (maple_skill_is_tier2(sd))
+        return maple_job_of(c).tier >= 2 && maple_tier1_sp_spent(c) >= MAPLE_TIER2_UNLOCK_TIER1_SP;
+    return maple_beginner_sp_spent(c) >= MAPLE_TIER1_UNLOCK_BEGINNER_SP;
+}
 // 這個技能目前是否可以投入點數（除了「還有剩餘點數、還沒滿級」以外的額外限制）
 static bool maple_skill_unlockable(const MapleCharacter& c, const MapleSkillDef& sd) {
-    bool tier_ok;
-    if (sd.job == "beginner") tier_ok = true;
-    // 四轉：完成「上交方塊濃縮液」且總共投入至少116點技能點才能點（通用的job4，或自己三轉職業專屬的那組）
-    else if (sd.job == "job4" || sd.job == maple_job4_class_key(c))
-        tier_ok = c.job4_stage >= 4 && maple_sp_spent(c) >= MAPLE_TIER4_UNLOCK_TOTAL_SP;
-    else if (maple_skill_is_tier3(sd))
-        tier_ok = maple_job_of(c).tier == 3 && maple_tier2_sp_spent(c) >= MAPLE_TIER3_UNLOCK_TIER2_SP;
-    else if (maple_skill_is_tier2(sd))
-        tier_ok = maple_job_of(c).tier >= 2 && maple_tier1_sp_spent(c) >= MAPLE_TIER2_UNLOCK_TIER1_SP;
-    else
-        tier_ok = maple_beginner_sp_spent(c) >= MAPLE_TIER1_UNLOCK_BEGINNER_SP;
-    if (!tier_ok) return false;
+    if (!maple_skill_tier_ok(c, sd)) return false;
     if (maple_find_skill_book(sd.key)) // 需要技能書的技能：目前等級要低於書本解鎖的上限
         return maple_skill_level(c, sd.key) < maple_skill_book_cap(c, sd.key);
     return true;
@@ -1394,6 +1395,7 @@ static bool maple_skill_book_unlock_locked(MapleCharacter& c, const std::string&
     const MapleSkillDef* sd = maple_find_skill(skill_key);
     if (!b || !sd) { err = "這個技能不需要技能書。"; return false; }
     if (maple_skill_book_cap(c, skill_key) > 0) { err = "已經解鎖過了。"; return false; }
+    if (!maple_skill_tier_ok(c, *sd)) { err = "轉職階段還沒到，目前還不能點這個技能，無法先吃書。"; return false; }
     auto it = c.equipment.find(b->base_item);
     if (it == c.equipment.end() || it->second <= 0) {
         const MapleItemDef* bi = maple_find_item(b->base_item);
@@ -2134,7 +2136,7 @@ static std::string maple_potential_reroll(MapleCharacter& c, const std::string& 
 // ─── 冒險 ───────────────────────────────────────────────────────────────────
 // 每隻怪的瘋幣掉落是一個範圍，收益估算與結算都用範圍平均值。
 
-struct MapleAdvMonsterDef { std::string name; int hp; int64_t exp; int coin_min; int coin_max; int def = 0; };
+struct MapleAdvMonsterDef { std::string name; int hp; int64_t exp; int coin_min; int coin_max; int def = 0; std::string image_url; };
 struct MapleAdvRegionDef {
     std::string key, name;
     int suggested_level;
@@ -2150,53 +2152,53 @@ struct MapleAdvRegionDef {
 };
 
 static const std::vector<MapleAdvRegionDef> MAPLE_ADV_REGIONS = {
-    {"archer_range",         "弓箭手訓練場", 1,  true, {"紅寶",     40,   8,  12,  18}},
-    {"trapdoor",             "小心掉落",     10, true, {"三眼章魚", 200, 24,  24,  36}},
-    {"blue_mushroom_forest", "藍菇菇樹林",   15, true, {"藍菇菇",   350, 32,  36,  54}},
-    {"ruins_dig_site",       "遺跡發掘地",   20, true, {"石面怪人", 600, 45,  44,  66}},
-    {"aiosta_57f",           "愛奧斯塔57層", 25, true, {"兔子鼓手", 950, 60,  97, 139}},
+    {"archer_range",         "弓箭手訓練場", 1,  true, {"紅寶",     40,   8,  12,  18, 0, "assets/pet/nunbao_red.png"}},
+    {"trapdoor",             "小心掉落",     10, true, {"三眼章魚", 200, 24,  24,  36, 0, "assets/adv/trapdoor.png"}},
+    {"blue_mushroom_forest", "藍菇菇樹林",   15, true, {"藍菇菇",   350, 32,  36,  54, 0, "assets/pet/gugu_blue.png"}},
+    {"ruins_dig_site",       "遺跡發掘地",   20, true, {"石面怪人", 600, 45,  44,  66, 0, "assets/adv/ruins_dig_site.png"}},
+    {"aiosta_57f",           "愛奧斯塔57層", 25, true, {"兔子鼓手", 950, 60,  97, 139, 0, "assets/adv/aiosta_57f.png"}},
     // 掉落幣先用 exp×1.5 抓的暫定值（±20%），等你給正式數字
-    {"water_canyon",         "水中峽谷",     30, true, {"粉紅小海豹", 1550,  81, 100, 145}},
-    {"monkey_swamp_3",       "猴子沼澤地III", 35, true, {"天使猴",     1800,  90, 110, 160}, {"priest"}, 1.5},
-    {"time_road_4",          "時間之路<4>",  40, true, {"妖魔隊長",   2600, 115, 140, 205}, {"priest"}, 1.5},
-    {"crab_beach",           "青螃蟹沙灘",   43, true, {"青螃蟹",     3000, 128, 150, 210}, {"icelightning"}, 1.5},
-    {"dragon_hunting_ground","龍族狩獵場",   45, true, {"青龍",       3200, 135, 165, 240}},
-    {"lab_c1",               "研究所C-1",     50, true, {"洛伊德",    4400, 168, 210, 260}},
-    {"silent_graveyard",     "死靜墓地",     55, true, {"遊魂",       7100, 220, 220, 290}, {"icelightning", "priest"}, 1.5},
+    {"water_canyon",         "水中峽谷",     30, true, {"粉紅小海豹", 1550,  81, 100, 145, 0, "assets/adv/water_canyon.png"}},
+    {"monkey_swamp_3",       "猴子沼澤地III", 35, true, {"天使猴",     1800,  90, 110, 160, 0, "assets/adv/monkey_swamp_3.png"}, {"priest"}, 1.5},
+    {"time_road_4",          "時間之路<4>",  40, true, {"妖魔隊長",   2600, 115, 140, 205, 0, "assets/adv/time_road_4.png"}, {"priest"}, 1.5},
+    {"crab_beach",           "青螃蟹沙灘",   43, true, {"青螃蟹",     3000, 128, 150, 210, 0, "assets/adv/crab_beach.png"}, {"icelightning"}, 1.5},
+    {"dragon_hunting_ground","龍族狩獵場",   45, true, {"青龍",       3200, 135, 165, 240, 0, "assets/monster/norm_4.png"}},
+    {"lab_c1",               "研究所C-1",     50, true, {"洛伊德",    4400, 168, 210, 260, 0, "assets/adv/lab_c1.png"}},
+    {"silent_graveyard",     "死靜墓地",     55, true, {"遊魂",       7100, 220, 220, 290, 0, "assets/adv/silent_graveyard.png"}, {"icelightning", "priest"}, 1.5},
     // 60等起怪物開始有防禦力（算法：傷害－防禦力，至少1；防禦力＝建議等級、零投資、最弱職業平均傷害的100%）
-    {"lab_201",              "研究所201號房", 60, true, {"燒杯怪",   11000, 255, 305, 380, 208}},
-    {"noble_ave_east",       "名人大道東部區域", 65, true, {"搞怪CD",     7900,  600, 217, 411, 225}},
-    {"ruin_cliff",           "遺跡峭壁",     70, true, {"骷髏指揮官", 15300,  700, 470, 611, 317}, {"icelightning"}, 0.5},
-    {"forgotten_road3",      "遺忘的時間之路3", 80, true, {"怨靈發條熊", 32000, 1300, 364, 546, 363}, {"priest"}, 1.5},
-    {"trial_cave3",          "試煉洞窟III",  85, true, {"煉獄獵犬",   45000, 1800, 640, 960, 385}, {"icelightning"}, 1.5},
+    {"lab_201",              "研究所201號房", 60, true, {"燒杯怪",   11000, 255, 305, 380, 208, "assets/adv/lab_201.png"}},
+    {"noble_ave_east",       "名人大道東部區域", 65, true, {"搞怪CD",     7900,  600, 217, 411, 225, "assets/adv/noble_ave_east.png"}},
+    {"ruin_cliff",           "遺跡峭壁",     70, true, {"骷髏指揮官", 15300,  700, 470, 611, 317, "assets/adv/ruin_cliff.png"}, {"icelightning"}, 0.5},
+    {"forgotten_road3",      "遺忘的時間之路3", 80, true, {"怨靈發條熊", 32000, 1300, 364, 546, 363, "assets/adv/forgotten_road3.png"}, {"priest"}, 1.5},
+    {"trial_cave3",          "試煉洞窟III",  85, true, {"煉獄獵犬",   45000, 1800, 640, 960, 385, "assets/adv/trial_cave3.png"}, {"icelightning"}, 1.5},
     // 碼數範圍未指定，用85等(640~960)跟95等(697~1020)內插抓暫定值
-    {"forgotten_road4",      "遺忘的時間之路4", 90, true, {"怨靈女巫",   53000, 2300, 668, 990, 408}, {"priest"}, 1.5},
-    {"buddha_encounter",     "與大佛的邂逅", 95, true, {"雪女",       78500, 3200, 697, 1020, 430}, {"priest"}, 1.5},
-    {"red_dragon_lair",      "赤翼龍巢穴",   95, true, {"赤翼龍",     53000, 2500, 4870, 7850, 830}, {"icelightning"}, 1.5},
-    {"dragon_lair_ruins",    "遭破壞的龍之巢穴", 100, true, {"幼年龍",     68000,  3800, 5360,  8210,  750}},
-    {"butterfly_forest1",    "蝴蝶精的森林1",   105, true, {"光明妖精",   78000,  4200, 6140,  9110,  200}},
-    {"dead_dragon_lair",     "死龍巢穴",        110, true, {"化石龍長老", 85000,  4750, 5600,  8450,  810}, {"priest"}, 1.5},
-    {"central_road2",        "中央路2",         115, true, {"變身垃圾桶", 110800, 5510, 6500,  11800, 930}, {}, 1.0, 1.0, "", 0,
+    {"forgotten_road4",      "遺忘的時間之路4", 90, true, {"怨靈女巫",   53000, 2300, 668, 990, 408, "assets/adv/forgotten_road4.png"}, {"priest"}, 1.5},
+    {"buddha_encounter",     "與大佛的邂逅", 95, true, {"雪女",       78500, 3200, 697, 1020, 430, "assets/adv/buddha_encounter.png"}, {"priest"}, 1.5},
+    {"red_dragon_lair",      "赤翼龍巢穴",   95, true, {"赤翼龍",     53000, 2500, 4870, 7850, 830, "assets/adv/red_dragon_lair.png"}, {"icelightning"}, 1.5},
+    {"dragon_lair_ruins",    "遭破壞的龍之巢穴", 100, true, {"幼年龍",     68000,  3800, 5360,  8210,  750, "assets/adv/dragon_lair_ruins.png"}},
+    {"butterfly_forest1",    "蝴蝶精的森林1",   105, true, {"光明妖精",   78000,  4200, 6140,  9110,  200, "assets/adv/butterfly_forest1.png"}},
+    {"dead_dragon_lair",     "死龍巢穴",        110, true, {"化石龍長老", 85000,  4750, 5600,  8450,  810, "assets/adv/dead_dragon_lair.png"}, {"priest"}, 1.5},
+    {"central_road2",        "中央路2",         115, true, {"變身垃圾桶", 110800, 5510, 6500,  11800, 930, "assets/adv/central_road2.png"}, {}, 1.0, 1.0, "", 0,
         {{"etc_book_fatal",0.5},{"etc_book_rain",0.5},{"etc_book_revive",1.0}}},
-    {"forgotten_road5",      "忘卻之路V",   120, true, {"忘卻的守護隊長", 141000, 7060, 8000, 10000, 1060}, {"icelightning"}, 1.5, 1.0, "", 0,
+    {"forgotten_road5",      "忘卻之路V",   120, true, {"忘卻的守護隊長", 141000, 7060, 8000, 10000, 1060, "assets/adv/forgotten_road5.png"}, {"icelightning"}, 1.5, 1.0, "", 0,
         {{"etc_book_firestorm",1.0},{"etc_book_toxin",1.0},{"etc_book_invis",1.0}}},
-    {"ghost_ship6",          "幽靈船6",         130, true, {"幽靈船員",   152360, 7710, 7800,  13000, 1080}, {"priest"}, 1.5, 1.0, "", 0,
+    {"ghost_ship6",          "幽靈船6",         130, true, {"幽靈船員",   152360, 7710, 7800,  13000, 1080, "assets/adv/ghost_ship6.png"}, {"priest"}, 1.5, 1.0, "", 0,
         {{"etc_book_firestorm",0.5},{"etc_book_bishop_shield",0.5},{"etc_book_invis",0.5},{"etc_book_followup",1.0}}},
-    {"ghost_ship2",          "幽靈船2",         130, true, {"幽靈清潔工", 149760, 7510, 7458,  12111, 1070}, {"icelightning"}, 1.5, 1.0, "", 0,
+    {"ghost_ship2",          "幽靈船2",         130, true, {"幽靈清潔工", 149760, 7510, 7458,  12111, 1070, "assets/adv/ghost_ship2.png"}, {"icelightning"}, 1.5, 1.0, "", 0,
         {{"etc_book_freeze",0.5},{"etc_book_poisonplus",0.5},{"etc_book_purify",0.5},{"etc_book_taunt",1.0}}},
-    {"uru_city_gate",        "烏魯城入口",      135, true, {"狂暴者",     167950, 8620, 8500,  13620, 1130}, {}, 1.0, 1.0, "", 0,
+    {"uru_city_gate",        "烏魯城入口",      135, true, {"狂暴者",     167950, 8620, 8500,  13620, 1130, "assets/adv/uru_city_gate.png"}, {}, 1.0, 1.0, "", 0,
         {{"etc_book_holy_enchant",0.5},{"etc_book_grace",0.5},{"etc_book_shockwave",0.5}}},
-    {"uru_manor2",           "烏魯莊園II",      140, true, {"維壯",       173140, 8660, 9200,  13980, 1150}, {}, 1.0, 1.0, "", 0,
+    {"uru_manor2",           "烏魯莊園II",      140, true, {"維壯",       173140, 8660, 9200,  13980, 1150, "assets/adv/uru_manor2.png"}, {}, 1.0, 1.0, "", 0,
         {{"etc_book_wrath",0.5},{"etc_book_toxin",0.5},{"etc_book_resist_hell",0.5},{"etc_book_poison_kill",1.0}}},
     // 140等後的三張新圖，掉落四轉技能的母書（每小時機率%，一次結算最多掉一本）
-    {"griffin_highland",     "新葉城高地",      150, true, {"獅鷲獸",     257000, 8660, 10500, 14510, 1235}, {}, 1.0, 1.0, "", 0,
+    {"griffin_highland",     "新葉城高地",      150, true, {"獅鷲獸",     257000, 8660, 10500, 14510, 1235, "assets/adv/griffin_highland.png"}, {}, 1.0, 1.0, "", 0,
         {{"etc_book_divine_strike",0.5},{"etc_book_final_velocity",0.5},{"etc_book_xbow_snipe",0.5},
          {"etc_book_burst",0.5},{"etc_book_poison_kill",2.0}}},
     // 弱火（第一張真正的火屬性弱點地圖）
-    {"ice_chamber",          "冰之密室",        153, true, {"變形雪吉拉", 280000, 9300, 10850, 15010, 1295}, {"fire"}, 1.5, 1.0, "", 0,
+    {"ice_chamber",          "冰之密室",        153, true, {"變形雪吉拉", 280000, 9300, 10850, 15010, 1295, "assets/adv/ice_chamber.png"}, {"fire"}, 1.5, 1.0, "", 0,
         {{"etc_book_retreat_plus",2.0},{"etc_book_crit_eye",0.5},{"etc_book_deathmark",0.5},{"etc_book_descent",0.5}}},
     // 怪物名稱沒指定，暫用「機械蜘蛛」（跟地圖名稱一致），之後有正式名稱再改
-    {"mech_spider_cave",     "機械蜘蛛洞穴",    155, true, {"機械蜘蛛",   300000, 9300, 10910, 15210, 1340}, {}, 1.0, 1.0, "", 0,
+    {"mech_spider_cave",     "機械蜘蛛洞穴",    155, true, {"機械蜘蛛",   300000, 9300, 10910, 15210, 1340, "assets/adv/mech_spider_cave.png"}, {}, 1.0, 1.0, "", 0,
         {{"etc_book_reload",0.5},{"etc_book_ranger_snipe",0.5},{"etc_book_dance",0.5},{"etc_book_shield_mastery",2.0}}},
     // 方塊水靈：全員傷害減半；一次冒險打滿 24 小時以上才結算，額外掉落方塊濃縮液
     {"cube_water_spirit",    "方塊水靈之地",    225, true, {"方塊水靈",   10, 10, 10, 10}, {}, 1.0, 0.5, "etc_cube_essence", 24 * 3600},
@@ -4339,6 +4341,116 @@ static dpp::message make_maple_home_msg(dpp::snowflake uid, const std::string& d
         .set_label("🏠 大廳").set_id("lobby_main_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row3);
 
+    dpp::component row4; row4.set_type(dpp::cot_action_row);
+    row4.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("📐 試算").set_id("maple_calc_" + uid_s).set_style(dpp::cos_secondary));
+    msg.add_component_v2(row4);
+
+    return msg;
+}
+
+// 「試算」：把冒險傷害實際套用的那條公式（跟 maple_adv_hits_to_kill 同一套，排除地圖/首領才有的那些倍率）
+// 一步一步攤開給玩家看，所有數字都是直接呼叫真正在算傷害的那些函式，不是另外重算一份。
+static dpp::message make_maple_calc_msg(dpp::snowflake uid) {
+    MapleCharacter c = maple_get_or_create(uid);
+    std::string uid_s = std::to_string((uint64_t)uid);
+    const MapleJobDef& job = maple_job_of(c);
+
+    double angel_override = maple_companion_angel_override(c);
+    double encourage_override = maple_companion_encourage_override(c);
+    double crit_eye_override = maple_companion_crit_eye_override(c);
+    int extra_wpn_atk = maple_faction_atk_bonus(c) + maple_companion_snowcrystal_bonus(c);
+
+    std::string content = "## 📐 冒險傷害試算\n"
+        "-# 以下都是直接套用目前角色實際在用的公式，只是把中間步驟列出來；不含地圖加成／等差懲罰／首領屬性克制，"
+        "這些要看場合才會套用，各地圖/首領畫面的「預估收益」已經把它們算進去了。\n"
+        "-# 😮‍💨 自身強化／衝鋒／無形弓／無形弩／藥劑精通／戰場脫離（＋）：這些不影響「每一下的傷害」，是縮短冒險擊殺後的休息時間，"
+        "所以不會出現在下面的公式裡；目前休息秒數顯示在養成主畫面，換算成「每小時收益」已經算進每個地圖畫面的預估值。\n\n";
+
+    const MapleSkillDef* atk_sd = maple_current_atk_skill(c);
+
+    if (atk_sd && atk_sd->key == "bishop4_wrath") {
+        int lvl = maple_skill_level(c, atk_sd->key);
+        double pct = maple_buff_value(c, "bishop4_wrath");
+        content += "目前攻擊方式：**" + atk_sd->name + "**（機制型固定傷害）\n\n"
+                 + "這個技能不吃攻擊力／爆擊／防禦力，每一下直接扣怪物最大HP的固定百分比：\n"
+                 + "**每下固定扣血 " + std::to_string((int)pct) + "%**　（Lv." + std::to_string(lvl) + "）\n\n"
+                 + "-# 等級落差過大時這個固定百分比本身也會打折（跟其他攻擊方式一樣受等差懲罰），但不受裝備攻擊力／爆擊影響。";
+    } else {
+        double primary   = maple_stat_value(c, job.primary_stat);
+        double secondary = maple_stat_value(c, job.secondary_stat);
+        double pcoef = maple_primary_coef(c);
+        double mastery = maple_eff_weapon_mastery(c);
+        int64_t wpn_atk = maple_combat_wpn_atk(c, angel_override, encourage_override, extra_wpn_atk);
+
+        content += "目前攻擊方式：**" + (atk_sd ? atk_sd->name : std::string("普通攻擊")) + "**\n\n";
+
+        content += std::string("**① 屬性 × 係數**\n")
+                 + "主屬性 " + maple_stat_name(job.primary_stat) + " " + maple_stat_breakdown(c, job.primary_stat)
+                 + "　×　職業係數 " + maple_fmt_num(pcoef) + "\n"
+                 + "副屬性 " + maple_stat_name(job.secondary_stat) + " " + maple_stat_breakdown(c, job.secondary_stat)
+                 + "　×　副屬性係數 " + maple_fmt_num(job.secondary_coef) + "\n\n";
+
+        content += "**② 武器攻擊力**：**" + std::to_string(wpn_atk) + "**　-# 裝備攻擊力（含卷軸／潛能／攻擊力%）＋陣營／飄雪結晶等額外攻擊力\n\n";
+
+        content += std::string("**③ 基礎攻擊力**（技能係數套用前，＝①×②/100）\n")
+                 + "最小：**" + std::to_string(maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override))
+                 + "**　-# 主屬性只算 90% × 武器熟練度 " + std::to_string((int)llround(mastery * 100)) + "%\n"
+                 + "最大：**" + std::to_string(maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override))
+                 + "**　-# 主屬性係數全開\n\n";
+
+        content += "**④ 技能係數**\n";
+        if (atk_sd) {
+            int lvl = maple_skill_level(c, atk_sd->key);
+            double base_coef = atk_sd->values[lvl - 1];
+            double bonus_pct = maple_skill_coef_bonus_pct(c, atk_sd->key, crit_eye_override);
+            int hits = maple_effective_hits(c, *atk_sd);
+            content += atk_sd->name + "：基礎 " + maple_fmt_num(base_coef) + "%"
+                     + (bonus_pct > 0 ? " + 技能加成 " + maple_fmt_num(bonus_pct) + "%" : "")
+                     + " = **" + maple_fmt_num(base_coef + bonus_pct) + "%**"
+                     + (hits > 1 ? "　（×" + std::to_string(hits) + " 下）" : "") + "\n\n";
+        } else {
+            content += "普通攻擊，沒有技能係數（視為基礎攻擊力 100%）\n\n";
+        }
+
+        double pct_bonus = maple_job_dmg_pct_bonus(c);
+        content += "**⑤ 總傷害加成**：" + (pct_bonus > 0 ? "**+" + maple_fmt_num(pct_bonus * 100) + "%**（來自狂躁／屬性賦予／騎士附魔等技能）" : "無") + "\n\n";
+
+        int64_t main_min = maple_atk_power_min(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override);
+        int64_t main_max = maple_atk_power_max(c, angel_override, extra_wpn_atk, encourage_override, crit_eye_override);
+        content += "**⑥ 單次攻擊傷害**：**" + std::to_string(main_min) + " ~ " + std::to_string(main_max) + "**\n";
+
+        double crit_p = maple_crit_avg_mult(c, angel_override, crit_eye_override) - 1.0;
+        bool adv_rain_weak = maple_skill_level(c, "dagger_kid4_rain") > 0;
+        double p_min = 0, p_max = 0, fu_min = 0, fu_max = 0, dm_min = 0, dm_max = 0;
+        maple_poison_extra_dmg(c, angel_override, extra_wpn_atk, encourage_override, adv_rain_weak, p_min, p_max);
+        maple_followup_extra_dmg(c, angel_override, extra_wpn_atk, encourage_override, crit_p, fu_min, fu_max);
+        maple_deathmark_extra_dmg(c, angel_override, extra_wpn_atk, encourage_override, dm_min, dm_max);
+        double extra_min = p_min + fu_min + dm_min, extra_max = p_max + fu_max + dm_max;
+        if (extra_max > 0)
+            content += "➕ 額外追加一下（飛毒殺／補刀／索命等被動技能）：**" + std::to_string((int64_t)llround(extra_min))
+                     + " ~ " + std::to_string((int64_t)llround(extra_max)) + "**\n";
+        content += "\n";
+
+        double crit_mult = maple_crit_avg_mult(c, angel_override, crit_eye_override);
+        content += "**⑦ 爆擊期望倍率**：**×" + maple_fmt_num(crit_mult) + "**　-# 已經把爆擊率與爆擊傷害一起算成平均倍率\n\n";
+
+        double final_avg = ((main_min + main_max) / 2.0 + (extra_min + extra_max) / 2.0) * crit_mult;
+        content += "**結論：平均每次攻擊約造成 " + std::to_string((int64_t)llround(final_avg)) + " 點傷害**\n"
+                 + "-# 不含怪物防禦力；實際冒險時還要再扣掉目標的防禦力才是真正扣的血量";
+    }
+
+    dpp::component container;
+    container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x9B, 0x59, 0xB6));
+    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));
+    dpp::message msg;
+    msg.set_flags(dpp::m_using_components_v2);
+    msg.add_component_v2(container);
+
+    dpp::component row; row.set_type(dpp::cot_action_row);
+    row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("↩ 返回").set_id("maple_home_" + uid_s).set_style(dpp::cos_secondary));
+    msg.add_component_v2(row);
     return msg;
 }
 
@@ -5500,33 +5612,42 @@ static dpp::message make_maple_job4_quest_msg(dpp::snowflake uid, bool apostle =
 
     std::string text = "## ⚡ 四轉任務";
     std::vector<std::string> needs;
+    std::string image_path;
     if (c.job4_stage <= 0) {
         text += "　第一階段\n你來到女神祭壇尋求未來的指引，但卻發現這次女神並未像以前一樣回應你的請求。\n"
                 "這幾天的晚上，你輾轉反側，頭痛欲裂，似乎需要一些保暖衣物";
         needs = {"etc_hunter_hat"};
+        image_path = "assets/job4/stage1.png";
     } else if (c.job4_stage == 1) {
         text += "　第二階段\n有了足夠的溫暖後，你居然在夢中見到了女神，祂提示你並不是不想要幫助你，"
                 "而是你的力量已到達上限，需要一些媒介幫助你突破...";
         needs = maple_job4_mediums(c.job);
-        if (needs.size() > 1) text += "\n\n⚠️ **請謹慎選擇**：上交不同的媒介會導致不同的轉職結果";
+        if (needs.size() > 1) {
+            text += "\n\n⚠️ **請謹慎選擇**：上交不同的媒介會導致不同的轉職結果"
+                    "\n-# 若選擇１按鈕，將踏入毒霧；若選擇２按鈕，將步入闇夜";
+        }
+        image_path = "assets/job4/stage2.png";
     } else if (c.job4_stage == 2 && !apostle) {
         text += "　第三階段\n你將「" + item_name(c.job4_medium) + "」獻給了女神，感覺體內的力量開始產生變化...\n\n"
                 "你雖然知道接下來要走上哪條道路，但卻不知道該如何使用它的力量....但或許某個人會知道該如何使用它的力量?";
     } else if (c.job4_stage == 2) {
         text += "　第三階段\n女神使徒知道了你的來意，但是做為每款遊戲都會出現的貪官汙吏，"
                 "他需要先跟你收取五百萬的費用才告訴你接下來該怎麼做";
+        image_path = "assets/job4/stage3b.png";
     } else if (c.job4_stage == 3) {
         text += "　第四階段\n你終於知道要用甚麼去萃取出介質上的力量，你需要的是方塊濃縮液!!!!";
         needs = {"etc_cube_essence"};
+        image_path = "assets/job4/stage4.png";
     } else {
         auto [power, result] = maple_job4_result(c.job, c.job4_medium);
         text += "\n你將方塊濃縮液交了出去...神官將女神調配好的能力液交給你，一口喝下，"
                 "感受到**" + power + "之力**由內到外誕生，恭喜轉職成為 **" + result + "** ! !";
     }
 
+    std::string thumb = attach_local_image(msg, image_path);
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xE8, 0x7A, 0x41));
-    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(text));
+    container.add_component_v2(v2_section(text, thumb));
     msg.add_component_v2(container);
 
     if (!needs.empty()) {
@@ -5819,9 +5940,10 @@ static dpp::message make_maple_adv_preview_msg(dpp::snowflake uid, const std::st
                  + std::to_string(maple_eff_rest_sec(c)) + " 秒），實際會因隨機浮動而略有差異";
     }
 
+    std::string monster_thumb = (region && region->open) ? attach_local_image(msg, region->monster.image_url) : "";
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x2E, 0xCC, 0x71));
-    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));
+    container.add_component_v2(v2_section(content, monster_thumb));
     msg.add_component_v2(container);
 
     dpp::component row; row.set_type(dpp::cot_action_row);
@@ -5860,12 +5982,12 @@ static dpp::message make_maple_adv_status_msg(dpp::snowflake uid) {
     content += "🪙 瘋幣 +**" + std::to_string(coins_now) + "**\n";
     content += "-# 還在打的那隻不算，殺滿才有收益。冒險期間無法調整裝備與能力值";
 
-    dpp::component container;
-    container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x2E, 0xCC, 0x71));
-    container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));
-
     dpp::message msg;
     msg.set_flags(dpp::m_using_components_v2);
+    std::string monster_thumb = region ? attach_local_image(msg, region->monster.image_url) : "";
+    dpp::component container;
+    container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x2E, 0xCC, 0x71));
+    container.add_component_v2(v2_section(content, monster_thumb));
     msg.add_component_v2(container);
 
     dpp::component row; row.set_type(dpp::cot_action_row);
@@ -6593,6 +6715,7 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
             if (dealt >= hp && hp > 0) { dealt = hp; defeated = true; room->state = "won"; }
             paused = (room->resume_at <= 0) && !defeated;
             int pct = hp > 0 ? (int)(dealt * 100 / hp) : 0;
+            int64_t secs_now = maple_raid_progress_secs_locked(*room, now); // 有效討伐秒數：簽到/點名/輪盤等機制都是照這個時鐘的倍數觸發
             bool pool_mode = boss && (boss->checkin_count >= 2 || (boss->checkin_count == 1 && boss->checkin_random));
             is_designee = paused && maple_raid_can_checkin(*room, boss, uid);
             is_guesser  = paused && room->guess_active && room->guess_uid == uid;
@@ -6604,7 +6727,8 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
             if (boss) boss_image_path = boss->image_url;
             content = "## ⚔️ 討伐中 — " + (boss ? boss->name : room->boss_key) + "\n"
                      + (hide_hp ? std::string("血量未知，持續攻擊中…") : ("血量：" + std::to_string(dealt) + " / " + std::to_string(hp) + "（" + std::to_string(pct) + "%）"))
-                     + "\n隊員：" + std::to_string(room->members.size() + (room->has_companion ? 1 : 0)) + " 人\n";
+                     + "\n隊員：" + std::to_string(room->members.size() + (room->has_companion ? 1 : 0)) + " 人"
+                     + "\n⏱️ 已討伐 " + std::to_string(secs_now / 60) + " 分 " + std::to_string(secs_now % 60) + " 秒（有效時間，暫停不計）\n";
             // 每位隊員目前的 DPS、提供的團隊增益與增益帶來的額外隊伍 DPS（依目前裝備／技能即時計算）
             auto fmt_dps = [](double v) { char b[32]; snprintf(b, sizeof(b), "%.1f", v); return std::string(b); };
             for (auto& m : room->members) {
@@ -6630,13 +6754,12 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
             if (boss && boss->guess_game && !defeated) {
                 content += "🔥 目前傷害倍率：**" + maple_raid_mult_text(room->dmg_mult_x10) + "**";
                 if (!room->guess_active) {
-                    int64_t left = std::max<int64_t>(0, room->next_guess_secs - maple_raid_progress_secs_locked(*room, now));
+                    int64_t left = std::max<int64_t>(0, room->next_guess_secs - secs_now);
                     content += "　（下次猜數字：再討伐 " + std::to_string((left + 59) / 60) + " 分鐘）";
                 }
                 content += "\n";
             }
             if (boss && boss->roulette_duel && !defeated) {
-                int64_t secs_now = maple_raid_progress_secs_locked(*room, now);
                 if (room->dmg_mult_until_secs > secs_now)
                     content += "🔥 全隊傷害 ×2 剩餘約 " + std::to_string((room->dmg_mult_until_secs - secs_now + 59) / 60) + " 分鐘\n";
                 if (room->dmg_disabled_until_secs > secs_now && !room->dmg_disabled_uids.empty()) {
