@@ -25,9 +25,9 @@
     "wins": 12
   },
   "1390285382381338627": {
-    "games": 1,
-    "total_win_attempts": 10,
-    "wins": 1
+    "games": 4,
+    "total_win_attempts": 33,
+    "wins": 4
   },
   "1408774946267729960": {
     "games": 1,
@@ -64,6 +64,11 @@
     "total_win_attempts": 35,
     "wins": 6
   },
+  "465549256732704780": {
+    "games": 2,
+    "total_win_attempts": 12,
+    "wins": 2
+  },
   "470149299934593024": {
     "games": 2,
     "total_win_attempts": 6,
@@ -95,9 +100,9 @@
     "wins": 0
   },
   "592685139717390346": {
-    "games": 10,
-    "total_win_attempts": 50,
-    "wins": 8
+    "games": 12,
+    "total_win_attempts": 55,
+    "wins": 9
   },
   "604244623124070423": {
     "games": 15,

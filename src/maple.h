@@ -5743,7 +5743,8 @@ static dpp::message make_maple_adv_region_list_msg(dpp::snowflake uid, int brack
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x2E, 0xCC, 0x71));
     container.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
-        .set_content("## 🗺️ 冒險\n攻擊間隔取決於武器攻速，建議等級僅供參考、未達也能進入。"));
+        .set_content("## 🗺️ 冒險\n攻擊間隔取決於武器攻速，建議等級僅供參考、未達也能進入。\n"
+                     "-# 📈 預估收益依你目前的裝備、技能、假人與加成計算（含經驗活動），實際會因隨機浮動略有差異"));
     container.add_component_v2(dpp::component().set_type(dpp::cot_separator)
         .set_spacing(dpp::sep_small).set_divider(true));
     msg.add_component_v2(container);
@@ -5777,6 +5778,13 @@ static dpp::message make_maple_adv_region_list_msg(dpp::snowflake uid, int brack
             if (!r.bonus_jobs.empty())
                 text += "　✨" + maple_region_bonus_label(r.bonus_jobs, r.bonus_mult) + " 攻擊力×" + std::to_string(r.bonus_mult).substr(0, 3);
             if (r.all_dmg_mult != 1.0) text += "　⚠️ 所有人傷害×" + maple_fmt_num(r.all_dmg_mult);
+            {   // 預估收益（跟進入後的預覽頁同一套算法）
+                double kph, eph, cph;
+                maple_adv_estimate(c, r, kph, eph, cph);
+                text += "\n📈 預估每小時：✨ 經驗 **" + std::to_string((int64_t)llround(eph)) + "**　🪙 瘋幣 **"
+                      + std::to_string((int64_t)llround(cph)) + "**";
+                if (maple_adv_underlevel_mult(c, r) < 1.0) text += "　⚠️等級落差";
+            }
             if (!r.long_drop_key.empty()) if (const MapleItemDef* ld = maple_find_item(r.long_drop_key))
                 text += "\n🎁 需打滿 " + maple_fmt_hours_only(r.long_drop_secs) + " 才機率掉落「" + ld->name + "」";
             if (!r.book_drops.empty()) {

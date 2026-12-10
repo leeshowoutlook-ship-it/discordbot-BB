@@ -1,5 +1,5 @@
 {
-  "next_id": 35,
+  "next_id": 37,
   "questions": [
     {
       "answer": "糙你嗎",
@@ -332,14 +332,34 @@
       "uid": 843071419671904308
     },
     {
-      "answer": "",
-      "answered_at": 0,
+      "answer": "已新增",
+      "answered_at": 1796704365,
       "asked_at": 1796700762,
       "id": 34,
       "name": "Leaf",
       "question": "週王跟突襲王的組隊房間可以加一個退出房間的按鈕嗎",
       "source": "私訊",
       "uid": 741919638505652226
+    },
+    {
+      "answer": "CNM",
+      "answered_at": 1796711793,
+      "asked_at": 1796711695,
+      "id": 35,
+      "name": "PiiBow",
+      "question": "sp4",
+      "source": "私訊",
+      "uid": 353567910285017090
+    },
+    {
+      "answer": "哪裡看不懂",
+      "answered_at": 1796733502,
+      "asked_at": 1796733480,
+      "id": 36,
+      "name": "蘿蔔糕（聽說捲起來大家就會一直練等）",
+      "question": "更新看不懂",
+      "source": "𝟥𝘢𝘮.𖤐",
+      "uid": 687270072385142807
     }
   ]
 }

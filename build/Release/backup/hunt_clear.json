@@ -103,6 +103,10 @@
     "hard_2",
     "hard_3",
     "hard_4",
+    "king_1",
+    "king_2",
+    "king_3",
+    "king_4",
     "norm_1",
     "norm_2",
     "norm_3",
@@ -714,9 +718,14 @@
   "959450115007975444": [
     "easy_1",
     "easy_2",
+    "hard_1",
+    "hard_2",
+    "hard_3",
+    "hard_4",
     "norm_1",
     "norm_2",
-    "norm_3"
+    "norm_3",
+    "norm_4"
   ],
   "978574913306755084": [
     "easy_1",

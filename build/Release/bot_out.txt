@@ -1,56 +1,7 @@
-[Mon Dec  7 19:45:40 2026] DEBUG: Cluster: 999 of 1000 session starts remaining
-[Mon Dec  7 19:45:40 2026] INFO: Auto Shard: Bot requires 1 shard
-[Mon Dec  7 19:45:40 2026] DEBUG: Starting with 1 shards...
-[Mon Dec  7 19:45:40 2026] DEBUG: Connecting new session...
-[Mon Dec  7 19:45:41 2026] INFO: Shard id 0 (1/1) ready!
-[Mon Dec  7 19:45:41 2026] DEBUG: Resume URL for session 61869fd6636b9ba9575c77c5cd43d510 is wss://gateway-us-east1-d.discord.gg (host: gateway-us-east1-d.discord.gg)
+[Thu Dec 10 19:21:09 2026] DEBUG: Cluster: 1000 of 1000 session starts remaining
+[Thu Dec 10 19:21:09 2026] INFO: Auto Shard: Bot requires 1 shard
+[Thu Dec 10 19:21:09 2026] DEBUG: Starting with 1 shards...
+[Thu Dec 10 19:21:09 2026] DEBUG: Connecting new session...
+[Thu Dec 10 19:21:10 2026] INFO: Shard id 0 (1/1) ready!
+[Thu Dec 10 19:21:10 2026] DEBUG: Resume URL for session 45beb9e6c1b53b8ad75f4c68b6824b06 is wss://gateway-us-east1-b.discord.gg (host: gateway-us-east1-b.discord.gg)
 Bot 已上線：分類帽
-[Mon Dec  7 19:45:45 2026] DEBUG: Shards started.
-[Mon Dec  7 20:11:40 2026] ERROR: Error: 10062: Unknown interaction
-[Mon Dec  7 20:24:44 2026] ERROR: Error: 10062: Unknown interaction
-[Mon Dec  7 21:34:06 2026] ERROR: Error: 10062: Unknown interaction
-[Mon Dec  7 21:55:33 2026] DEBUG: Receiving exception: Reconnection requested, closing session 61869fd6636b9ba9575c77c5cd43d510
-[Mon Dec  7 21:55:33 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
-[Mon Dec  7 21:55:40 2026] INFO: Reconnecting shard 0
-[Mon Dec  7 21:55:41 2026] DEBUG: Resuming session 61869fd6636b9ba9575c77c5cd43d510 with seq=2617
-[Mon Dec  7 21:55:41 2026] DEBUG: Successfully resumed session id 61869fd6636b9ba9575c77c5cd43d510
-[Mon Dec  7 23:55:08 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 00:03:59 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 00:04:10 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 00:25:50 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 01:03:05 2026] DEBUG: Receiving exception: Reconnection requested, closing session 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 01:03:05 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
-[Tue Dec  8 01:03:10 2026] INFO: Reconnecting shard 0
-[Tue Dec  8 01:03:10 2026] DEBUG: Resuming session 61869fd6636b9ba9575c77c5cd43d510 with seq=5656
-[Tue Dec  8 01:03:10 2026] DEBUG: Successfully resumed session id 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 01:57:35 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 03:26:47 2026] DEBUG: Receiving exception: Reconnection requested, closing session 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 03:26:47 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
-[Tue Dec  8 03:26:55 2026] INFO: Reconnecting shard 0
-[Tue Dec  8 03:26:56 2026] DEBUG: Resuming session 61869fd6636b9ba9575c77c5cd43d510 with seq=7129
-[Tue Dec  8 03:26:56 2026] DEBUG: Successfully resumed session id 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 03:55:34 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 04:14:32 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 06:10:09 2026] DEBUG: Receiving exception: Reconnection requested, closing session 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 06:10:09 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
-[Tue Dec  8 06:10:15 2026] INFO: Reconnecting shard 0
-[Tue Dec  8 06:10:15 2026] DEBUG: Resuming session 61869fd6636b9ba9575c77c5cd43d510 with seq=8471
-[Tue Dec  8 06:10:15 2026] DEBUG: Successfully resumed session id 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 07:40:18 2026] DEBUG: Receiving exception: Reconnection requested, closing session 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 07:40:18 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
-[Tue Dec  8 07:40:25 2026] INFO: Reconnecting shard 0
-[Tue Dec  8 07:40:26 2026] DEBUG: Resuming session 61869fd6636b9ba9575c77c5cd43d510 with seq=9044
-[Tue Dec  8 07:40:26 2026] DEBUG: Successfully resumed session id 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 07:40:26 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 07:40:26 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 07:40:26 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 08:00:09 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
-[Tue Dec  8 08:00:15 2026] INFO: Reconnecting shard 0
-[Tue Dec  8 08:00:15 2026] DEBUG: Resuming session 61869fd6636b9ba9575c77c5cd43d510 with seq=9280
-[Tue Dec  8 08:00:15 2026] DEBUG: Successfully resumed session id 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 08:58:05 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
-[Tue Dec  8 08:58:10 2026] INFO: Reconnecting shard 0
-[Tue Dec  8 08:58:10 2026] DEBUG: Resuming session 61869fd6636b9ba9575c77c5cd43d510 with seq=11795
-[Tue Dec  8 08:58:11 2026] DEBUG: Successfully resumed session id 61869fd6636b9ba9575c77c5cd43d510
-[Tue Dec  8 10:03:03 2026] ERROR: Error: 10062: Unknown interaction
-[Tue Dec  8 10:34:49 2026] ERROR: Error: 10062: Unknown int
