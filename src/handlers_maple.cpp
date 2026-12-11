@@ -2896,14 +2896,17 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             ev.reply(dpp::ir_channel_message_with_source,
                 dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
         }
-        auto [skill_key, tier] = maple_skill_book_item_target(item_key);
-        if (skill_key.empty()) return;
-        const MapleSkillDef* sd = maple_find_skill(skill_key);
-        if (!sd) return;
-        std::string err; bool success = false; bool is_tier_up = (tier != 0);
+        if (maple_skill_book_item_target(item_key).first.empty()) return;
+        std::string skill_key; int tier = 0;
+        const MapleSkillDef* sd = nullptr;
+        std::string err; bool success = false; bool is_tier_up = false;
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto& c = maple_data[uid];
+            std::tie(skill_key, tier) = maple_skill_book_item_target(c, item_key);
+            sd = maple_find_skill(skill_key);
+            if (!sd) return;
+            is_tier_up = (tier != 0);
             bool ok = is_tier_up ? maple_skill_book_tier_up_locked(c, skill_key, tier, success, err)
                                   : maple_skill_book_unlock_locked(c, skill_key, err);
             if (!ok) {

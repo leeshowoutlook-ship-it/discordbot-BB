@@ -1,122 +1,5 @@
 [
   {
-    "id": 2352,
-    "item_name": "寵物監工（每日） ×10",
-    "price": 10000,
-    "source": "virtual",
-    "timestamp": 1796619156,
-    "uid": 457478323665240065,
-    "username": "leeshow"
-  },
-  {
-    "id": 2353,
-    "item_name": "尊爵VIP（每日） ×10",
-    "price": 80000,
-    "source": "virtual",
-    "timestamp": 1796619161,
-    "uid": 457478323665240065,
-    "username": "leeshow"
-  },
-  {
-    "id": 2354,
-    "item_name": "尊爵VIP（每日） ×10",
-    "price": 80000,
-    "source": "virtual",
-    "timestamp": 1796619171,
-    "uid": 457478323665240065,
-    "username": "leeshow"
-  },
-  {
-    "id": 2355,
-    "item_name": "尊爵VIP（每日） ×10",
-    "price": 80000,
-    "source": "virtual",
-    "timestamp": 1796619177,
-    "uid": 457478323665240065,
-    "username": "leeshow"
-  },
-  {
-    "id": 2356,
-    "item_name": "尊爵VIP（每日） ×10",
-    "price": 80000,
-    "source": "virtual",
-    "timestamp": 1796619182,
-    "uid": 457478323665240065,
-    "username": "leeshow"
-  },
-  {
-    "id": 2357,
-    "item_name": "尊爵VIP（每日） ×10",
-    "price": 80000,
-    "source": "virtual",
-    "timestamp": 1796619187,
-    "uid": 457478323665240065,
-    "username": "leeshow"
-  },
-  {
-    "id": 2358,
-    "item_name": "寵物監工（每日） ×10",
-    "price": 10000,
-    "source": "virtual",
-    "timestamp": 1796619193,
-    "uid": 457478323665240065,
-    "username": "leeshow"
-  },
-  {
-    "id": 2359,
-    "item_name": "寵物監工（每日） ×3",
-    "price": 3000,
-    "source": "virtual",
-    "timestamp": 1796625444,
-    "uid": 1370580104350138414,
-    "username": "art14487"
-  },
-  {
-    "id": 2360,
-    "item_name": "尊爵VIP（每日）",
-    "price": 8000,
-    "source": "virtual",
-    "timestamp": 1796625451,
-    "uid": 1370580104350138414,
-    "username": "art14487"
-  },
-  {
-    "id": 2361,
-    "item_name": "尊爵VIP（每日） ×3",
-    "price": 24000,
-    "source": "virtual",
-    "timestamp": 1796669394,
-    "uid": 723170866892111984,
-    "username": "qoo0323006"
-  },
-  {
-    "id": 2362,
-    "item_name": "寵物監工（每日）",
-    "price": 1000,
-    "source": "virtual",
-    "timestamp": 1796669401,
-    "uid": 723170866892111984,
-    "username": "qoo0323006"
-  },
-  {
-    "id": 2363,
-    "item_name": "寵物監工（每日）",
-    "price": 1000,
-    "source": "virtual",
-    "timestamp": 1796669406,
-    "uid": 723170866892111984,
-    "username": "qoo0323006"
-  },
-  {
-    "id": 2364,
-    "item_name": "寵物監工（每日）",
-    "price": 1000,
-    "source": "virtual",
-    "timestamp": 1796673821,
-    "uid": 1344707940057092237,
-    "username": "junlin0752_76643"
-  },
-  {
     "id": 2365,
     "item_name": "寵物監工（每日）",
     "price": 1000,
@@ -448,5 +331,122 @@
     "timestamp": 1796894591,
     "uid": 988795213768171581,
     "username": "wan_0304"
+  },
+  {
+    "id": 2402,
+    "item_name": "尊爵VIP（每日） ×5",
+    "price": 40000,
+    "source": "virtual",
+    "timestamp": 1796905711,
+    "uid": 1387417573100093493,
+    "username": "eury.dice_12"
+  },
+  {
+    "id": 2403,
+    "item_name": "醫療保險",
+    "price": 1000,
+    "source": "virtual",
+    "timestamp": 1796905732,
+    "uid": 1387417573100093493,
+    "username": "eury.dice_12"
+  },
+  {
+    "id": 2404,
+    "item_name": "抗憂鬱藥物",
+    "price": 2000,
+    "source": "virtual",
+    "timestamp": 1796906491,
+    "uid": 439624259589898250,
+    "username": "lion9487"
+  },
+  {
+    "id": 2405,
+    "item_name": "寵物監工（每日） ×10",
+    "price": 10000,
+    "source": "virtual",
+    "timestamp": 1796915131,
+    "uid": 439624259589898250,
+    "username": "lion9487"
+  },
+  {
+    "id": 2406,
+    "item_name": "寵物監工（每日） ×10",
+    "price": 10000,
+    "source": "virtual",
+    "timestamp": 1796915230,
+    "uid": 439624259589898250,
+    "username": "lion9487"
+  },
+  {
+    "id": 2407,
+    "item_name": "寵物監工（每日） ×10",
+    "price": 10000,
+    "source": "virtual",
+    "timestamp": 1796915238,
+    "uid": 439624259589898250,
+    "username": "lion9487"
+  },
+  {
+    "id": 2408,
+    "item_name": "醫療保險 ×10",
+    "price": 10000,
+    "source": "virtual",
+    "timestamp": 1796915261,
+    "uid": 439624259589898250,
+    "username": "lion9487"
+  },
+  {
+    "id": 2409,
+    "item_name": "腎上腺素",
+    "price": 2000,
+    "source": "virtual",
+    "timestamp": 1796916233,
+    "uid": 741919638505652226,
+    "username": "leaf1002_"
+  },
+  {
+    "id": 2410,
+    "item_name": "抗憂鬱藥物",
+    "price": 2000,
+    "source": "virtual",
+    "timestamp": 1796916240,
+    "uid": 741919638505652226,
+    "username": "leaf1002_"
+  },
+  {
+    "id": 2411,
+    "item_name": "寵物監工（每日） ×5",
+    "price": 5000,
+    "source": "virtual",
+    "timestamp": 1796920814,
+    "uid": 1408774946267729960,
+    "username": "chiao1106"
+  },
+  {
+    "id": 2412,
+    "item_name": "尊爵VIP（每日） ×3",
+    "price": 24000,
+    "source": "virtual",
+    "timestamp": 1796924858,
+    "uid": 854140533890744350,
+    "username": "fei_mao_miao_li"
+  },
+  {
+    "id": 2413,
+    "item_name": "尊爵VIP（每日）",
+    "price": 8000,
+    "source": "virtual",
+    "timestamp": 1796932878,
+    "uid": 335959081984720896,
+    "username": "xiaxia__"
+  },
+  {
+    "id": 2414,
+    "item_name": "寵物監工（每日）",
+    "price": 1000,
+    "source": "virtual",
+    "timestamp": 1796932886,
+    "uid": 335959081984720896,
+    "username": "xiaxia__"
   }
 ]

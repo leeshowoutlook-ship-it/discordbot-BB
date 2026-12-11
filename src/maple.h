@@ -1361,6 +1361,16 @@ static std::pair<std::string,int> maple_skill_book_item_target(const std::string
     }
     return {std::string(), 0};
 }
+// 同上，但共用書（例如會心之眼、飛毒殺）優先對應到「這個角色職業看得到」的那個技能；都不是自己職業的就回傳第一個
+static std::pair<std::string,int> maple_skill_book_item_target(const MapleCharacter& c, const std::string& item_key) {
+    for (auto& b : MAPLE_SKILL_BOOKS) {
+        int tier = b.base_item == item_key ? 0 : b.tier15_item == item_key ? 15 : b.tier20_item == item_key ? 20 : -1;
+        if (tier < 0) continue;
+        const MapleSkillDef* sd = maple_find_skill(b.skill_key);
+        if (sd && maple_skill_visible(c, sd->job)) return {b.skill_key, tier};
+    }
+    return maple_skill_book_item_target(item_key);
+}
 // 這個技能目前解鎖到的等級上限（0＝完全沒解鎖，不能投點；不受技能書限制的技能直接回傳該技能滿級）
 static int maple_skill_book_cap(const MapleCharacter& c, const std::string& skill_key) {
     if (!maple_find_skill_book(skill_key)) {
@@ -1394,6 +1404,7 @@ static bool maple_skill_book_unlock_locked(MapleCharacter& c, const std::string&
     const MapleSkillBookDef* b = maple_find_skill_book(skill_key);
     const MapleSkillDef* sd = maple_find_skill(skill_key);
     if (!b || !sd) { err = "這個技能不需要技能書。"; return false; }
+    if (!maple_skill_visible(c, sd->job)) { err = "這不是你職業的技能書，無法使用。"; return false; }
     if (maple_skill_book_cap(c, skill_key) > 0) { err = "已經解鎖過了。"; return false; }
     if (!maple_skill_tier_ok(c, *sd)) { err = "轉職階段還沒到，目前還不能點這個技能，無法先吃書。"; return false; }
     auto it = c.equipment.find(b->base_item);
@@ -1411,6 +1422,9 @@ static bool maple_skill_book_tier_up_locked(MapleCharacter& c, const std::string
                                             bool& success, std::string& err) {
     const MapleSkillBookDef* b = maple_find_skill_book(skill_key);
     if (!b) { err = "這個技能沒有技能書設定。"; return false; }
+    if (const MapleSkillDef* sd = maple_find_skill(skill_key); !sd || !maple_skill_visible(c, sd->job)) {
+        err = "這不是你職業的技能書，無法使用。"; return false;
+    }
     std::string item_key; double pct = 0;
     int cur_cap = maple_skill_book_cap(c, skill_key);
     if (target_tier == 15) {
