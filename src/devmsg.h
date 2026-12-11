@@ -137,10 +137,34 @@ static dpp::message devmsg_owner_msg(const DevQuestion& q) {
     return m;
 }
 
+// ─── 贊助 ─────────────────────────────────────────────────────────────────
+// 大廳第四排按鈕 → 顯示贊助用轉帳 QR code 大圖 + 提醒文字，純資訊展示，沒有任何遊戲內效果。
+static dpp::message make_donate_msg() {
+    dpp::message msg;
+    msg.set_flags(dpp::m_ephemeral);
+    dpp::embed e;
+    e.set_color(0x00635A).set_title("💰 贊助開發者");
+    e.set_description(
+        "*請注意：僅為單純贊助，不會影響到任何遊戲進度\n"
+        "*與米米機器人不同，不保證使用年限、不保證更新頻率\n"
+        "*贊助量力而為，切勿影響正常生活\n"
+        "*我有點想換電腦跟租雲端伺服器了\n"
+        "*加減補一點電腦 AI 電費，給一塊謝天謝地，給十塊你是我爹");
+    std::string img = attach_local_image(msg, "assets/misc/donate_qr.png");
+    if (!img.empty()) e.set_image(img);
+    msg.add_embed(e);
+    return msg;
+}
+
 // 大廳按鈕／開發者私訊上的回覆按鈕。處理到了回傳 true
 static bool devmsg_handle_button(const dpp::button_click_t& ev) {
     const std::string& cid = ev.custom_id;
     dpp::snowflake uid = ev.command.get_issuing_user().id;
+
+    if (cid.rfind("donate_open_", 0) == 0) {
+        ev.reply(dpp::ir_channel_message_with_source, make_donate_msg());
+        return true;
+    }
 
     if (cid.rfind("devmsg_open_", 0) == 0) {
         dpp::interaction_modal_response modal("devmsg_ask", "💌 想跟開發者說的話");

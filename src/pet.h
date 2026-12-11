@@ -804,6 +804,8 @@ static dpp::message make_lobby_msg(dpp::snowflake uid,
         .set_label("💌 想跟開發者說的話").set_id("devmsg_open_" + uid_s).set_style(dpp::cos_secondary));
     row4.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("🔍 搜索").set_id("itemsearch_open_" + uid_s).set_style(dpp::cos_secondary));
+    row4.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("💰 贊助").set_id("donate_open_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row4);
 
     return msg;
