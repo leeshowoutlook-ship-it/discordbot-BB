@@ -1505,8 +1505,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                                 if (std::uniform_int_distribution<int>(0, 999)(rng) >= d.per_mille) continue;
                                 const std::string& key = d.set.size() == 1 ? d.set[0]
                                     : d.set[std::uniform_int_distribution<int>(0, (int)d.set.size() - 1)(rng)];
-                                if (const MapleScrollDef* sd = maple_find_scroll(key)) { c.scrolls[key]++; drops.push_back(sd->name); }
-                                else if (const MapleItemDef* it = maple_find_item(key)) { c.equipment[key]++; drops.push_back(it->name); }
+                                int qty = d.qty_max > d.qty_min
+                                    ? std::uniform_int_distribution<int>(d.qty_min, d.qty_max)(rng) : std::max(1, d.qty_min);
+                                std::string qs = qty > 1 ? " ×" + std::to_string(qty) : "";
+                                if (const MapleScrollDef* sd = maple_find_scroll(key)) { c.scrolls[key] += qty; drops.push_back(sd->name + qs); }
+                                else if (const MapleItemDef* it = maple_find_item(key)) { c.equipment[key] += qty; drops.push_back(it->name + qs); }
                             }
                             c.raid_clears[boss->key]++;
                         }

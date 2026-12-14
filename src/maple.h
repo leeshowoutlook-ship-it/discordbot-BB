@@ -724,6 +724,14 @@ static std::string maple_job4_class_name(const std::string& key) {
     if (key == "dagger_kid4_sword")  return "暗夜行者";
     return key;
 }
+// 角色顯示用的職業名稱：完成四轉（job4_stage>=4）顯示四轉職業名，否則顯示目前職業
+static std::string maple_job_display_name(const MapleCharacter& c) {
+    if (c.job4_stage >= 4) {
+        std::string k = maple_job4_class_key(c);
+        if (!k.empty()) return maple_job4_class_name(k);
+    }
+    return maple_job_of(c).name;
+}
 
 // 轉職後仍要看得到之前職業的技能：一律顯示初心者技能，加上目前一轉父職業的技能（武器共用的技能掛在父職業上），
 // 二轉後再加上該二轉職業自己專屬的技能，三轉後再加上該三轉職業自己專屬的技能
@@ -2668,7 +2676,7 @@ static void maple_adv_progress(const MapleCharacter& c, int64_t& exp_out, int64_
 
 // 掉落表一筆：per_mille=機率（千分比，1000=100%，可表示到0.1%），每筆各自獨立擲骰；
 // set 大小1＝固定掉那個，>1＝從裡面隨機選一個（scroll key 或 item key 皆可，會自動判斷）
-struct MapleWbDropEntry { int per_mille; std::vector<std::string> set; };
+struct MapleWbDropEntry { int per_mille; std::vector<std::string> set; int qty_min = 1; int qty_max = 1; };
 struct MapleWbMonsterDef {
     std::string name; int64_t hp; int64_t exp; int64_t coin_min, coin_max;
     std::vector<MapleWbDropEntry> drops;
@@ -3401,6 +3409,17 @@ static const std::vector<std::string> MAPLE_OFFHAND30_SET = {
     "oh_dart_30", "oh_dualblade_30", "oh_grimoire_30", "oh_bible_30", "oh_scope_30", "oh_shield_30",
 };
 
+// 殘暴炎魔「隨機母書」：所有技能母書（去重複），排除雷針、三飛閃、女神祝福（這三本另外有獨立掉落）
+static const std::vector<std::string> MAPLE_FLAME_DEMON_RANDOM_BOOKS = [] {
+    std::vector<std::string> out;
+    for (auto& b : MAPLE_SKILL_BOOKS) {
+        const std::string& k = b.base_item;
+        if (k.empty() || k == "etc_book_lightning_needle" || k == "etc_book_triple" || k == "etc_book_god_blessing") continue;
+        if (std::find(out.begin(), out.end(), k) == out.end()) out.push_back(k);
+    }
+    return out;
+}();
+
 static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
     {"ice_wolf_king", "冰雪狼王", 50, 600000, false, 0, 20, 3000, 5000, {
         {600, {"mat_wolf_king_token"}},
@@ -3431,14 +3450,16 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
         {40,  {"sc_wpn_purewhite70", "sc_equip_purewhite70"}},   // 純白 70%（武器／裝備隨機一張）
         {20,  {"sc_wpn_cleanwhite10", "sc_equip_cleanwhite10"}}, // 潔白 10%（武器／裝備隨機一張）
     }, true, 2, true, 40, false, false, false, "", "assets/raid/cygnus.png"}, // 入場需全員Lv40+
-    // 殘暴炎魔：掉落表目前只有象徵兌換道具，其餘尚未設計。
+    // 殘暴炎魔：每人 80,000 經驗、陣營經驗 65、不給瘋幣；掉落表見下（每人各自獨立擲每一筆，千分比）。
     // 特殊機制：每5分鐘隨機點1人簽到、每12分鐘全員簽到、每10分鐘隨機1人跟電腦玩俄羅斯輪盤
     // （贏了全隊5分鐘雙倍傷害；輸了換另一人重試，兩人都輸則那兩人接下來10分鐘無法輸出；沒有其他人可重試則輸的人自己10分鐘無法輸出）。
-    {"flame_demon", "殘暴炎魔", 120, 45000000, false, 50000, 50, 0, 0, {
+    {"flame_demon", "殘暴炎魔", 120, 45000000, false, 80000, 65, 0, 0, {
         {600, {"mat_flame_demon_token"}},
         {50,  {"etc_book_god_blessing"}},
         {50,  {"etc_book_wrath15", "etc_book_wrath20", "etc_book_triple15"}},
         {25,  {"etc_book_lightning_needle", "etc_book_triple"}},
+        {40,  MAPLE_FLAME_DEMON_RANDOM_BOOKS},                    // 隨機母書（雷針／三飛閃／女神祝福除外）4%
+        {800, {"mat_flame_demon_coin"}, 1, 4},                    // 炎魔硬幣 80%，一次 1~4 個
         {80,  {"sc_wpn_cleanwhite10", "sc_equip_cleanwhite10"}}, // 潔白 10%（武器／裝備隨機一張）
         {20,  {"sc_curse_shield"}},                              // 詛咒保護卷
         {75,  {"potential_cube_adv"}},                           // 高級潛能方塊
@@ -4245,7 +4266,7 @@ static dpp::message make_maple_home_msg(dpp::snowflake uid, const std::string& d
     const MapleJobDef& job = maple_job_of(c);
 
     std::string content = "## 🍁 瘋子谷世界\n";
-    content += "職業：**" + job.name + "**\n";
+    content += "職業：**" + maple_job_display_name(c) + "**\n";
     if (c.level >= MAPLE_LEVEL_CAP) {
         content += "**Lv. " + std::to_string(c.level) + "**　（已達等級上限）\n";
     } else {

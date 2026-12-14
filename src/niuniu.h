@@ -120,6 +120,9 @@ static dpp::message nn_play(dpp::snowflake uid, dpp::snowflake ch, std::string r
     bool all = (lo == "all" || lo == "allin");
     int64_t bet = all ? get_chips(uid) : (raw.empty() ? 0 : std::atoll(raw.c_str()));
     BetRoomCheck rc = resolve_bet_room(uid, ch, bet);
+    // ALL 但籌碼 <=0（欠債或歸零）時 bet 會是 0/負數，不要回「用法」，直接說籌碼不足
+    if (rc == BetRoomCheck::NEED_USAGE && all)
+        return fail("❌ 籌碼不足（你有 " + std::to_string(get_chips(uid)) + " 碼），沒有籌碼不能 ALL。");
     if (rc != BetRoomCheck::OK)
         return fail(bet_room_check_msg(rc, "用法：`!妞妞 <籌碼>` 或 `/妞妞 籌碼:100`（ALL＝全押）\n-# 輸了照莊家牌型倍數賠（最多 10 倍），不夠的會扣成負債。"));
     if (bet <= 0) return fail("❌ 籌碼不足，沒有籌碼不能玩。");

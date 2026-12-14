@@ -505,6 +505,19 @@ static const std::vector<MapleItemDef>& maple_items() {
             e.item_id = 96800;
             items.push_back(e);
         }
+        // 炎魔硬幣：材料道具，放背包「其他」分頁。殘暴炎魔掉落（80%，一次1~4個），用途之後再設計，可交易。
+        {
+            MapleItemDef e;
+            e.key = "mat_flame_demon_coin";
+            e.name = "炎魔硬幣";
+            e.slot = "material";
+            e.desc = "殘暴炎魔身上掉落的硬幣";
+            e.sellable = true;
+            e.atk_speed_sec = 60;
+            e.price = 0;
+            e.item_id = 96874;
+            items.push_back(e);
+        }
         // 米伽勒的平底鍋：法杖，限制等級90、限制副屬性100、限職業法師，攻速比一般法杖快兩階(90→60)，
         // 攻擊力55、主屬性(智力)+15。黑輪王（夜市徒步區7/7-1）掉落，不在商店販售。
         {
