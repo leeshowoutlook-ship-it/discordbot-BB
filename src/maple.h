@@ -523,7 +523,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
 
     // 四轉：遊俠(ranger) → 寒冰射手 專屬技能
     {"ranger4_deathmark", "閃。索命",
-        "索命咒？野外首領／突襲首領戰中，每下攻擊額外造成一次攻擊傷害的20%~100%（每級+20%，只在野王/突襲生效，不與隊友共享）",
+        "索命咒？野外首領／突襲首領戰中，每次攻擊固定額外追加一次攻擊傷害的20%~100%（每級+20%，不隨主技能的下數增加，只在野王/突襲生效，不與隊友共享）",
         "ranger4", 5, "buff_pct", {20,40,60,80,100}, "", {}},
     {"ranger4_reload", "換彈加速",
         "只要少一顆子彈，我就要換一次彈夾。冒險中打死怪物時，把這一下傷害的10%~100%帶到下一隻怪物身上（每級+10%，滿級100%）；"
@@ -620,8 +620,8 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "你多屌。冒險時經驗值／金錢掉落額外 ×1.03~1.30（每級+0.03）",
         "dart_kid4", 10, "buff_pct", {1.03,1.06,1.09,1.12,1.15,1.18,1.21,1.24,1.27,1.30}, "", {}},
     {"dart_kid4_poison", "飛毒殺",
-        "從用毒天才那裡偷取到的技藝，造成毒屬性傷害。每下攻擊時，像額外的攻擊技能一樣用自己的係數(6%~30%，每級+6%)"
-        "多追加一下毒傷害，主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼",
+        "從用毒天才那裡偷取到的技藝，造成毒屬性傷害。每次攻擊時，像額外的攻擊技能一樣用自己的係數(6%~30%，每級+6%)"
+        "固定多追加一下毒傷害（不隨主技能的下數增加），冒險／打王都有效，不吃會心之眼",
         "dart_kid4", 5, "buff_pct", {6,12,18,24,30}, "", {}},
     {"dart_kid4_invis", "無形標",
         "目標看不到你的攻擊武器，使你更容易命中弱點。首領突襲/野王戰自身首領傷害額外+2%~10%（每級+2%，不與隊友共享）；"
@@ -637,8 +637,8 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
         "改成造成毒屬性傷害，每級額外給予「致命暗殺」+1%~10%技能係數",
         "dagger_kid4_poison", 10, "buff_pct", {1,2,3,4,5,6,7,8,9,10}, "", {}},
     {"dagger_kid4_poisonplus", "飛毒殺+",
-        "自身感悟研發的技能，造成額外毒屬性傷害。每下攻擊時，像額外的攻擊技能一樣用自己的係數(12%~120%，每級+12%)"
-        "多追加一下毒傷害，主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼（跟夜使者的飛毒殺不共用技能書）",
+        "自身感悟研發的技能，造成額外毒屬性傷害。每次攻擊時，像額外的攻擊技能一樣用自己的係數(12%~120%，每級+12%)"
+        "固定多追加一下毒傷害（不隨主技能的下數增加），冒險／打王都有效，不吃會心之眼（跟夜使者的飛毒殺不共用技能書）",
         "dagger_kid4_poison", 10, "buff_pct", {12,24,36,48,60,72,84,96,108,120}, "", {}},
     {"dagger_kid4_rain", "毒雨",
         "將手中特製的毒瓶丟出至空中後投擲小刀擊破，使敵人全部淋到你的特製毒藥。使目標變成弱毒（全隊共享，誰有點都算）；"
@@ -647,8 +647,8 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
 
     // 四轉：神偷(dagger_kid，選無名劍媒介) → 暗夜行者 專屬技能
     {"dagger_kid4_sword_poison", "飛毒殺",
-        "從用毒天才那裡偷取到的技藝，造成毒屬性傷害。每下攻擊時，像額外的攻擊技能一樣用自己的係數(6%~30%，每級+6%)"
-        "多追加一下毒傷害，主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼",
+        "從用毒天才那裡偷取到的技藝，造成毒屬性傷害。每次攻擊時，像額外的攻擊技能一樣用自己的係數(6%~30%，每級+6%)"
+        "固定多追加一下毒傷害（不隨主技能的下數增加），冒險／打王都有效，不吃會心之眼",
         "dagger_kid4_sword", 5, "buff_pct", {6,12,18,24,30}, "", {}},
     {"dagger_kid4_sword_fatal", "致命暗殺",
         "一心一意以奪走敵人生命為目標領悟的技能，彷彿揮出的每一刀都是生命的最後一刀。快速對敵人造成四下傷害，技能係數如上",
@@ -945,19 +945,22 @@ static int64_t maple_item_sell_price(const MapleItemDef& it) {
 }
 // 強化過的裝備，卷軸疊加的加成額外折算的售價（每點主/攻/副屬性 300 瘋幣，簡單估一個數字）
 static int64_t maple_enh_extra_sell_value(const MapleEnhItem& e) {
-    return (int64_t)(e.add_atk + e.add_primary + e.add_secondary
-                    + e.add_str + e.add_dex + e.add_int + e.add_luk) * 300;
+    int64_t v = (int64_t)(e.add_atk + e.add_primary + e.add_secondary
+                         + e.add_str + e.add_dex + e.add_int + e.add_luk) * 300;
+    return v < 0 ? 0 : v; // 炎珠可能把四維洗成負的，折算售價不能倒扣
 }
+// 帶正負號的整數文字：+3／-3／+0
+static std::string maple_signed(int v) { return (v >= 0 ? "+" : "") + std::to_string(v); }
 // 強化實例累積的加成文字（含全屬性卷軸的力/敏/智/幸、潛能三行）
 static std::string maple_enh_bonus_text(const MapleEnhItem& e) {
     std::string t;
     if (e.add_atk)       t += "攻擊力+" + std::to_string(e.add_atk) + " ";
     if (e.add_primary)   t += "主屬性+" + std::to_string(e.add_primary) + " ";
     if (e.add_secondary) t += "副屬性+" + std::to_string(e.add_secondary) + " ";
-    if (e.add_str)       t += "力量+" + std::to_string(e.add_str) + " ";
-    if (e.add_dex)       t += "敏捷+" + std::to_string(e.add_dex) + " ";
-    if (e.add_int)       t += "智力+" + std::to_string(e.add_int) + " ";
-    if (e.add_luk)       t += "幸運+" + std::to_string(e.add_luk) + " ";
+    if (e.add_str)       t += "力量" + maple_signed(e.add_str) + " ";
+    if (e.add_dex)       t += "敏捷" + maple_signed(e.add_dex) + " ";
+    if (e.add_int)       t += "智力" + maple_signed(e.add_int) + " ";
+    if (e.add_luk)       t += "幸運" + maple_signed(e.add_luk) + " ";
     if (!t.empty() && t.back() == ' ') t.pop_back();
     if (e.pot1_type >= 0 || e.pot2_type >= 0 || e.pot3_type >= 0) {
         if (!t.empty()) t += "\n";
@@ -1105,7 +1108,7 @@ static int maple_stat_value(const MapleCharacter& c, const std::string& stat) {
              + maple_god_blessing_bonus(c, stat);
     double pct = maple_pot_stat_total(c, POT_RANDSTAT_PCT, maple_pot_sub_for_stat(stat));
     if (pct > 0) base = (int)std::ceil(base * (1.0 + pct / 100.0));
-    return base;
+    return base < 0 ? 0 : base; // 炎珠可能讓裝備的屬性加成變負，總屬性最低算 0
 }
 
 // 顯示用：「總和 (自己+裝備)」；女神祝福歸在「裝備」那一側顯示，不列入自己分配的那個數字裡；沒有額外加成時只顯示總和
@@ -1699,7 +1702,7 @@ static int64_t maple_combat_base_atk_min(const MapleCharacter& c, double angel_o
                               * maple_combat_wpn_atk(c, angel_override, encourage_override, extra_wpn_atk) / 100.0);
 }
 // 閃。索命（四轉，遊俠線）：boss限定，不是取代主攻擊技能，是「像攻擊技能一樣」額外多打一下——
-// 用自己的係數（20~100%）乘基礎攻擊力，主技能打幾下就跟著打幾下；不吃會心之眼（那是加在「主攻擊技能」係數上的），
+// 用自己的係數（20~100%）乘基礎攻擊力，每次攻擊固定只追加一下（不隨主技能的下數增加）；不吃會心之眼（那是加在「主攻擊技能」係數上的），
 // 但吃 maple_job_dmg_pct_bonus（跟主傷害共用同一套總傷害%加成），回傳的是「額外加上去的傷害」，呼叫端自己加進 min/max_dmg
 static void maple_deathmark_extra_dmg(const MapleCharacter& c, double angel_override, int extra_wpn_atk,
                                       double encourage_override, double& extra_min, double& extra_max) {
@@ -1709,11 +1712,9 @@ static void maple_deathmark_extra_dmg(const MapleCharacter& c, double angel_over
     const MapleSkillDef* dm = maple_find_skill("ranger4_deathmark");
     if (!dm || lvl > (int)dm->values.size()) return;
     double coef = dm->values[lvl - 1];
-    const MapleSkillDef* main_sd = maple_current_atk_skill(c);
-    int hits = main_sd ? maple_effective_hits(c, *main_sd) : 1;
     double pct_bonus = 1.0 + maple_job_dmg_pct_bonus(c);
-    extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
-    extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
+    extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * pct_bonus;
+    extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * pct_bonus;
 }
 // 毒雨（四轉，蝮蛇線）：自己造成的毒屬性傷害額外 ×1.02~1.10，轉成等效的加法%
 static double maple_rain_bonus_pct(const MapleCharacter& c) {
@@ -1733,8 +1734,9 @@ static double maple_viper_poison_mult_pct(const MapleCharacter& c, bool target_w
     if (target_weak) pct += 50.0;  // 毒雨：目標被變成弱毒
     return pct;
 }
-// 飛毒殺／飛毒殺+（四轉，夜使者線／蝮蛇線）：跟閃。索命同一種「額外一下」寫法，但不限首領戰，冒險/打王都有效；
-// 用自己的係數乘基礎攻擊力，主技能打幾下就跟著追加幾下；不吃會心之眼。飛毒殺+是毒屬性，額外吃毒藥瓶/毒雨加成，飛毒殺(夜使者)不吃
+// 飛毒殺／飛毒殺+（四轉，夜使者線／蝮蛇線／暗夜行者線）：跟閃。索命同一種「額外一下」寫法，但不限首領戰，冒險/打王都有效；
+// 用自己的係數乘基礎攻擊力，每次攻擊固定只追加一下（不隨主技能的下數增加）；不吃會心之眼。
+// 飛毒殺+是毒屬性，額外吃毒藥瓶/毒雨加成，飛毒殺(夜使者/暗夜行者)不吃
 static void maple_poison_extra_dmg(const MapleCharacter& c, double angel_override, int extra_wpn_atk,
                                     double encourage_override, bool target_weak, double& extra_min, double& extra_max) {
     extra_min = extra_max = 0.0;
@@ -1746,12 +1748,10 @@ static void maple_poison_extra_dmg(const MapleCharacter& c, double angel_overrid
     const MapleSkillDef* sd = maple_find_skill(key);
     if (!sd || lvl > (int)sd->values.size()) return;
     double coef = sd->values[lvl - 1];
-    const MapleSkillDef* main_sd = maple_current_atk_skill(c);
-    int hits = main_sd ? maple_effective_hits(c, *main_sd) : 1;
     double pct_bonus = 1.0 + maple_job_dmg_pct_bonus(c);
     if (key == "dagger_kid4_poisonplus") pct_bonus *= (1.0 + maple_viper_poison_mult_pct(c, target_weak) / 100.0);
-    extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
-    extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * hits * pct_bonus;
+    extra_max = maple_combat_base_atk_max(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * pct_bonus;
+    extra_min = maple_combat_base_atk_min(c, angel_override, extra_wpn_atk, encourage_override) * coef / 100.0 * pct_bonus;
 }
 // 補刀（暗夜行者四轉）：致命暗殺結束後，額外一擊「不吃爆擊傷害」的痛擊(110~200%)，只有一下（不隨主技能下數增加）。
 // 呼叫端算完min/max_dmg後還會統一乘上(1+crit_p)的期望值，這裡先把這一下除以(1+crit_p)中和掉，
@@ -1844,6 +1844,7 @@ static int64_t maple_scroll_sell_price(const MapleScrollDef& s) {
 }
 
 static std::string maple_scroll_effect_text(const MapleScrollDef& s) {
+    if (s.is_flame_orb) return "力量／敏捷／智力／幸運四個屬性各自隨機 +4 ~ -4（只能用在殘暴炎魔頭盔／混沌炎魔頭盔，會消耗 1 次卷軸使用次數，結果累加在裝備上）。";
     if (s.is_curse_shield) return "套用在任何裝備上，讓它進入「保護」狀態：只保護下一張卷軸，那張若爆炸會被擋下來（裝備不會消失）；不管那張結果如何，保護都會失效。";
     if (s.restore_slot) return "歸還1次已使用的卷軸次數（只能用在已有強化失敗紀錄的裝備）。"
         + std::string(s.explode_pct > 0 ? "⚠️失敗必爆炸，裝備直接消失！" : "失敗不會損壞裝備，只是卷軸白用掉。");
@@ -1865,6 +1866,11 @@ static std::string maple_scroll_effect_text(const MapleScrollDef& s) {
 // 某卷軸能否用在某部位（依 applies_to 文字比對；武器部位用當前武器類型）
 static bool maple_scroll_applies(const MapleScrollDef& s, const MapleCharacter& c, const std::string& slot) {
     if (s.is_curse_shield) return true; // 詛咒保護卷：不分部位，任何裝備都能用
+    if (s.is_flame_orb) { // 炎珠：只有目前穿著殘暴炎魔頭盔／混沌炎魔頭盔才能用
+        if (slot != "helmet") return false;
+        std::string hk = maple_equipped_key(c, slot);
+        return hk == "arm_flame_demon_helmet" || hk == "arm_chaos_flame_demon_helmet";
+    }
     if (slot == "weapon") {
         std::string wt = maple_weapon_type(c);
         return !wt.empty() && s.applies_to.find(wt) != std::string::npos;
@@ -2024,6 +2030,15 @@ static std::string maple_enh_apply(MapleCharacter& c, const std::string& slot,
         std::string msg = "💥 強化失敗！卷軸已消耗（裝備沒有損壞）。剩餘次數：" + std::to_string(left) + shield_note;
         if (shielded) msg += "\n🛡️ 保護狀態發動，擋下了這次爆炸！（保護已用掉）";
         return msg;
+    }
+    if (s->is_flame_orb) { // 四個屬性各自隨機 -4~+4，累加在這件裝備上（次數已在上面扣掉）
+        static std::mt19937 flame_rng(std::random_device{}());
+        std::uniform_int_distribution<int> d(-4, 4);
+        int ds = d(flame_rng), dd = d(flame_rng), di = d(flame_rng), dl = d(flame_rng);
+        e->add_str += ds; e->add_dex += dd; e->add_int += di; e->add_luk += dl;
+        e->enh_count++;
+        return "🔥 炎珠發動！力量" + maple_signed(ds) + "、敏捷" + maple_signed(dd) + "、智力" + maple_signed(di)
+             + "、幸運" + maple_signed(dl) + "　剩餘次數：" + std::to_string(left) + shield_note;
     }
     e->add_primary   += s->primary_bonus;
     e->add_secondary += s->secondary_bonus;
@@ -4701,19 +4716,20 @@ static std::string maple_skill_value_text(const MapleSkillDef& sd, int level) {
             return "全隊（取最高等級）使用攻擊技能時，技能係數額外 +" + std::to_string(level * 6) + "%（一般冒險也生效）；爆擊傷害 +"
                  + std::to_string(level * 2) + "%（200%→" + std::to_string(200 + level*2) + "%）；爆擊機率額外 +"
                  + std::to_string(level) + "%";
-        if (sd.key == "ranger4_deathmark") return "野王/突襲首領戰中，像額外的攻擊技能一樣，用 " + s + "% 係數多打一下（主技能打幾下就跟著打幾下）";
+        if (sd.key == "ranger4_deathmark") return "野王/突襲首領戰中，像額外的攻擊技能一樣，用 " + s + "% 係數固定多打一下（不隨主技能的下數增加）";
         if (sd.key == "ranger4_reload") return "打死怪物時，把這一下傷害的 " + s + "% 帶到下一隻怪物身上；"
                  "野王/突襲首領戰中，自身首領傷害額外 +" + std::to_string((int)(level * 2)) + "%（不與隊友共享）";
         if (sd.key == "crusader4_descent") return "野王/突襲首領戰中，首領傷害 +" + s + "%（不與隊友共享）";
         if (sd.key == "dart_kid4_taunt") { char b2[16]; snprintf(b2, sizeof(b2), "%.2f", v);
             return "冒險經驗值／金錢掉落額外 ×" + std::string(b2); }
-        if (sd.key == "dart_kid4_poison") return "每下攻擊時，像額外的攻擊技能一樣，用 " + s + "% 係數多追加一下毒傷害"
-                 "（主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼）";
+        if (sd.key == "dart_kid4_poison" || sd.key == "dagger_kid4_sword_poison")
+            return "每次攻擊時，像額外的攻擊技能一樣，用 " + s + "% 係數固定多追加一下毒傷害"
+                 "（不隨主技能的下數增加，冒險／打王都有效，不吃會心之眼）";
         if (sd.key == "dart_kid4_invis") return "野王/突襲首領戰中，自身首領傷害額外 +" + s + "%（不與隊友共享）；"
                  "爆擊機率額外 +" + std::to_string(level) + "%（一般冒險也生效）";
         if (sd.key == "dagger_kid4_toxin") return "致命暗殺改為造成毒屬性傷害，技能係數額外 +" + s + "%";
-        if (sd.key == "dagger_kid4_poisonplus") return "每下攻擊時，像額外的攻擊技能一樣，用 " + s + "% 係數多追加一下毒傷害"
-                 "（主技能打幾下就跟著追加幾下，冒險／打王都有效，不吃會心之眼，額外吃毒藥瓶/毒雨加成）";
+        if (sd.key == "dagger_kid4_poisonplus") return "每次攻擊時，像額外的攻擊技能一樣，用 " + s + "% 係數固定多追加一下毒傷害"
+                 "（不隨主技能的下數增加，冒險／打王都有效，不吃會心之眼，額外吃毒藥瓶/毒雨加成）";
         if (sd.key == "dagger_kid4_rain") { char b3[16]; snprintf(b3, sizeof(b3), "%.2f", v);
             return "使目標變成弱毒（全隊共享）；自己造成的毒屬性傷害額外 ×" + std::string(b3)
                  + "（跟毒藥瓶等其他毒屬性倍率加算、不是乘算）"; }
@@ -7544,6 +7560,14 @@ static dpp::message make_maple_tokenshop_msg(dpp::snowflake uid) {
         .set_accessory(dpp::component().set_type(dpp::cot_button)
             .set_label("前往").set_id("maple_cubeexpage_" + uid_s)
             .set_style(dpp::cos_primary)));
+    // NPC 商店（女神使徒）：用炎魔硬幣換東西，獨立一頁（理由同上，元件數量接近上限）
+    container.add_component_v2(dpp::component()
+        .set_type(dpp::cot_section)
+        .add_component_v2(dpp::component().set_type(dpp::cot_text_display)
+            .set_content("**👸 女神使徒商店**\n用炎魔硬幣換殘暴炎魔頭盔、炎珠"))
+        .set_accessory(dpp::component().set_type(dpp::cot_button)
+            .set_label("前往").set_id("maple_npcshop_" + uid_s)
+            .set_style(dpp::cos_primary)));
     msg.add_component_v2(container);
 
     static const int64_t opts[] = {1000, 5000, 10000, 20000};
@@ -7597,6 +7621,57 @@ static dpp::message make_maple_tokenshop_msg(dpp::snowflake uid) {
         .set_label("↩ 返回商店").set_id("maple_shop_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row4);
 
+    return msg;
+}
+
+// ─── 女神使徒商店（NPC，用炎魔硬幣兌換）────────────────────────────────────────
+static const int MAPLE_NPC_HELMET_COIN_COST = 50; // 殘暴炎魔頭盔：50 個炎魔硬幣
+static const int MAPLE_NPC_ORB_COIN_COST    = 15; // 炎珠：15 個炎魔硬幣
+static int maple_flame_coin_count(const MapleCharacter& c) {
+    auto it = c.equipment.find("mat_flame_demon_coin");
+    return it != c.equipment.end() ? it->second : 0;
+}
+
+static dpp::message make_maple_npcshop_msg(dpp::snowflake uid, const std::string& result = "") {
+    MapleCharacter c = maple_get_or_create(uid);
+    std::string uid_s = std::to_string((uint64_t)uid);
+    int coins = maple_flame_coin_count(c);
+
+    dpp::message msg;
+    msg.set_flags(dpp::m_using_components_v2);
+    std::string thumb = attach_local_image(msg, "assets/job4/stage3b.png"); // 女神使徒
+
+    dpp::component container;
+    container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xF1, 0xC4, 0x0F));
+    container.add_component_v2(v2_section(
+        "## 👸 女神使徒商店\n「想要好東西？先拿炎魔硬幣來。」\n🪙 持有炎魔硬幣：**" + std::to_string(coins) + "** 個"
+        + (result.empty() ? "" : "\n\n" + result), thumb));
+    container.add_component_v2(dpp::component().set_type(dpp::cot_separator)
+        .set_spacing(dpp::sep_small).set_divider(true));
+
+    container.add_component_v2(dpp::component()
+        .set_type(dpp::cot_section)
+        .add_component_v2(dpp::component().set_type(dpp::cot_text_display)
+            .set_content("**殘暴炎魔頭盔**　🪙 " + std::to_string(MAPLE_NPC_HELMET_COIN_COST) + " 個炎魔硬幣\n"
+                         "Lv.100、全職業，全屬性+15，可強化 10 次"))
+        .set_accessory(dpp::component().set_type(dpp::cot_button)
+            .set_label("兌換").set_id("maple_npcbuy_" + uid_s + "_helmet")
+            .set_style(dpp::cos_success).set_disabled(coins < MAPLE_NPC_HELMET_COIN_COST)));
+    container.add_component_v2(dpp::component()
+        .set_type(dpp::cot_section)
+        .add_component_v2(dpp::component().set_type(dpp::cot_text_display)
+            .set_content("**炎珠**　🪙 " + std::to_string(MAPLE_NPC_ORB_COIN_COST) + " 個炎魔硬幣\n"
+                         "卷軸，只能用在殘暴炎魔頭盔／混沌炎魔頭盔。使用後力量／敏捷／智力／幸運四個屬性各自隨機 +4 ~ -4，"
+                         "並消耗 1 次卷軸使用次數"))
+        .set_accessory(dpp::component().set_type(dpp::cot_button)
+            .set_label("兌換").set_id("maple_npcbuy_" + uid_s + "_orb")
+            .set_style(dpp::cos_success).set_disabled(coins < MAPLE_NPC_ORB_COIN_COST)));
+    msg.add_component_v2(container);
+
+    dpp::component row; row.set_type(dpp::cot_action_row);
+    row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("↩ 返回特殊商店").set_id("maple_tokenshop_" + uid_s).set_style(dpp::cos_secondary));
+    msg.add_component_v2(row);
     return msg;
 }
 

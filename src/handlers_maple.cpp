@@ -3483,6 +3483,42 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
+    if (cid.rfind("maple_npcshop_", 0) == 0) {
+        if (!check_owner("maple_npcshop_")) return;
+        ev.reply(dpp::ir_update_message, make_maple_npcshop_msg(uid));
+        return;
+    }
+
+    // maple_npcbuy_<uid>_<helmet|orb>：女神使徒商店，用炎魔硬幣兌換
+    if (cid.rfind("maple_npcbuy_", 0) == 0) {
+        if (!check_owner("maple_npcbuy_")) return;
+        std::string what = cid.substr(cid.rfind('_') + 1);
+        std::string err, ok_text;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto& c = maple_data[uid];
+            int cost = 0;
+            if (what == "helmet")    cost = MAPLE_NPC_HELMET_COIN_COST;
+            else if (what == "orb")  cost = MAPLE_NPC_ORB_COIN_COST;
+            else err = "找不到這個商品。";
+            if (err.empty() && maple_flame_coin_count(c) < cost) err = "炎魔硬幣不足！";
+            if (err.empty()) {
+                auto it = c.equipment.find("mat_flame_demon_coin");
+                it->second -= cost;
+                if (it->second <= 0) c.equipment.erase(it);
+                if (what == "helmet") { c.equipment["arm_flame_demon_helmet"]++; ok_text = "✅ 兌換了 1 個 **殘暴炎魔頭盔**（-" + std::to_string(cost) + " 炎魔硬幣）"; }
+                else                  { c.scrolls["sc_flame_orb"]++;             ok_text = "✅ 兌換了 1 個 **炎珠**（-" + std::to_string(cost) + " 炎魔硬幣）"; }
+            }
+        }
+        if (!err.empty()) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+        }
+        save_maple_data();
+        ev.reply(dpp::ir_update_message, make_maple_npcshop_msg(uid, ok_text));
+        return;
+    }
+
     if (cid.rfind("maple_wolftokenex_", 0) == 0) {
         if (!check_owner("maple_wolftokenex_")) return;
         std::string err;
