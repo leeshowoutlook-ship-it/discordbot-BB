@@ -2,16 +2,16 @@
   "stock_0050": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1797206537,
-    "prev_close": 86,
-    "price": 86
+    "last_update": 1797333876,
+    "prev_close": 85,
+    "price": 85
   },
   "stock_btc": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1797206537,
-    "prev_close": 47637,
-    "price": 47614
+    "last_update": 1797333876,
+    "prev_close": 45318,
+    "price": 45259
   },
   "stock_catbro": {
     "day_number": 20764,
@@ -23,30 +23,30 @@
   "stock_mood": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1795081057,
-    "prev_close": 1011,
-    "price": 1000
+    "last_update": 1797219500,
+    "prev_close": 1000,
+    "price": 800
   },
   "stock_mstr": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1797206537,
-    "prev_close": 60,
-    "price": 60
+    "last_update": 1797333876,
+    "prev_close": 59,
+    "price": 59
   },
   "stock_ntdo": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1797206538,
-    "prev_close": 8763,
-    "price": 8763
+    "last_update": 1797333876,
+    "prev_close": 8370,
+    "price": 8370
   },
   "stock_nvda": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1797206538,
-    "prev_close": 128,
-    "price": 128
+    "last_update": 1797333876,
+    "prev_close": 124,
+    "price": 124
   },
   "stock_purse": {
     "day_number": 20734,
@@ -58,15 +58,15 @@
   "stock_tsmc": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1797206537,
-    "prev_close": 2010,
-    "price": 2010
+    "last_update": 1797333876,
+    "prev_close": 2000,
+    "price": 2000
   },
   "stock_yageo": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1797206538,
-    "prev_close": 331,
-    "price": 331
+    "last_update": 1797333876,
+    "prev_close": 330,
+    "price": 330
   }
 }

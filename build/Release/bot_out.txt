@@ -1,7 +1,112 @@
-[Sun Dec 13 21:07:15 2026] DEBUG: Cluster: 998 of 1000 session starts remaining
-[Sun Dec 13 21:07:15 2026] INFO: Auto Shard: Bot requires 1 shard
-[Sun Dec 13 21:07:15 2026] DEBUG: Starting with 1 shards...
-[Sun Dec 13 21:07:15 2026] DEBUG: Connecting new session...
-[Sun Dec 13 21:07:16 2026] INFO: Shard id 0 (1/1) ready!
-[Sun Dec 13 21:07:16 2026] DEBUG: Resume URL for session 9a25a2501fa29e7f18fb1a35e5aab74e is wss://gateway-us-east1-d.discord.gg (host: gateway-us-east1-d.discord.gg)
+[Mon Dec 14 21:29:34 2026] DEBUG: Cluster: 1000 of 1000 session starts remaining
+[Mon Dec 14 21:29:34 2026] INFO: Auto Shard: Bot requires 1 shard
+[Mon Dec 14 21:29:34 2026] DEBUG: Starting with 1 shards...
+[Mon Dec 14 21:29:35 2026] DEBUG: Connecting new session...
+[Mon Dec 14 21:29:35 2026] INFO: Shard id 0 (1/1) ready!
+[Mon Dec 14 21:29:36 2026] DEBUG: Resume URL for session e94e7548211b109a49a7e0d1dfb048bc is wss://gateway-us-east1-b.discord.gg (host: gateway-us-east1-b.discord.gg)
 Bot 已上線：分類帽
+[Mon Dec 14 21:29:39 2026] DEBUG: Shards started.
+[Mon Dec 14 22:13:22 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Mon Dec 14 22:13:22 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 22:13:29 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 22:13:29 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=2025
+[Mon Dec 14 22:13:30 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Mon Dec 14 22:13:31 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 22:38:41 2026] WARN: Uncaught exception in thread pool: resource deadlock would occur: resource deadlock would occur
+[Mon Dec 14 22:39:05 2026] WARN: Uncaught exception in thread pool: resource deadlock would occur: resource deadlock would occur
+[Mon Dec 14 22:39:25 2026] WARN: Uncaught exception in thread pool: resource deadlock would occur: resource deadlock would occur
+[Mon Dec 14 23:02:55 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Mon Dec 14 23:02:55 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 23:03:04 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 23:03:04 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=4485
+[Mon Dec 14 23:03:04 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Mon Dec 14 23:03:05 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 23:03:05 2026] ERROR: Error: 10015: Unknown Webhook
+[Tue Dec 15 01:01:17 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 01:01:17 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 01:01:24 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 01:01:25 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=9283
+[Tue Dec 15 01:01:25 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 01:27:34 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 01:27:34 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 01:27:39 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 01:27:39 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=9482
+[Tue Dec 15 01:27:39 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 02:02:00 2026] ERROR: Error: 50035: Invalid Form Body - data.components[3].components[0].custom_id: Component custom id cannot be duplicated (COMPONENT_CUSTOM_ID_DUPLICATED)
+[Tue Dec 15 02:02:07 2026] ERROR: Error: 50035: Invalid Form Body - data.components[3].components[0].custom_id: Component custom id cannot be duplicated (COMPONENT_CUSTOM_ID_DUPLICATED)
+[Tue Dec 15 02:19:34 2026] WARN: Uncaught exception in thread pool: resource deadlock would occur: resource deadlock would occur
+[Tue Dec 15 03:55:30 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 03:55:30 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 03:55:39 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 03:55:39 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=13006
+[Tue Dec 15 03:55:39 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 04:01:16 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 04:01:16 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 04:01:24 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 04:01:24 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=13034
+[Tue Dec 15 04:01:25 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 05:42:57 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 05:42:57 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 05:43:04 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 05:43:04 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=15049
+[Tue Dec 15 05:43:05 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 06:30:20 2026] DEBUG: Unhandled event: GUILD_POWERUP_ENTITLEMENTS_DELETE, {"d":{"entitlements":[{"application_id":"1340102344645283891","deleted":true,"ends_at":null,"gift_code_flags":0,"guild_id":"1392583413717930174","id":"1498699040525779025","promotion_id":null,"sku":{"access_type":1,"application_id":"1340102344645283891","created_at":"2025-08-05T20:53:39.133830+00:00","dependent_sku_id":null,"features":[],"flags":0,"id":"1351706802684952639","manifest_labels":null,"name":{"default":"Server Tag","localizations":{"ar":"Server Tag","bg":"Таг на сървъра","cs":"Štítek serveru","da":"Server-tag","de":"Server-Tag","el":"Tag διακομιστή","en-GB":"Server Tag","en-US":"Server Tag","es-419":"Etiqueta del servidor","es-ES":"Etiqueta del servidor","fi":"Palvelimen tunniste","fr":"Tag du serveur","he":"Server Tag","hi":"सर्वर का टैग","hr":"Tag servera","hu":"Szervercímke","id":"Server Tag","it":"Tag del server","ja":"サーバータグ","ko":"서버 태그","lt":"Serverio žymė","nl":"Servertag","no":"Servertagg","pl":"Tag serwera","pt-BR":"Tag do servidor","ro":"Tagul serverului","ru":"Тег сервера","sv-SE":"Servertagg","th":"แท็กเซิร์ฟเวอร์","tr":"Sunucu Etiketi","uk":"Тег сервера","vi":"Số Nhận Diện Máy Chủ","zh-CN":"服务器标签","zh-TW":"伺服器標籤"}},"powerup_metadata":{"animated_image_url":"https://cdn.discordapp.com/assets/content/f15f451050f67dd0fbb25bab5166d0ec9f1c9aa24a14a7f6652041de8c628163.png","boost_price":3,"category_type":"perk","guild_features":{"additional_emoji_slots":0,"additional_sound_slots":0,"additional_sticker_slots":0,"features":["GUILD_TAGS"]},"purchase_limit":1,"static_image_url":"https://cdn.discordapp.com/assets/content/478ce7fb9a64e4d6c4792c82d93f724c2aa0444ac2dfc3e2dfdf43dd11a39c79.png"},"premium":false,"product_id":"1422296448396951575","product_line":13,"release_date":null,"selected_options":[{"option_name":"default","option_value":"default"}],"slug":"server-tag","tenant_metadata":{"guild_monetization":{"powerup":{"animated_image_url":"https://cdn.discordapp.com/assets/content/f15f451050f67dd0fbb25bab5166d0ec9f1c9aa24a14a7f6652041de8c628163.png","boost_price":3,"category_type":"perk","guild_features":{"additional_emoji_slots":0,"additional_sound_slots":0,"additional_sticker_slots":0,"features":["GUILD_TAGS"]},"purchase_limit":1,"static_image_url":"https://cdn.discordapp.com/assets/content/478ce7fb9a64e4d6c4792c82d93f724c2aa0444ac2dfc3e2dfdf43dd11a39c79.png"}}},"type":2,"updated_at":"2025-10-10T14:55:25.332909+00:00"},"sku_id":"1351706802684952639","source_type":6,"starts_at":null,"tenant_metadata":{"guild_monetization":{"powerup":{"boost_price":3}}},"type":13,"user_id":"416236509918789632"}],"guild_id":"1392583413717930174"},"op":0,"s":15635,"t":"GUILD_POWERUP_ENTITLEMENTS_DELETE"}
+[Tue Dec 15 07:56:33 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 07:56:39 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 07:56:39 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=16127
+[Tue Dec 15 07:56:39 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 08:23:17 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 08:23:24 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 08:23:24 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=16657
+[Tue Dec 15 08:23:24 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 08:46:03 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 08:46:03 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 08:46:09 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 08:46:09 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=17131
+[Tue Dec 15 08:46:09 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 09:23:20 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 09:23:29 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 09:23:37 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=18999
+[Tue Dec 15 09:23:37 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 09:23:37 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:23:37 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:23:38 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:24:14 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:24:15 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:24:15 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:24:15 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:24:15 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:24:15 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:24:15 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 09:53:19 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 09:53:19 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 09:53:24 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 09:53:24 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=21482
+[Tue Dec 15 09:53:24 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 11:06:22 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 11:06:22 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 11:06:29 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 11:06:29 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=27086
+[Tue Dec 15 11:06:29 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 11:06:30 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 11:06:30 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 11:36:27 2026] ERROR: Error: 10008: Unknown Message
+[Tue Dec 15 14:48:39 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 14:48:44 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 14:48:44 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=40946
+[Tue Dec 15 14:48:44 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 14:48:45 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 15:17:00 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 15:17:00 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 15:17:09 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 15:17:10 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=41936
+[Tue Dec 15 15:17:10 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 16:03:04 2026] ERROR: Error: 50003: Cannot execute action on a DM channel
+[Tue Dec 15 16:07:40 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 16:07:40 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 15 16:07:49 2026] INFO: Reconnecting shard 0
+[Tue Dec 15 16:07:49 2026] DEBUG: Resuming session e94e7548211b109a49a7e0d1dfb048bc with seq=45528
+[Tue Dec 15 16:07:50 2026] DEBUG: Successfully resumed session id e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 16:07:50 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 15 18:43:28 2026] DEBUG: Receiving exception: Reconnection requested, closing session e94e7548211b109a49a7e0d1dfb048bc
+[Tue Dec 15 18:43:28

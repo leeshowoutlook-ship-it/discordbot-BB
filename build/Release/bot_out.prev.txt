@@ -1,7 +1,94 @@
-[Sun Dec 13 17:25:20 2026] DEBUG: Cluster: 999 of 1000 session starts remaining
-[Sun Dec 13 17:25:20 2026] INFO: Auto Shard: Bot requires 1 shard
-[Sun Dec 13 17:25:20 2026] DEBUG: Starting with 1 shards...
-[Sun Dec 13 17:25:21 2026] DEBUG: Connecting new session...
-[Sun Dec 13 17:25:21 2026] INFO: Shard id 0 (1/1) ready!
-[Sun Dec 13 17:25:21 2026] DEBUG: Resume URL for session 29bb9c801b66bc52e51d858868371d15 is wss://gateway-us-east1-d.discord.gg (host: gateway-us-east1-d.discord.gg)
+[Sun Dec 13 21:07:15 2026] DEBUG: Cluster: 998 of 1000 session starts remaining
+[Sun Dec 13 21:07:15 2026] INFO: Auto Shard: Bot requires 1 shard
+[Sun Dec 13 21:07:15 2026] DEBUG: Starting with 1 shards...
+[Sun Dec 13 21:07:15 2026] DEBUG: Connecting new session...
+[Sun Dec 13 21:07:16 2026] INFO: Shard id 0 (1/1) ready!
+[Sun Dec 13 21:07:16 2026] DEBUG: Resume URL for session 9a25a2501fa29e7f18fb1a35e5aab74e is wss://gateway-us-east1-d.discord.gg (host: gateway-us-east1-d.discord.gg)
 Bot 已上線：分類帽
+[Sun Dec 13 21:07:20 2026] DEBUG: Shards started.
+[Mon Dec 14 00:56:49 2026] DEBUG: Receiving exception: Reconnection requested, closing session 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 00:56:49 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 00:56:54 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 00:56:54 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=5918
+[Mon Dec 14 00:56:54 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 03:12:40 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 03:12:49 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 03:12:49 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=7222
+[Mon Dec 14 03:12:49 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 03:12:50 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 03:12:50 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 03:12:50 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 03:12:50 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 03:12:50 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 03:13:03 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 03:13:57 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1581750798130618523/aW50ZXJhY3Rpb246MTU4MTc1MDc5ODEzMDYxODUyMzp2aUFud01wdFIwRmIxNlp6eklrWjlQMUE3aThwSkNjdUpnM0dLWG5hSGREUXRMQ2xCWUttbE05VVdNYXV6YWU0RWI4U0ZSakZQbTRsSUhMME9OcnFKRW42NVJUa1RLSElTZmxOd1VnNUg3UzhUUHRPSUhBeVpaVHJXV3FBakVuSA/callback: Malformed HTTP response
+[Mon Dec 14 03:36:53 2026] DEBUG: Receiving exception: Reconnection requested, closing session 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 03:36:53 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 03:36:59 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 03:36:59 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=7650
+[Mon Dec 14 03:37:00 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 05:16:04 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 05:16:09 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 05:16:10 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=8309
+[Mon Dec 14 05:16:10 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 07:22:31 2026] DEBUG: Receiving exception: Reconnection requested, closing session 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 07:22:31 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 07:22:39 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 07:22:40 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=9399
+[Mon Dec 14 07:22:40 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 09:29:47 2026] ERROR: Error: 50003: Cannot execute action on a DM channel
+[Mon Dec 14 10:45:36 2026] DEBUG: Receiving exception: Reconnection requested, closing session 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 10:45:36 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 10:45:44 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 10:45:45 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=15653
+[Mon Dec 14 10:45:45 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 10:56:26 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 12:43:00 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 13:05:17 2026] DEBUG: Receiving exception: Reconnection requested, closing session 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 13:05:17 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 13:05:24 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 13:05:24 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=24624
+[Mon Dec 14 13:05:24 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 13:05:25 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:26:13 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 13:34:43 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:34:52 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:34:52 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:34:59 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:00 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 13:35:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 16:01:52 2026] DEBUG: Receiving exception: Reconnection requested, closing session 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 16:01:52 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 16:01:59 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 16:01:59 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=36166
+[Mon Dec 14 16:02:00 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 16:02:00 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 17:26:56 2026] ERROR: Error: 50003: Cannot execute action on a DM channel
+[Mon Dec 14 18:12:24 2026] DEBUG: Receiving exception: Reconnection requested, closing session 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 18:12:24 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 14 18:12:29 2026] INFO: Reconnecting shard 0
+[Mon Dec 14 18:12:29 2026] DEBUG: Resuming session 9a25a2501fa29e7f18fb1a35e5aab74e with seq=42335
+[Mon Dec 14 18:12:29 2026] DEBUG: Successfully resumed session id 9a25a2501fa29e7f18fb1a35e5aab74e
+[Mon Dec 14 18:12:30 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 14 19:09:18 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:09:18 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1581991469823295530, reset after 4s!
+[Mon Dec 14 19:09:18 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1581991469823295530 rate limit, next request in 4s
+[Mon Dec 14 19:09:18 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 14 19:09:18 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 14 19:09:18 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:09:18 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 14 19:11:52 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:12:45 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:13:00 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:13:00 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:13:11 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:13:36 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 14 19:13:37 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 14 19:13:37 2026] DEBUG:
