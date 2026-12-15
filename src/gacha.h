@@ -109,6 +109,12 @@ static const std::vector<GachaItem> GACHA_ITEMS = {
     {"EQ_G_E_UR", "赫耳墨斯手套",  "G","UR","E","赫耳墨斯", 4,"atk","",  94213},
     {"EQ_C_E_UR", "赫耳墨斯之袍",  "C","UR","E","赫耳墨斯",30,"hp", "",  94224},
     {"EQ_S_E_UR", "赫耳墨斯之靴",  "S","UR","E","赫耳墨斯",20,"hp", "",  94233},
+    // ── 稻荷神套裝 (F) ───────────────────────────────────────────────────────
+    // 稻荷神的寶庫專屬（不進一般池／星星池／其他專屬池），只有 UR 一階
+    {"EQ_W_F_UR", "稻荷神之御幣",  "W","UR","F","稻荷神", 6,"atk","",  94304},
+    {"EQ_G_F_UR", "稻荷神手套",    "G","UR","F","稻荷神", 4,"atk","",  94313},
+    {"EQ_C_F_UR", "稻荷神之袍",    "C","UR","F","稻荷神",30,"hp", "",  94324},
+    {"EQ_S_F_UR", "稻荷神之木屐",  "S","UR","F","稻荷神",20,"hp", "",  94333},
     // ── 靈魂寶珠 (K) ─────────────────────────────────────────────────────────
     // 可抽取
     {"EQ_K_UR",    "無名女神的寶珠",  "K","UR","","", 5,"def",  "", 94001},
@@ -124,6 +130,8 @@ static const std::vector<GachaItem> GACHA_ITEMS = {
     {"EQ_K_HEROHEART",   "俠客之心",       "K","UR","","",40,"crit",       "", 94010}, // 天選之子池限定，不進轉蛋池／星星池
     // 探險掉落限定（不可抽取）：扭曲叢林進度85限定掉落，不進轉蛋池／星星池
     {"EQ_K_SNAKE",       "大蛇丸靈魂寶珠", "K","UR","","", 0,"snake_poison","", 94011},
+    // 稻荷神的寶庫限定（不可在其他池抽取）：掉落物有一半的機率 ×2
+    {"EQ_K_INARI",       "招財童子的寶珠", "K","UR","","", 0,"inari_orb",   "", 94012},
     // ── 戒指 (R) ─────────────────────────────────────────────────────────────
     // 掉落限定（不可抽取）：組隊遠征王級怪物限定掉落，不進轉蛋池／星星池
     {"EQ_R_CLOCK",       "鐘錶戒",         "R","UR","","", 0,"clock_ring", "", 94401}, // 拉圖斯 2% 掉落
@@ -148,6 +156,11 @@ static const GachaItem* find_gacha_item_by_id(int id) {
     if (!id) return nullptr;
     for (auto& gi : GACHA_ITEMS) if (gi.item_id == id) return &gi;
     return nullptr;
+}
+
+// 稻荷神的寶庫專屬：稻荷神套裝＋招財童子的寶珠，其他轉蛋池一律不出
+static bool gacha_inari_exclusive(const GachaItem& gi) {
+    return gi.set_tag == "F" || gi.key == "EQ_K_INARI";
 }
 
 // ─── Rarity helpers ───────────────────────────────────────────────────────────
@@ -191,6 +204,7 @@ static std::string stat_label(const GachaItem& gi) {
     if (gi.stat_type == "cry")      return "🔥 被動狂暴：HP≤50% 傷害×1.4，HP≤25% 傷害×1.7";
     if (gi.stat_type == "latus_orb") return "🔶 HP≤20% 時回復至 50%（每場一次）";
     if (gi.stat_type == "dd_orb")    return "🌑 攻擊後回復造成傷害的 1/10（最多 10 HP）";
+    if (gi.stat_type == "inari_orb") return "🎎 使掉落物有一半的機率 ×2";
     if (gi.stat_type == "snake_poison") return "🐍 攻擊命中時附加劇毒（每回合 10% 自身攻擊力，持續 5 回合，重新命中直接覆蓋不疊加）";
     if (gi.stat_type == "lifegoddess") return "💗 主動技能（放棄該回合攻擊）：單人回復自身20%最大HP，每場最多3次；組隊回復全體存活隊友各20%最大HP，每場限1次";
     if (gi.stat_type == "clock_ring")  return "⏰ 組隊：受到致命傷時全滿血復活、攻擊力減半（每場限1次）；單人：受到致命傷戰敗時不會受傷";
@@ -241,6 +255,25 @@ static void save_gacha_hero_pity() {
             j[std::to_string(uid)] = cnt;
     }
     atomic_write("gacha_hero_pity.json", j.dump(2));
+}
+
+// 稻荷神的寶庫保底計數器（獨立計算）
+static void load_gacha_inari_pity() {
+    std::ifstream f("gacha_inari_pity.json");
+    if (!f) return;
+    nlohmann::json j; f >> j;
+    std::lock_guard<std::mutex> lk(data_mutex);
+    for (auto& [k, v] : j.items())
+        gacha_inari_pity_data[std::stoull(k)] = v.get<int>();
+}
+static void save_gacha_inari_pity() {
+    nlohmann::json j;
+    {
+        std::lock_guard<std::mutex> lk(data_mutex);
+        for (auto& [uid, cnt] : gacha_inari_pity_data)
+            j[std::to_string(uid)] = cnt;
+    }
+    atomic_write("gacha_inari_pity.json", j.dump(2));
 }
 
 // 天選之子保底計數器（尚未開放，先建好機制，開放前只是按鈕disabled，內容跟俠客之路一樣待微調）
@@ -404,6 +437,26 @@ static PetStats calc_pet_stats(dpp::snowflake uid, const Pet& pet) {
     return s;
 }
 
+// ─── 稻荷神：套裝額外戰利品＋招財童子的寶珠 ─────────────────────────────────────
+// 套裝 F：2件 50% / 4件 100% 機率在狩獵／王團／龍王獲得一份額外戰利品；
+// 招財童子的寶珠（EQ_K_INARI）：每項掉落物各有一半機率數量 ×2。
+struct InariPerks { int extra_pct = 0; bool dbl = false; };
+// 呼叫前必須持有 data_mutex
+static InariPerks inari_perks_locked(dpp::snowflake uid) {
+    InariPerks p;
+    auto it = equipped_data.find(uid);
+    if (it == equipped_data.end()) return p;
+    auto sc = calc_set_count(it->second);
+    int f = sc.count("F") ? sc["F"] : 0;
+    p.extra_pct = f >= 4 ? 100 : f >= 2 ? 50 : 0;
+    p.dbl = (it->second.orb == "EQ_K_INARI");
+    return p;
+}
+static InariPerks inari_perks(dpp::snowflake uid) {
+    std::lock_guard<std::mutex> lk(data_mutex);
+    return inari_perks_locked(uid);
+}
+
 // ─── Gacha pull RNG ───────────────────────────────────────────────────────────
 
 static std::mt19937& gacha_rng() {
@@ -418,7 +471,7 @@ static const GachaItem& gacha_pull_one(bool star_pool) {
     static bool pools_built = false;
     if (!pools_built) {
         for (auto& gi : GACHA_ITEMS) {
-            if (NOT_GACHABLE.count(gi.key)) continue;
+            if (NOT_GACHABLE.count(gi.key) || gacha_inari_exclusive(gi)) continue;
             if      (gi.rarity == "C")  pool_C.push_back(&gi);
             else if (gi.rarity == "R")  pool_R.push_back(&gi);
             else if (gi.rarity == "SR") pool_SR.push_back(&gi);
@@ -461,7 +514,7 @@ static const GachaItem& gacha_pull_ur_pity() {
     static bool built = false;
     if (!built) {
         for (auto& gi : GACHA_ITEMS)
-            if (gi.rarity == "UR" && !NOT_GACHABLE.count(gi.key))
+            if (gi.rarity == "UR" && !NOT_GACHABLE.count(gi.key) && !gacha_inari_exclusive(gi))
                 pool_UR_all.push_back(&gi);
         built = true;
     }
@@ -486,7 +539,7 @@ static const GachaItem& gacha_pull_hero() {
             if (gi.key == "EQ_K_HEROHEART") continue; // 俠客之心同理，俠客之路不出
             if (gi.slot == "R") continue; // 戒指為組隊王怪掉落限定，不進任何轉蛋池
             if (gi.key.size() > 5 && gi.key.compare(gi.key.size()-5, 5, "_TRUE") == 0) continue; // 神名解放限定，不進任何轉蛋池
-            if (CRAFT_ONLY.count(gi.key)) continue;
+            if (CRAFT_ONLY.count(gi.key) || gacha_inari_exclusive(gi)) continue;
             if      (gi.rarity == "C")  pool_C.push_back(&gi);
             else if (gi.rarity == "R")  pool_R.push_back(&gi);
             else if (gi.rarity == "SR") pool_SR.push_back(&gi);
@@ -532,7 +585,7 @@ static const GachaItem& gacha_pull_hero_ur_pity() {
             if (gi.key == "EQ_K_HEROHEART") continue; // 俠客之心同理，俠客之路不出
             if (gi.slot == "R") continue; // 戒指為組隊王怪掉落限定，不進任何轉蛋池
             if (gi.key.size() > 5 && gi.key.compare(gi.key.size()-5, 5, "_TRUE") == 0) continue; // 神名解放限定，不進任何轉蛋池
-            if (CRAFT_ONLY.count(gi.key)) continue;
+            if (CRAFT_ONLY.count(gi.key) || gacha_inari_exclusive(gi)) continue;
             if (gi.rarity == "UR") {
                 if (gi.slot == "K") pool_UR_orb2.push_back(&gi);
                 else                pool_UR_eq2.push_back(&gi);
@@ -570,7 +623,7 @@ static const GachaItem& gacha_pull_mystery() {
             if (gi.key == "EQ_K_LIFEGODDESS") continue; // 不在天選之子池出現，改由俠客之心佔用該格
             if (gi.slot == "R") continue; // 戒指為組隊王怪掉落限定，不進任何轉蛋池
             if (gi.key.size() > 5 && gi.key.compare(gi.key.size()-5, 5, "_TRUE") == 0) continue; // 神名解放限定，不進任何轉蛋池
-            if (CRAFT_ONLY.count(gi.key)) continue;
+            if (CRAFT_ONLY.count(gi.key) || gacha_inari_exclusive(gi)) continue;
             if      (gi.rarity == "C")  pool_C.push_back(&gi);
             else if (gi.rarity == "R")  pool_R.push_back(&gi);
             else if (gi.rarity == "SR") pool_SR.push_back(&gi);
@@ -612,7 +665,7 @@ static const GachaItem& gacha_pull_mystery_ur_pity() {
             if (gi.key == "EQ_K_LIFEGODDESS") continue;
             if (gi.slot == "R") continue; // 戒指為組隊王怪掉落限定，不進任何轉蛋池
             if (gi.key.size() > 5 && gi.key.compare(gi.key.size()-5, 5, "_TRUE") == 0) continue; // 神名解放限定，不進任何轉蛋池
-            if (CRAFT_ONLY.count(gi.key)) continue;
+            if (CRAFT_ONLY.count(gi.key) || gacha_inari_exclusive(gi)) continue;
             if (gi.rarity == "UR") {
                 if (gi.slot == "K") pool_UR_orb2.push_back(&gi);
                 else                pool_UR_eq2.push_back(&gi);
@@ -631,6 +684,58 @@ static const GachaItem& gacha_pull_mystery_ur_pity() {
         return *pool_UR_orb2[std::uniform_int_distribution<int>(0, (int)pool_UR_orb2.size()-1)(gacha_rng())];
     return *pool_UR_eq2[std::uniform_int_distribution<int>(0, (int)pool_UR_eq2.size()-1)(gacha_rng())];
 }
+
+// ─── 稻荷神的寶庫：C 68% / R 20% / SR 10% / UR 2%（機率比照天選之子）──────────────
+// UR 內：稻荷神套裝 各18.75%（合計75%＝總池1.5%）／招財童子的寶珠 5%（總池0.1%）／
+//        其餘一般UR 20%（總池0.4%，寶珠10%／裝備90%）。
+// 一般物品只從堅韌／生命／衝鋒套裝與可抽取寶珠（無名女神／迅捷狼王／雅典娜）裡出。
+static bool inari_pool_generic_ok(const GachaItem& gi) {
+    if (gi.slot == "K") return gi.key == "EQ_K_UR" || gi.key == "EQ_K_SPEED" || gi.key == "EQ_K_ATHENA";
+    return gi.set_tag == "A" || gi.set_tag == "B" || gi.set_tag == "C";
+}
+struct InariPool {
+    std::vector<const GachaItem*> C, R, SR, UR_eq, UR_orb, F;
+    const GachaItem* orb = nullptr;
+};
+static const InariPool& inari_pool() {
+    static InariPool p;
+    static bool built = false;
+    if (!built) {
+        for (auto& gi : GACHA_ITEMS) {
+            if (gi.set_tag == "F") { p.F.push_back(&gi); continue; }
+            if (gi.key == "EQ_K_INARI") { p.orb = &gi; continue; }
+            if (!inari_pool_generic_ok(gi)) continue;
+            if      (gi.rarity == "C")  p.C.push_back(&gi);
+            else if (gi.rarity == "R")  p.R.push_back(&gi);
+            else if (gi.rarity == "SR") p.SR.push_back(&gi);
+            else if (gi.rarity == "UR") { if (gi.slot == "K") p.UR_orb.push_back(&gi); else p.UR_eq.push_back(&gi); }
+        }
+        built = true;
+    }
+    return p;
+}
+static const GachaItem& inari_pick_ur() {
+    const InariPool& p = inari_pool();
+    int sub = std::uniform_int_distribution<int>(1, 10000)(gacha_rng());
+    if (sub <= 7500 && p.F.size() >= 4) return *p.F[std::min((sub - 1) / 1875, (int)p.F.size()-1)];
+    if (sub <= 8000 && p.orb) return *p.orb;
+    int orb_roll = std::uniform_int_distribution<int>(1, 10)(gacha_rng());
+    if (orb_roll == 1 && !p.UR_orb.empty())
+        return *p.UR_orb[std::uniform_int_distribution<int>(0, (int)p.UR_orb.size()-1)(gacha_rng())];
+    return *p.UR_eq[std::uniform_int_distribution<int>(0, (int)p.UR_eq.size()-1)(gacha_rng())];
+}
+static const GachaItem& gacha_pull_inari() {
+    const InariPool& p = inari_pool();
+    int roll = std::uniform_int_distribution<int>(1, 10000)(gacha_rng());
+    auto pick = [&](const std::vector<const GachaItem*>& v) -> const GachaItem& {
+        return *v[std::uniform_int_distribution<int>(0, (int)v.size()-1)(gacha_rng())];
+    };
+    if (roll <= 6800) return pick(p.C);
+    if (roll <= 8800) return pick(p.R);
+    if (roll <= 9800) return pick(p.SR);
+    return inari_pick_ur();
+}
+static const GachaItem& gacha_pull_inari_ur_pity() { return inari_pick_ur(); }
 
 // ─── Main gacha lobby message ─────────────────────────────────────────────────
 
@@ -657,10 +762,11 @@ static dpp::message make_gacha_main_msg(dpp::snowflake uid,
     e.add_field("⭐ 群星閃耀之時",
         "每抽 **1 顆星星**（目前持有：" + std::to_string(stars) + " 顆）\n"
         "機率：💜SR 80% ｜ ✨UR 20%", false);
-    e.add_field("🗡️ 俠客之路",
+    e.add_field("🦊 稻荷神的寶庫",
         "每抽 **200 籌碼**\n機率：⬜C 68% ｜ 🔵R 20% ｜ 💜SR 10% ｜ ✨UR 2%\n"
-        "UR 中：🗡️江湖套裝 各0.35%（共1.4%）｜ 💗生命女神寶珠 0.2% ｜ 其餘一般UR 0.4%\n"
+        "UR 中：🦊稻荷神套裝 各0.375%（共1.5%）｜ 🎎招財童子的寶珠 0.1% ｜ 其餘一般UR 0.4%\n"
         "🔮 每 **200 抽**保底出 UR（獨立計算，跟一般池分開算）", false);
+    e.add_field("🗡️ 俠客之路", "🔒 已關閉", false);
     dpp::embed_footer footer;
     footer.text = "👤 " + display_name;
     if (!avatar_url.empty()) footer.icon_url = avatar_url;
@@ -675,7 +781,7 @@ static dpp::message make_gacha_main_msg(dpp::snowflake uid,
     };
     mk("🎲 一般池",       "gacha_banner_normal_" + uid_s, dpp::cos_primary);
     mk("⭐ 群星閃耀之時", "gacha_banner_star_"   + uid_s, dpp::cos_success);
-    mk("🗡️ 俠客之路",    "gacha_banner_hero_" + uid_s, dpp::cos_danger);
+    mk("🦊 稻荷神的寶庫", "gacha_banner_inari_" + uid_s, dpp::cos_danger);
     msg.add_component(row);
 
     dpp::component row2; row2.set_type(dpp::cot_action_row);
@@ -739,6 +845,21 @@ static dpp::message make_gacha_banner_msg(dpp::snowflake uid, int pool_type,
         e.add_field("🎟️ 1連費用",   "200 碼", true);
         e.add_field("🎟️ 10連費用", "2000 碼", true);
         e.add_field("🔮 保底進度",  std::to_string(mystery_pity) + " / 200", true);
+    } else if (pool_type == 4) {
+        int inari_pity = 0;
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            auto it = gacha_inari_pity_data.find((uint64_t)uid);
+            if (it != gacha_inari_pity_data.end()) inari_pity = it->second;
+        }
+        e.set_title("🦊  稻荷神的寶庫").set_color(0xE67E22);
+        e.set_description("機率：⬜C **68%** ｜ 🔵R **20%** ｜ 💜SR **10%** ｜ ✨UR **2%**\n"
+                          "✨UR 中：🦊稻荷神套裝 各 **0.375%**（合計1.5%）｜ 🎎招財童子的寶珠 **0.1%** ｜ 其餘一般UR **0.4%**\n"
+                          "每 **200 抽**保底出 UR（獨立計算）！");
+        e.add_field("💰 餘額",      std::to_string(chips) + " 碼", true);
+        e.add_field("🎟️ 1連費用",   "200 碼", true);
+        e.add_field("🎟️ 10連費用", "2000 碼", true);
+        e.add_field("🔮 保底進度",  std::to_string(inari_pity) + " / 200", true);
     } else {
         int pity = 0;
         {
@@ -762,8 +883,8 @@ static dpp::message make_gacha_banner_msg(dpp::snowflake uid, int pool_type,
 
     dpp::message msg; msg.add_embed(e);
     dpp::component row; row.set_type(dpp::cot_action_row);
-    std::string pfx = pool_type == 1 ? "gacha_star_" : pool_type == 2 ? "gacha_hero_" : pool_type == 3 ? "gacha_mystery_" : "gacha_norm_";
-    dpp::component_style sty = pool_type == 1 ? dpp::cos_success : (pool_type == 2 || pool_type == 3) ? dpp::cos_danger : dpp::cos_primary;
+    std::string pfx = pool_type == 1 ? "gacha_star_" : pool_type == 2 ? "gacha_hero_" : pool_type == 3 ? "gacha_mystery_" : pool_type == 4 ? "gacha_inari_" : "gacha_norm_";
+    dpp::component_style sty = pool_type == 1 ? dpp::cos_success : (pool_type == 2 || pool_type == 3 || pool_type == 4) ? dpp::cos_danger : dpp::cos_primary;
     auto mk = [&](const std::string& lbl, const std::string& id, bool dis = false) {
         dpp::component b;
         b.set_type(dpp::cot_button).set_label(lbl).set_id(id)
@@ -780,6 +901,9 @@ static dpp::message make_gacha_banner_msg(dpp::snowflake uid, int pool_type,
     } else if (pool_type == 3) {
         mk("🌟 1連（200碼）",   pfx + "1_"  + uid_s, chips < 200);
         mk("🌟 10連（2000碼）",pfx + "10_" + uid_s, chips < 2000);
+    } else if (pool_type == 4) {
+        mk("🦊 1連（200碼）",   pfx + "1_"  + uid_s, chips < 200);
+        mk("🦊 10連（2000碼）",pfx + "10_" + uid_s, chips < 2000);
     } else {
         mk("🎲 1連（50碼）",  pfx + "1_"  + uid_s, chips < 50);
         mk("🎲 10連（500碼）",pfx + "10_" + uid_s, chips < 500);
@@ -842,11 +966,11 @@ static dpp::message make_gacha_result_msg(dpp::snowflake uid,
     dpp::message msg; msg.add_embed(e);
 
     // Row 1: 再抽十次 (only after 10-pull) + 返回轉蛋機
-    std::string pfx    = pool_type == 1 ? "gacha_star_"        : pool_type == 2 ? "gacha_hero_"        : pool_type == 3 ? "gacha_mystery_"        : "gacha_norm_";
-    std::string bpfx   = pool_type == 1 ? "gacha_banner_star_" : pool_type == 2 ? "gacha_banner_hero_"  : pool_type == 3 ? "gacha_banner_mystery_"  : "gacha_banner_normal_";
-    dpp::component_style sty = pool_type == 1 ? dpp::cos_success : (pool_type == 2 || pool_type == 3) ? dpp::cos_danger : dpp::cos_primary;
-    std::string ten_lbl  = pool_type == 1 ? "⭐ 再抽十次（10顆）" : pool_type == 2 ? "🗡️ 再抽十次（2000碼）" : pool_type == 3 ? "🌟 再抽十次（2000碼）" : "🎲 再抽十次（500碼）";
-    std::string again_lbl= pool_type == 1 ? "⭐ 繼續抽（星星池）" : pool_type == 2 ? "🗡️ 繼續抽（俠客之路）" : pool_type == 3 ? "🌟 繼續抽（天選之子）" : "🎲 繼續抽（一般池）";
+    std::string pfx    = pool_type == 1 ? "gacha_star_"        : pool_type == 2 ? "gacha_hero_"        : pool_type == 3 ? "gacha_mystery_"        : pool_type == 4 ? "gacha_inari_"        : "gacha_norm_";
+    std::string bpfx   = pool_type == 1 ? "gacha_banner_star_" : pool_type == 2 ? "gacha_banner_hero_"  : pool_type == 3 ? "gacha_banner_mystery_"  : pool_type == 4 ? "gacha_banner_inari_"  : "gacha_banner_normal_";
+    dpp::component_style sty = pool_type == 1 ? dpp::cos_success : (pool_type == 2 || pool_type == 3 || pool_type == 4) ? dpp::cos_danger : dpp::cos_primary;
+    std::string ten_lbl  = pool_type == 1 ? "⭐ 再抽十次（10顆）" : pool_type == 2 ? "🗡️ 再抽十次（2000碼）" : pool_type == 3 ? "🌟 再抽十次（2000碼）" : pool_type == 4 ? "🦊 再抽十次（2000碼）" : "🎲 再抽十次（500碼）";
+    std::string again_lbl= pool_type == 1 ? "⭐ 繼續抽（星星池）" : pool_type == 2 ? "🗡️ 繼續抽（俠客之路）" : pool_type == 3 ? "🌟 繼續抽（天選之子）" : pool_type == 4 ? "🦊 繼續抽（稻荷神的寶庫）" : "🎲 繼續抽（一般池）";
     if (pulls.size() == 10) {
         int64_t chips2 = 0; int stars2 = 0;
         {
@@ -855,7 +979,7 @@ static dpp::message make_gacha_result_msg(dpp::snowflake uid,
             if (inventory_data.count(uid) && inventory_data.at(uid).count("star_unknown"))
                 stars2 = inventory_data.at(uid).at("star_unknown");
         }
-        bool disabled = pool_type == 1 ? (stars2 < 10) : (pool_type == 2 || pool_type == 3) ? (chips2 < 2000) : (chips2 < 500);
+        bool disabled = pool_type == 1 ? (stars2 < 10) : (pool_type == 2 || pool_type == 3 || pool_type == 4) ? (chips2 < 2000) : (chips2 < 500);
         dpp::component row10; row10.set_type(dpp::cot_action_row);
         dpp::component ten;
         ten.set_type(dpp::cot_button)
@@ -914,6 +1038,7 @@ static dpp::message make_equip_msg(dpp::snowflake uid, const Pet& pet,
     int c = sc.count("C") ? sc["C"] : 0;
     int d = sc.count("D") ? sc["D"] : 0;
     int e = sc.count("E") ? sc["E"] : 0;
+    int f = sc.count("F") ? sc["F"] : 0;
     auto tick = [](bool on) { return std::string(on ? "✅" : "⬜"); };
 
     std::string content = "## 🗡️ 裝備總覽\n";
@@ -945,6 +1070,9 @@ static dpp::message make_equip_msg(dpp::snowflake uid, const Pet& pet,
     content += "**赫耳墨斯** (" + std::to_string(e) + "/4)  "
               + tick(e>=2) + " 2件：攻擊力-40%，50%機率攻擊兩下，爆擊傷害+10%　"
               + tick(e>=4) + " 4件：攻擊力-40%，必定攻擊兩下，爆擊傷害+25%\n";
+    content += "**稻荷神** (" + std::to_string(f) + "/4)  "
+              + tick(f>=2) + " 2件：50%機率在怪物狩獵（含王團、龍王）獲得額外戰利品　"
+              + tick(f>=4) + " 4件：100%獲得額外戰利品\n";
     content += "\n-# 👤 " + display_name;
 
     dpp::component container;
@@ -1113,6 +1241,7 @@ static dpp::message make_equipdex_main_msg(dpp::snowflake uid) {
     menu.add_select_option(dpp::select_option("💥 衝鋒套裝","C","2件+2攻擊力 / 4件+5攻擊力"));
     menu.add_select_option(dpp::select_option("🗡️ 江湖套裝","D","2件8%爆擊率 / 4件20%爆擊率（爆擊雙倍傷害）"));
     menu.add_select_option(dpp::select_option("⚡ 赫耳墨斯套裝","E","2件-40%攻擊力+50%機率雙擊 / 4件-40%攻擊力+必定雙擊"));
+    menu.add_select_option(dpp::select_option("🦊 稻荷神套裝","F","2件50%額外戰利品 / 4件100%額外戰利品"));
     menu.add_select_option(dpp::select_option("💎 靈魂寶珠","K","獨立UR單品"));
     menu.add_select_option(dpp::select_option("💍 戒指","R","獨立UR單品"));
     row.add_component(menu); msg.add_component(row);
@@ -1122,16 +1251,17 @@ static dpp::message make_equipdex_main_msg(dpp::snowflake uid) {
 static dpp::message make_equipdex_set_msg(dpp::snowflake uid, const std::string& set_tag) {
     std::string uid_s = std::to_string((uint64_t)uid);
     static const std::map<std::string,std::string> SET_NAMES = {
-        {"A","堅韌"},{"B","生命"},{"C","衝鋒"},{"D","江湖"},{"E","赫耳墨斯"},{"K","靈魂寶珠"},{"R","戒指"}
+        {"A","堅韌"},{"B","生命"},{"C","衝鋒"},{"D","江湖"},{"E","赫耳墨斯"},{"F","稻荷神"},{"K","靈魂寶珠"},{"R","戒指"}
     };
     static const std::map<std::string,uint32_t> SET_COLORS = {
-        {"A",0xE74C3C},{"B",0x2ECC71},{"C",0x3498DB},{"D",0x8E44AD},{"E",0xF1C40F},{"K",0xFFD700},{"R",0x1ABC9C}
+        {"A",0xE74C3C},{"B",0x2ECC71},{"C",0x3498DB},{"D",0x8E44AD},{"E",0xF1C40F},{"F",0xE67E22},{"K",0xFFD700},{"R",0x1ABC9C}
     };
     static const std::map<std::string,std::string> SET_BONUS = {
         {"A","2件效果：🛡️ 防禦力 +2\n4件效果：🛡️ 防禦力 +5"},
         {"B","2件效果：❤️ 生命 +10\n4件效果：❤️ 生命 +25（累積 +35）"},
         {"C","2件效果：⚔️ 攻擊力 +2\n4件效果：⚔️ 攻擊力 +5（累積 +7）"},
         {"D","2件效果：🗡️ 爆擊率 8%（爆擊造成雙倍傷害）\n4件效果：🗡️ 爆擊率 20%（不累積）"},
+        {"F","2件效果：🦊 50%機率在怪物狩獵（含王團、龍王）獲得額外戰利品\n4件效果：🦊 100%獲得額外戰利品\n（額外戰利品＝把該場掉落表按機率比例抽一個，一定掉出來）"},
         {"E","2件效果：⚡ 攻擊力固定-40%，50%機率攻擊兩下，爆擊傷害+10%\n4件效果：⚡ 攻擊力固定-40%，必定攻擊兩下，爆擊傷害+25%（不累積）"},
         {"K","獨立 UR 單品，不計入套裝計數"},
         {"R","獨立 UR 單品，不計入套裝計數"}
@@ -1201,6 +1331,7 @@ static dpp::message make_equipdex_set_msg(dpp::snowflake uid, const std::string&
     menu.add_select_option(dpp::select_option("💥 衝鋒套裝","C","2件+2攻擊力 / 4件+5攻擊力"));
     menu.add_select_option(dpp::select_option("🗡️ 江湖套裝","D","2件8%爆擊率 / 4件20%爆擊率（爆擊雙倍傷害）"));
     menu.add_select_option(dpp::select_option("⚡ 赫耳墨斯套裝","E","2件-40%攻擊力+50%機率雙擊 / 4件-40%攻擊力+必定雙擊"));
+    menu.add_select_option(dpp::select_option("🦊 稻荷神套裝","F","2件50%額外戰利品 / 4件100%額外戰利品"));
     menu.add_select_option(dpp::select_option("💎 靈魂寶珠","K","獨立UR單品"));
     menu.add_select_option(dpp::select_option("💍 戒指","R","獨立UR單品"));
     row.add_component(menu); msg.add_component(row);

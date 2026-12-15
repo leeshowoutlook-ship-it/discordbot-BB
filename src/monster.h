@@ -293,6 +293,41 @@ static dpp::message make_combat_msg(const MonsterHuntGame& g,
 }
 
 // ─── Process one combat round ─────────────────────────────────────────────────
+// 稻荷神加成（套裝額外戰利品＋招財童子的寶珠加倍）。drops 內 [begin, end) 是這場剛骰出的掉落，
+// 額外戰利品是把「成長／回復道具、寶珠碎片、未知的星星」依各自的掉落機率比例抽一個。回傳結算畫面用的說明，沒有加成回傳空字串
+static std::string inari_apply_hunt_perks(dpp::snowflake uid, HuntDropList& drops, size_t begin,
+                                          int growth_w, int shard_w, int shard_lo, int shard_hi, int star_w) {
+    InariPerks pk = inari_perks(uid);
+    if (pk.extra_pct <= 0 && !pk.dbl) return "";
+    static const std::vector<std::string> GROW = {
+        "grow_1","grow_2","grow_3","grow_4","grow_5","grow_6",
+        "recover_depress","recover_injury","recover_muscle","recover_fatigue"
+    };
+    static const std::vector<std::string> SHARDS = {
+        "orb_shard_speed","orb_shard_athena","orb_shard_bear","orb_shard_viking","orb_shard_wargod"
+    };
+    std::string note;
+    if (pk.extra_pct > 0 && inari_roll_pct(pk.extra_pct)) {
+        std::vector<InariExtraEntry> es = {
+            {(double)growth_w, [&]{ return inari_random_of(GROW); },   1, 1, "🎁"},
+            {(double)shard_w,  [&]{ return inari_random_of(SHARDS); }, shard_lo, shard_hi, "💎"},
+            {(double)star_w,   []{ return std::string("star_unknown"); }, 1, 1, "⭐"},
+        };
+        InariExtraDrop d = inari_pick_extra(es);
+        if (d.ok) {
+            drops.push_back({d.key, d.cnt});
+            note += "🦊 **稻荷神**額外戰利品：" + d.icon + " **" + inari_item_name(d.key) + "** ×" + std::to_string(d.cnt);
+        }
+    }
+    if (pk.dbl) {
+        int n = 0;
+        for (size_t i = begin; i < drops.size(); i++)
+            if (inari_coin_flip()) { drops[i].second *= 2; n++; }
+        if (n > 0) note += std::string(note.empty() ? "" : "\n") + "🎎 **招財童子的寶珠**：" + std::to_string(n) + " 項掉落物數量 ×2";
+    }
+    return note;
+}
+
 // Returns true if game ended.
 // Fills `win_out` with result and `reward_out` with chips reward.
 
@@ -451,6 +486,7 @@ static bool process_combat(MonsterHuntGame& g, bool power_attack,
         { std::lock_guard<std::mutex> lk(data_mutex);
           if (col_set_bb_mid(g.uid)) reward_out = (int64_t)std::ceil(reward_out * 1.03); }
         // 各掉落獨立判定
+        size_t drop_begin = drops_out.size();
         // 成長道具 / 回復道具共用機率，各半機率
         if (md && randint(1, 100) <= md->drop_chance) {
             static const std::vector<std::string> ALL_HUNT_DROPS = {
@@ -469,6 +505,9 @@ static bool process_combat(MonsterHuntGame& g, bool power_attack,
         // 未知的星星 5%
         if (randint(1, 100) <= 5)
             drops_out.push_back({"star_unknown", 1});
+        { bool is_king2 = md && md->difficulty == "king";
+          g.inari_note = inari_apply_hunt_perks(g.uid, drops_out, drop_begin, md ? (int)md->drop_chance : 0,
+                                                is_king2 ? 30 : 10, 1, is_king2 ? 3 : 1, 5); }
         g.log_line = log + "\n🎉 **怪物倒下了！勝利！**";
         return true;
     }
@@ -552,6 +591,7 @@ static dpp::message make_combat_end_msg(bool win, const MonsterHuntGame& g,
                              : key == "star_unknown" ? "⭐" : "🎁";
             content += "\n" + icon + " 掉落：**" + nm + "** ×" + std::to_string(cnt) + "！";
         }
+        if (!g.inari_note.empty()) content += "\n" + g.inari_note;
     } else {
         content = "## 💀 狩獵失敗\n**" + g.monster_name + "** 打倒了你的寵物...\n"
                   "💔 寵物獲得了「**受傷**」狀態，需要高級傷藥才能再次狩獵。";
@@ -872,6 +912,7 @@ static bool process_village_combat(VillageGame& g, int target_idx, int attack_ty
         { std::lock_guard<std::mutex> lk(data_mutex);
           if (col_set_bb_mid(g.uid)) reward_out = (int64_t)std::ceil(reward_out * 1.03); }
         // 各掉落獨立判定
+        size_t drop_begin = drops_out.size();
         // 成長道具 / 回復道具共用機率，各半機率
         if (gd && randint(1, 100) <= gd->drop_chance) {
             static const std::vector<std::string> ALL_HUNT_DROPS = {
@@ -884,6 +925,7 @@ static bool process_village_combat(VillageGame& g, int target_idx, int attack_ty
             drops_out.push_back({SHARD_TYPES[randint(0,(int)SHARD_TYPES.size()-1)], randint(1, 2)});
         if (randint(1, 100) <= 5)
             drops_out.push_back({"star_unknown", 1});
+        g.inari_note = inari_apply_hunt_perks(g.uid, drops_out, drop_begin, gd ? (int)gd->drop_chance : 0, 20, 1, 2, 5);
         g.log_line = log + "\n🎉 **所有敵人被消滅！勝利！**";
         return true;
     }
@@ -967,6 +1009,7 @@ static dpp::message make_village_end_msg(bool win, const VillageGame& g,
                              : key == "star_unknown" ? "⭐" : "🎁";
             content += "\n" + icon + " 掉落：**" + nm + "** ×" + std::to_string(cnt) + "！";
         }
+        if (!g.inari_note.empty()) content += "\n" + g.inari_note;
     } else {
         int total_spirits = gd ? (int)([&]{ int n=0; for(auto& sd:gd->spirit_types) n+=sd.count; return n; }()) : (int)g.spirits.size();
         content = "## 💀 挑戰失敗\n消滅了 **" + std::to_string(spirits_killed) + "/" + std::to_string(total_spirits) + "** 隻" + (gd ? gd->name : "怪物") + "。\n"

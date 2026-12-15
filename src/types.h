@@ -189,6 +189,7 @@ struct VillageSpirit {
 };
 
 struct VillageGame {
+    std::string    inari_note;     // 稻荷神加成說明（結算畫面顯示用）
     dpp::snowflake uid;
     dpp::snowflake channel_id;
     dpp::snowflake msg_id  = 0;
@@ -248,6 +249,7 @@ struct AdventureGame {
 // ─── Monster hunt active game ─────────────────────────────────────────────────
 
 struct MonsterHuntGame {
+    std::string    inari_note;     // 稻荷神加成說明（結算畫面顯示用）
     dpp::snowflake uid;
     dpp::snowflake channel_id;
     dpp::snowflake msg_id      = 0;
@@ -840,6 +842,7 @@ inline Pet& pet_or_discard(dpp::snowflake uid) {
 inline std::map<dpp::snowflake, std::map<std::string,int>> inventory_data;
 inline std::map<uint64_t, int>                              gacha_pity_data; // 一般池保底計數器
 inline std::map<uint64_t, int>                              gacha_hero_pity_data; // 俠客之路池保底計數器（獨立計算）
+inline std::map<uint64_t, int>                              gacha_inari_pity_data; // 稻荷神的寶庫保底計數器（獨立計算）
 inline std::map<uint64_t, int>                              gacha_mystery_pity_data; // 神秘轉蛋池保底計數器（獨立計算，尚未開放）
 inline std::map<dpp::snowflake, ShootGame>      shoot_games;
 inline std::map<dpp::snowflake, ShootStats>     shoot_stats_data;

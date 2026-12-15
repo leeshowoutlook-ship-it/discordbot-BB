@@ -4,6 +4,7 @@
 #include "announcement.h"
 #include "handler_decls.h"
 #include <random>
+#include <functional>
 #include <fstream>
 #include <nlohmann/json.hpp>
 
@@ -236,6 +237,43 @@ static const VirtualShopItem* find_virtual_item_by_id(int id) {
     for (auto& vi : VIRTUAL_ITEMS)
         if (vi.item_id == id) return &vi;
     return nullptr;
+}
+
+// ─── 稻荷神額外戰利品 ─────────────────────────────────────────────────────────
+// 把「這場的掉落表」按機率比例抽一個（一定抽得到），w 就是各項原本的掉落機率（%）。
+struct InariExtraEntry {
+    double w;                              // 權重＝原掉落機率（%）
+    std::function<std::string()> key;      // 抽到時決定掉哪個道具 key（可隨機）
+    int lo, hi;                            // 數量範圍
+    std::string icon;
+};
+struct InariExtraDrop { std::string key; int cnt = 0; std::string icon; bool ok = false; };
+static std::mt19937& inari_rng() {
+    static thread_local std::mt19937 g(std::random_device{}());
+    return g;
+}
+static bool inari_coin_flip() { return std::uniform_int_distribution<int>(0, 1)(inari_rng()) == 1; }
+static bool inari_roll_pct(int pct) { return std::uniform_int_distribution<int>(1, 100)(inari_rng()) <= pct; }
+static InariExtraDrop inari_pick_extra(const std::vector<InariExtraEntry>& es) {
+    double total = 0;
+    for (auto& e : es) total += e.w;
+    InariExtraDrop d;
+    if (total <= 0) return d;
+    double r = std::uniform_real_distribution<double>(0.0, total)(inari_rng());
+    const InariExtraEntry* pick = &es.back();
+    for (auto& e : es) { if (r < e.w) { pick = &e; break; } r -= e.w; }
+    d.key = pick->key();
+    d.cnt = std::uniform_int_distribution<int>(pick->lo, pick->hi)(inari_rng());
+    d.icon = pick->icon; d.ok = true;
+    return d;
+}
+static std::string inari_item_name(const std::string& key) {
+    if (auto* vi = find_virtual_item(key)) return vi->name;
+    if (auto* gi = find_gacha_item(key)) return gi->name;
+    return key;
+}
+static std::string inari_random_of(const std::vector<std::string>& v) {
+    return v[std::uniform_int_distribution<int>(0, (int)v.size()-1)(inari_rng())];
 }
 
 // ─── 天賦定義（唯一資料來源，其餘地方都引用這裡，不要各自複製一份清單）───────────

@@ -883,21 +883,31 @@ static std::string raid_give_rewards(dpp::snowflake uid,
     }
     parts.push_back("💰 " + std::to_string(base_reward) + " 籌碼");
 
+    // 稻荷神：招財童子的寶珠＝每項掉落物各有一半機率 ×2；套裝＝額外戰利品
+    InariPerks pk = inari_perks(uid);
+    int doubled = 0;
+    auto mul = [&]() { if (pk.dbl && inari_coin_flip()) { doubled++; return 2; } return 1; };
+    auto times = [](int m) { return m > 1 ? std::string(" ×") + std::to_string(m) : std::string(); };
+
     // 各項獨立判定，可同時觸發
+    static const std::vector<std::string> GROW_ITEMS = {
+        "grow_1","grow_2","grow_3","grow_4","grow_5","grow_6"
+    };
+    static const std::vector<std::string> ORB_KEYS = {
+        "EQ_K_UR","EQ_K_SPEED","EQ_K_ATHENA","EQ_K_BEAR","EQ_K_VIKING","EQ_K_WARGOD"
+    };
     if (raid_rand(1, 100) <= 50) {
         // 50% growth item
-        static const std::vector<std::string> GROW_ITEMS = {
-            "grow_1","grow_2","grow_3","grow_4","grow_5","grow_6"
-        };
         std::string item = GROW_ITEMS[raid_rand(0, (int)GROW_ITEMS.size()-1)];
+        int m = mul();
         std::lock_guard<std::mutex> lk(data_mutex);
-        inventory_data[uid][item]++;
+        inventory_data[uid][item] += m;
         auto* vi = find_virtual_item(item);
-        parts.push_back("🌱 " + (vi ? vi->name : item));
+        parts.push_back("🌱 " + (vi ? vi->name : item) + times(m));
     }
     if (raid_rand(1, 100) <= 30) {
         // 30% orb shard 1-5
-        int cnt = raid_rand(1, 5);
+        int cnt = raid_rand(1, 5) * mul();
         std::string sk = SHARD_KEYS_RAID[raid_rand(0, (int)SHARD_KEYS_RAID.size()-1)];
         std::lock_guard<std::mutex> lk(data_mutex);
         inventory_data[uid][sk] += cnt;
@@ -906,60 +916,89 @@ static std::string raid_give_rewards(dpp::snowflake uid,
     }
     if (raid_rand(1, 100) <= 10) {
         // 10% star
+        int m = mul();
         std::lock_guard<std::mutex> lk(data_mutex);
-        inventory_data[uid]["star_unknown"]++;
-        parts.push_back("⭐ 未知的星星 ×1");
+        inventory_data[uid]["star_unknown"] += m;
+        parts.push_back("⭐ 未知的星星 ×" + std::to_string(m));
     }
     if (raid_rand(1, 100) <= 1) {
         // 1% random orb
-        static const std::vector<std::string> ORB_KEYS = {
-            "EQ_K_UR","EQ_K_SPEED","EQ_K_ATHENA","EQ_K_BEAR","EQ_K_VIKING","EQ_K_WARGOD"
-        };
         std::string ok = ORB_KEYS[raid_rand(0, (int)ORB_KEYS.size()-1)];
+        int m = mul();
         std::lock_guard<std::mutex> lk(data_mutex);
-        inventory_data[uid][ok]++;
+        inventory_data[uid][ok] += m;
         auto* gi = find_gacha_item(ok);
-        parts.push_back("🔮 " + (gi ? gi->name : ok) + " ×1");
+        parts.push_back("🔮 " + (gi ? gi->name : ok) + " ×" + std::to_string(m));
     }
 
     // 1.22% half_refund (對不起我錯了)
     if (raid_rand(1, 10000) <= 122) {
+        int m = mul();
         std::lock_guard<std::mutex> lk(data_mutex);
-        inventory_data[uid]["half_refund"]++;
-        parts.push_back("💸 對不起我錯了 ×1");
+        inventory_data[uid]["half_refund"] += m;
+        parts.push_back("💸 對不起我錯了 ×" + std::to_string(m));
     }
     // 20% 拉圖斯寶珠碎片 1-4 片
     if (raid_rand(1, 100) <= 20) {
-        int cnt = raid_rand(1, 4);
+        int cnt = raid_rand(1, 4) * mul();
         std::lock_guard<std::mutex> lk(data_mutex);
         inventory_data[uid]["orb_shard_latus"] += cnt;
         parts.push_back("🔶 拉圖斯的寶珠碎片 ×" + std::to_string(cnt));
     }
     // 2% 鐘錶戒（拉圖斯限定掉落）
     if (boss_key == "latus" && raid_rand(1, 100) <= 2) {
+        int m = mul();
         std::lock_guard<std::mutex> lk(data_mutex);
-        inventory_data[uid]["EQ_R_CLOCK"]++;
-        parts.push_back("⏰ 鐘錶戒 ×1");
+        inventory_data[uid]["EQ_R_CLOCK"] += m;
+        parts.push_back("⏰ 鐘錶戒 ×" + std::to_string(m));
     }
     // 2% 龍血戒（暗黑龍王限定掉落）
     if (boss_key == "dark_dragon" && raid_rand(1, 100) <= 2) {
+        int m = mul();
         std::lock_guard<std::mutex> lk(data_mutex);
-        inventory_data[uid]["EQ_R_DRAGONBLOOD"]++;
-        parts.push_back("🩸 龍血戒 ×1");
+        inventory_data[uid]["EQ_R_DRAGONBLOOD"] += m;
+        parts.push_back("🩸 龍血戒 ×" + std::to_string(m));
     }
     // 神諭殘片：拉圖斯 40% 掉 1~5 片／暗黑龍王 65% 掉 3~7 片（神名解放素材）
     if (boss_key == "latus" && raid_rand(1, 100) <= 40) {
-        int cnt = raid_rand(1, 5);
+        int cnt = raid_rand(1, 5) * mul();
         std::lock_guard<std::mutex> lk(data_mutex);
         inventory_data[uid]["oracle_fragment"] += cnt;
         parts.push_back("🔮 神諭殘片 ×" + std::to_string(cnt));
     }
     if (boss_key == "dark_dragon" && raid_rand(1, 100) <= 65) {
-        int cnt = raid_rand(3, 7);
+        int cnt = raid_rand(3, 7) * mul();
         std::lock_guard<std::mutex> lk(data_mutex);
         inventory_data[uid]["oracle_fragment"] += cnt;
         parts.push_back("🔮 神諭殘片 ×" + std::to_string(cnt));
     }
+
+    // 稻荷神套裝：額外戰利品＝把上面整張掉落表按機率比例抽一個，一定掉出來
+    if (pk.extra_pct > 0 && inari_roll_pct(pk.extra_pct)) {
+        std::vector<InariExtraEntry> es = {
+            {50.0,  [&]{ return inari_random_of(GROW_ITEMS); },        1, 1, "🌱"},
+            {30.0,  [&]{ return inari_random_of(SHARD_KEYS_RAID); },   1, 5, "💎"},
+            {10.0,  []{ return std::string("star_unknown"); },         1, 1, "⭐"},
+            {1.0,   [&]{ return inari_random_of(ORB_KEYS); },          1, 1, "🔮"},
+            {1.22,  []{ return std::string("half_refund"); },          1, 1, "💸"},
+            {20.0,  []{ return std::string("orb_shard_latus"); },      1, 4, "🔶"},
+        };
+        if (boss_key == "latus") {
+            es.push_back({2.0,  []{ return std::string("EQ_R_CLOCK"); },       1, 1, "⏰"});
+            es.push_back({40.0, []{ return std::string("oracle_fragment"); },  1, 5, "🔮"});
+        }
+        if (boss_key == "dark_dragon") {
+            es.push_back({2.0,  []{ return std::string("EQ_R_DRAGONBLOOD"); }, 1, 1, "🩸"});
+            es.push_back({65.0, []{ return std::string("oracle_fragment"); },  3, 7, "🔮"});
+        }
+        InariExtraDrop d = inari_pick_extra(es);
+        if (d.ok) {
+            d.cnt *= mul();
+            { std::lock_guard<std::mutex> lk(data_mutex); inventory_data[uid][d.key] += d.cnt; }
+            parts.push_back("🦊 稻荷神額外戰利品：" + d.icon + " " + inari_item_name(d.key) + " ×" + std::to_string(d.cnt));
+        }
+    }
+    if (doubled > 0) parts.push_back("🎎 招財童子的寶珠：" + std::to_string(doubled) + " 項掉落物數量 ×2");
 
     std::string result;
     for (int i = 0; i < (int)parts.size(); i++) {

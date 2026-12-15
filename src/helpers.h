@@ -56,7 +56,7 @@ static const char* const DATA_FILES[] = {
     "adventure.json","announcement.json","auction.json","bank.json","bj_games.json",
     "bjstats.json","chips.json","dice_games.json","dicestats.json","dogbook.json",
     "equipped.json","euroulette_games.json","euroulette_multi_games.json","euroulette_stats.json",
-    "gacha_hero_pity.json","gacha_mystery_pity.json","gacha_pity.json","giveaways.json",
+    "gacha_hero_pity.json","gacha_inari_pity.json","gacha_mystery_pity.json","gacha_pity.json","giveaways.json",
     "guess_stats.json","hunt_clear.json","inventory.json",
     "maple_data.json",
     "maple_exp_event.json","maple_exp_personal.json","maple_drop_event.json","maple_wb_kill_log.json","blacklist.json","maple_wb_seen_drops.json","maple_faction_state.json","maple_raid_rooms.json","maple_wb_state.json",

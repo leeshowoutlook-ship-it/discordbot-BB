@@ -58,7 +58,11 @@ void handle_shop_button(const dpp::button_click_t& ev)
         } else if (cid.rfind("gacha_banner_star_", 0) == 0) {
             ev.reply(dpp::ir_update_message, make_gacha_banner_msg(uid, 1, dn, av));
         } else if (cid.rfind("gacha_banner_hero_", 0) == 0) {
-            ev.reply(dpp::ir_update_message, make_gacha_banner_msg(uid, 2, dn, av));
+            // 俠客之路已關閉：舊訊息上的按鈕還按得到，這裡擋掉（保底進度保留在 gacha_hero_pity.json）
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("🔒 俠客之路已關閉！").set_flags(dpp::m_ephemeral));
+        } else if (cid.rfind("gacha_banner_inari_", 0) == 0) {
+            ev.reply(dpp::ir_update_message, make_gacha_banner_msg(uid, 4, dn, av));
         } else if (cid.rfind("gacha_banner_mystery_", 0) == 0) {
             // 天選之子已關閉：舊訊息上的按鈕還按得到，這裡擋掉（保底進度保留在 gacha_mystery_pity.json）
             ev.reply(dpp::ir_channel_message_with_source,
@@ -115,7 +119,11 @@ void handle_shop_button(const dpp::button_click_t& ev)
             save_inventory();
             ev.reply(dpp::ir_update_message, make_gacha_result_msg(uid, pulls, 1, dn, av));
         } else if (cid.rfind("gacha_hero_", 0) == 0) {
-            std::string mid = cid.substr(11);
+            // 俠客之路已關閉：舊訊息上的按鈕不會扣款也不會抽卡
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("🔒 俠客之路已關閉！").set_flags(dpp::m_ephemeral));
+        } else if (cid.rfind("gacha_inari_", 0) == 0) {
+            std::string mid = cid.substr(12);
             size_t sep = mid.find('_');
             int count = std::stoi(mid.substr(0, sep));
             int cost = count * 200;
@@ -125,21 +133,21 @@ void handle_shop_button(const dpp::button_click_t& ev)
             }
             add_chips(uid, -(int64_t)cost);
             std::vector<const GachaItem*> pulls;
-            for (int i = 0; i < count; i++) pulls.push_back(&gacha_pull_hero());
+            for (int i = 0; i < count; i++) pulls.push_back(&gacha_pull_inari());
 
-            int hero_pity_after = 0; bool hero_pity_fired = false;
+            int inari_pity_after = 0; bool inari_pity_fired = false;
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
-                gacha_hero_pity_data[(uint64_t)uid] += count;
-                if (gacha_hero_pity_data[(uint64_t)uid] >= 200) {
-                    gacha_hero_pity_data[(uint64_t)uid] -= 200;
-                    hero_pity_fired = true;
+                gacha_inari_pity_data[(uint64_t)uid] += count;
+                if (gacha_inari_pity_data[(uint64_t)uid] >= 200) {
+                    gacha_inari_pity_data[(uint64_t)uid] -= 200;
+                    inari_pity_fired = true;
                 }
-                hero_pity_after = gacha_hero_pity_data[(uint64_t)uid];
+                inari_pity_after = gacha_inari_pity_data[(uint64_t)uid];
             }
-            if (hero_pity_fired) pulls.push_back(&gacha_pull_hero_ur_pity());
-            save_chips(); save_inventory(); save_gacha_hero_pity();
-            ev.reply(dpp::ir_update_message, make_gacha_result_msg(uid, pulls, 2, dn, av, hero_pity_after, hero_pity_fired));
+            if (inari_pity_fired) pulls.push_back(&gacha_pull_inari_ur_pity());
+            save_chips(); save_inventory(); save_gacha_inari_pity();
+            ev.reply(dpp::ir_update_message, make_gacha_result_msg(uid, pulls, 4, dn, av, inari_pity_after, inari_pity_fired));
         } else if (cid.rfind("gacha_mystery_", 0) == 0) {
             // 天選之子已關閉：舊訊息上的按鈕不會扣款也不會抽卡
             ev.reply(dpp::ir_channel_message_with_source,

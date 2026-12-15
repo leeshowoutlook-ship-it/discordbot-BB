@@ -298,12 +298,6 @@ inline constexpr uint64_t LIMITED_HOME_GUILD_ID = 1383364102826496000ULL;
 static bool is_home_guild_member(dpp::snowflake uid) {
     return guild_has_member(LIMITED_HOME_GUILD_ID, uid, true);
 }
-// 可以看「限定收藏」頁的人：本家伺服器成員＋特別指定的玩家（只影響顯示，不影響探險掉落）
-static bool can_view_limited_collection(dpp::snowflake uid) {
-    static const std::set<uint64_t> EXTRA_VIEWERS = { 457478323665240065ULL, 1036953796007448606ULL };
-    return EXTRA_VIEWERS.count((uint64_t)uid) > 0 || is_home_guild_member(uid);
-}
-
 // ─── Collectible selling（限定收藏品全球唯一，不可售出，只能 !交易）──────────────
 // 低級 1000／中級 2000／高級 3000。賣掉套組其中一件，該分級的套組加成就會失效。
 static const std::map<std::string,int64_t> COL_SELL_PRICE = {
@@ -596,25 +590,22 @@ static dpp::message make_collection_msg(dpp::snowflake uid,
                                          const std::string& dn = "",
                                          const std::string& av = "") {
     std::string uid_s = std::to_string((uint64_t)uid);
-    int normal_cnt = 0, limited_cnt = 0;
+    int normal_cnt = 0;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
         auto it = inventory_data.find(uid);
         if (it != inventory_data.end())
             for (auto& [k, cnt] : it->second)
                 if (k.rfind("col_", 0) == 0 && cnt > 0)
-                    (LIMITED_COL_ITEMS.count(k) ? limited_cnt : normal_cnt) += cnt;
+                    if (!LIMITED_COL_ITEMS.count(k)) normal_cnt += cnt;
     }
     std::string user_tag = dn.empty() ? uid_s : dn;
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x9B, 0x59, 0xB6));
-    bool home_member = can_view_limited_collection(uid);
     container.add_component_v2(v2_section(
         "## 📚 收藏\n"
-        "📗 **一般收藏**：各地區探險掉落的蒐藏品，未獲得者顯示 `????`。\n"
-        + std::string(home_member ? "⭐ **限定收藏**：全球唯一的限定品，可透過 `!交易` 轉讓。\n" : "") + "\n"
+        "📗 **一般收藏**：各地區探險掉落的蒐藏品，未獲得者顯示 `????`。\n\n"
         "目前持有　📗 一般：**" + std::to_string(normal_cnt) + "**"
-        + (home_member ? "　⭐ 限定：**" + std::to_string(limited_cnt) + "**" : std::string())
         + "\n\n-# 👤 " + user_tag, av));
 
     dpp::message msg;
@@ -625,9 +616,6 @@ static dpp::message make_collection_msg(dpp::snowflake uid,
     dpp::component row; row.set_type(dpp::cot_action_row);
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("📗 一般收藏").set_id("adv_col_normal_" + uid_s + "_1").set_style(dpp::cos_primary));
-    if (home_member)
-        row.add_component(dpp::component().set_type(dpp::cot_button)
-            .set_label("⭐ 限定收藏").set_id("adv_col_limited_" + uid_s).set_style(dpp::cos_primary));
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("💰 售出").set_id("adv_col_sell_" + uid_s).set_style(dpp::cos_danger));
     row.add_component(dpp::component().set_type(dpp::cot_button)
@@ -784,113 +772,6 @@ static const std::vector<std::pair<std::string,std::string>> LIMITED_ORDER = {
 static void add_limited_exclusions(std::set<std::string>& excluded) {
     for (auto& k : LIMITED_COL_ITEMS) excluded.insert(k);
     for (auto& [k, eff] : LIMITED_ORDER) excluded.insert(k);
-}
-
-static dpp::message make_limited_col_msg(dpp::snowflake uid,
-                                          const std::string& dn, const std::string& av, int page = 1) {
-    std::string uid_s = std::to_string((uint64_t)uid);
-    std::map<std::string,int> inv;
-    std::map<std::string,dpp::snowflake> holder;
-    std::map<std::string,int> capped_remaining; // 限量N份道具：剩餘可探索份數
-    {
-        std::lock_guard<std::mutex> lk(data_mutex);
-        auto it = inventory_data.find(uid); if (it != inventory_data.end()) inv = it->second;
-        for (auto& lk2 : LIMITED_COL_ITEMS) {
-            holder[lk2] = 0;
-            for (auto& [oid, oinv] : inventory_data) {
-                auto jt = oinv.find(lk2);
-                if (jt != oinv.end() && jt->second > 0) { holder[lk2] = oid; break; }
-            }
-        }
-        for (auto& [cap_key, rule] : LIMITED_MAX_COUNT) {
-            int64_t total = 0;
-            for (auto& [oid, oinv] : inventory_data) {
-                auto jt = oinv.find(cap_key);
-                if (jt != oinv.end()) total += jt->second;
-                if (!rule.crafted_key.empty()) {
-                    auto jt2 = oinv.find(rule.crafted_key);
-                    if (jt2 != oinv.end()) total += (int64_t)jt2->second * rule.craft_ratio;
-                }
-            }
-            capped_remaining[cap_key] = (int)std::max((int64_t)0, (int64_t)rule.cap - total);
-        }
-    }
-
-    const int PAGE_SIZE = 10;
-    int total_pages = std::max(1, (int)((LIMITED_ORDER.size() + PAGE_SIZE - 1) / PAGE_SIZE));
-    page = std::max(1, std::min(page, total_pages));
-    int start = (page - 1) * PAGE_SIZE;
-    int end = std::min((int)LIMITED_ORDER.size(), start + PAGE_SIZE);
-
-    std::string user_tag = dn.empty() ? uid_s : dn;
-    std::string desc = "## ⭐ 限定收藏\n限定收藏品全球稀有，可透過探險獲得，也可透過 `!交易` 轉讓。\n"
-                        "第 **" + std::to_string(page) + "/" + std::to_string(total_pages) + "** 頁\n\n";
-    for (int i = start; i < end; i++) {
-        auto& [key, effect] = LIMITED_ORDER[i];
-        auto* vi = find_virtual_item(key);
-        int owned = 0; auto oit = inv.find(key); if (oit != inv.end()) owned = oit->second;
-        std::string id_s = vi ? "**ID: " + std::to_string(vi->item_id) + "**" : key;
-        std::string name = vi ? vi->name : key;
-        if (owned > 0) {
-            std::string cnt_s = (owned > 1) ? " ×" + std::to_string(owned) : "";
-            desc += "✅ " + id_s + "　" + name + cnt_s + "\n　效果：" + effect + "\n\n";
-        } else if (key == "col_tj_transform_potion") {
-            // 華瑄的變身密藥：全球歷史累計上限100瓶（喝掉不釋出名額），用 g_tj_potion_granted 顯示
-            int granted; { std::lock_guard<std::mutex> lk2(data_mutex); granted = g_tj_potion_granted; }
-            int rem = std::max(0, 100 - granted);
-            if (rem > 0) {
-                desc += "🔓 " + id_s + "　" + name + "\n　效果：" + effect
-                      + "　（全球還剩 **" + std::to_string(rem) + "/100** 瓶可探索）\n\n";
-            } else {
-                desc += "🔒 " + id_s + "　" + name + "\n　效果：" + effect + "　（全球 100 瓶已全數出現）\n\n";
-            }
-        } else if (LIMITED_MAX_COUNT.count(key)) {
-            // 限量N份：顯示剩餘可探索數
-            int rem = capped_remaining.count(key) ? capped_remaining.at(key) : 0;
-            int cap = LIMITED_MAX_COUNT.at(key).cap;
-            if (rem > 0) {
-                desc += "🔓 " + id_s + "　" + name + "\n　效果：" + effect
-                      + "　（全球還剩 **" + std::to_string(rem) + "/" + std::to_string(cap) + "** 份可探索）\n\n";
-            } else {
-                desc += "🔒 " + id_s + "　" + name + "\n　效果：" + effect
-                      + "　（全球 " + std::to_string(cap) + " 份已全數出現）\n\n";
-            }
-        } else {
-            dpp::snowflake h = holder[key];
-            if (h != 0) {
-                desc += "🔒 " + id_s + "　" + name + "\n　效果：" + effect
-                      + "　（持有者：<@" + std::to_string((uint64_t)h) + ">）\n\n";
-            } else {
-                desc += "❓ " + id_s + "　" + name + "\n　效果：?????　（尚未被任何人發現）\n\n";
-            }
-        }
-    }
-    desc += "-# 👤 " + user_tag;
-
-    dpp::component container;
-    container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xF3, 0x9C, 0x12));
-    container.add_component_v2(v2_section(desc, av));
-
-    dpp::message msg;
-    msg.set_flags(dpp::m_using_components_v2);
-    msg.add_component_v2(container);
-
-    if (total_pages > 1) {
-        dpp::component pg_row; pg_row.set_type(dpp::cot_action_row);
-        pg_row.add_component(dpp::component().set_type(dpp::cot_button)
-            .set_label("◀").set_id("adv_col_limited_page_" + uid_s + "_" + std::to_string(page - 1))
-            .set_style(dpp::cos_secondary).set_disabled(page <= 1));
-        pg_row.add_component(dpp::component().set_type(dpp::cot_button)
-            .set_label("▶").set_id("adv_col_limited_page_" + uid_s + "_" + std::to_string(page + 1))
-            .set_style(dpp::cos_secondary).set_disabled(page >= total_pages));
-        msg.add_component_v2(pg_row);
-    }
-
-    dpp::component row; row.set_type(dpp::cot_action_row);
-    row.add_component(dpp::component().set_type(dpp::cot_button)
-        .set_label("↩ 返回").set_id("adv_collection_" + uid_s).set_style(dpp::cos_secondary));
-    msg.add_component_v2(row);
-    return msg;
 }
 
 // ─── Collection sell page ──────────────────────────────────────────────────────
@@ -1511,21 +1392,6 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         int page = 1;
         try { page = std::stoi(cid.substr(16 + uid_s.size())); } catch (...) {}
         ev.reply(dpp::ir_update_message, make_normal_col_msg(uid, dn, av, page)); return;
-    }
-    // 限定收藏只給本家伺服器成員看（舊按鈕也擋）
-    if (cid.rfind("adv_col_limited_", 0) == 0 && !can_view_limited_collection(uid)) {
-        ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 限定收藏只開放給本家伺服器的成員。").set_flags(dpp::m_ephemeral)); return;
-    }
-    // 限定收藏: adv_col_limited_<uid>
-    if (cid == "adv_col_limited_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_limited_col_msg(uid, dn, av)); return;
-    }
-    // 限定收藏翻頁: adv_col_limited_page_<uid>_<page>
-    if (cid.rfind("adv_col_limited_page_" + uid_s + "_", 0) == 0) {
-        int page = 1;
-        try { page = std::stoi(cid.substr(std::string("adv_col_limited_page_" + uid_s + "_").size())); } catch (...) {}
-        ev.reply(dpp::ir_update_message, make_limited_col_msg(uid, dn, av, page)); return;
     }
     // 收藏品售出頁: adv_col_sell_<uid>
     if (cid == "adv_col_sell_" + uid_s) {
