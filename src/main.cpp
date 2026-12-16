@@ -4,9 +4,12 @@
 #include <unistd.h>  // getpid()：非 Windows 平台的對應函式
 #define _getpid getpid
 #endif
-#include <fstream> // 記錄 slash command 註冊結果用（guild_bulk_command_create 本身沒有掛 callback 會靜默失敗）
+#include <fstream>
+#include <filesystem>
+#include <thread> // 記錄 slash command 註冊結果用（guild_bulk_command_create 本身沒有掛 callback 會靜默失敗）
 #include "helpers.h"
 #include "giveaway.h"
+#include "redpacket.h"
 #include "bjstats.h"
 // blackjack.h → moved to handlers_bj.cpp
 #include "dice.h"
@@ -968,6 +971,7 @@ static bool is_blacklisted(dpp::snowflake uid) { return g_blacklist.count((uint6
 // ─── main ─────────────────────────────────────────────────────────────────────
 
 int main(int argc, char* argv[]) {
+    std::remove("dcbot_old.exe"); // 上次 !更新 留下的舊執行檔（舊行程已結束才刪得掉，失敗就算了）
     // 全域只在這裡呼叫一次 srand()：整支程式沒有任何地方 seed 過 rand()，
     // 沒下這行的話每次重啟 rand() 都會從同一組固定序列開始跑，等於每次重啟後
     // 前面幾次抽獎/掉落/機率判定都是「可預期、會重複」的假隨機，不是真的隨機。
@@ -996,6 +1000,7 @@ int main(int argc, char* argv[]) {
     load_pet_data();
     load_inventory();
     load_giveaways();
+    load_red_packets();
     load_auction();
     load_equipped();
     load_hunt_clear();
@@ -1063,12 +1068,14 @@ int main(int argc, char* argv[]) {
                 "!掉落活動","！掉落活動","!擊殺紀錄","！擊殺紀錄",
                 "!抽獎","！抽獎",
                 "!猜數字",
-                "!妞妞","!數字炸彈",
+                "!妞妞","!數字炸彈","!發紅包",
             };
             for (auto& s : EXACT) if (content == s) return true;
             // Secret owner-only command
             if (content == "!偷看" && !cfg.notify_user_id.empty() &&
                 std::to_string(uid) == cfg.notify_user_id) return true;
+            // 擁有者限定：!更新（pull + 編譯 + 重開）
+            if (content == "!更新" && !cfg.notify_user_id.empty() && std::to_string(uid) == cfg.notify_user_id) return true;
             // 隱藏的擁有者指令：個人經驗倍率（其他人打這個指令完全沒有反應，訊息也不會被刪，看起來就像不存在）
             if ((content == "!個人經驗" || content == "！個人經驗" ||
                  content.rfind("!個人經驗 ", 0) == 0 || content.rfind("！個人經驗 ", 0) == 0) &&
@@ -1081,7 +1088,7 @@ int main(int argc, char* argv[]) {
                 "!經驗活動 ","！經驗活動 ",
                 "!掉落活動 ","！掉落活動 ","!擊殺紀錄 ","！擊殺紀錄 ",
                 "!抽獎 ","！抽獎 ",
-                "!妞妞 ","!數字炸彈 ",
+                "!妞妞 ","!數字炸彈 ","!發紅包 ",
             };
             for (auto& s : PREFIX) if (content.rfind(s, 0) == 0) return true;
             // standalone (no args)
@@ -1583,6 +1590,54 @@ int main(int argc, char* argv[]) {
                  ((content.rfind("!猜", 0) == 0 || content.rfind("！猜", 0) == 0)
                   && content.rfind("!猜拳", 0) != 0 && content.rfind("！猜拳", 0) != 0)) {
             handle_games_message(ev, content, uid, ch); return;
+        }
+        // !更新：擁有者限定。git pull（有衝突就放棄）→ 編譯 → 成功才結束，由看門狗重開新版
+        else if (content == "!更新") {
+            static std::atomic<bool> updating{false};
+            auto dm_owner = [&bot, uid](const std::string& t) { bot.direct_message_create(uid, dpp::message(t)); };
+#ifndef _WIN32
+            dm_owner("❌ 自動更新只支援 Windows（看門狗＋PowerShell 流程）。");
+#else
+            if (updating.exchange(true)) { dm_owner("⏳ 已經在更新中了。"); }
+            else {
+                dm_owner("🔄 開始更新：pull → 編譯（要幾分鐘，這段時間 bot 照常運作）…");
+                std::thread([&bot, dm_owner]() {
+                    namespace fs = std::filesystem;
+                    fs::path root = fs::current_path().parent_path().parent_path(); // cwd = <repo>\build\Release
+                    std::string cmd = "powershell -NoProfile -ExecutionPolicy Bypass -File \"" + (root / "update_bot.ps1").string()
+                                    + "\" -Root \"" + root.string() + "\" > update_log.txt 2>&1";
+                    int rc = std::system(("\"" + cmd + "\"").c_str());
+                    std::string log;
+                    { std::ifstream f("update_log.txt"); std::stringstream ss; ss << f.rdbuf(); log = ss.str(); }
+                    if (log.size() > 1500) log = "…" + log.substr(log.size() - 1500);
+                    if (rc == 0) {
+                        dm_owner("✅ 更新完成，bot 即將重開（約 15 秒）。\n```\n" + log + "\n```");
+                        std::this_thread::sleep_for(std::chrono::seconds(3));
+                        std::_Exit(0);
+                    }
+                    std::string why = rc == 2 ? "ℹ️ 沒有新版本。" : rc == 3 ? "❌ 編譯失敗，已還原舊版，bot 沒有重開。" : "❌ 沒有更新（pull 失敗／有衝突／本機有未提交修改）。";
+                    dm_owner(why + "\n```\n" + log + "\n```");
+                    updating = false;
+                }).detach();
+            }
+#endif
+        }
+        // !發紅包 籌碼 [秒數]
+        else if (content == "!發紅包" || content.rfind("!發紅包 ", 0) == 0) {
+            int64_t amt = 0, secs = 30;
+            { std::istringstream is(content.substr(std::string("!發紅包").size())); is >> amt; int64_t s2; if (is >> s2) secs = s2; }
+            dpp::message m;
+            RedPacket rp;
+            std::string err = amt <= 0 ? "用法：`!發紅包 籌碼 秒數`  例：`!發紅包 1000 30`（秒數可省略，預設 30，範圍 5～600）"
+                                       : create_red_packet(uid, ch, amt, secs, rp);
+            if (!err.empty()) { m.set_content(err); m.channel_id = ch; bot.message_create(m); }
+            else {
+                dpp::message rm = make_red_packet_msg(rp, false); rm.channel_id = ch;
+                uint64_t rid = rp.id;
+                bot.message_create(rm, [rid, ch](const dpp::confirmation_callback_t& cb) {
+                    if (!cb.is_error()) red_packet_set_msg(rid, std::get<dpp::message>(cb.value).id, ch);
+                });
+            }
         }
         // !轉帳 @mention <碼>
         else if (content.rfind("!轉帳", 0) == 0 && content.size() > 7) {
@@ -3140,6 +3195,21 @@ int main(int argc, char* argv[]) {
                 g_bot->direct_message_create(done.uid, dpp::message(text));
             }
         }
+        // ── 紅包：搶 ──────────────────────────────────────────────────────────
+        else if (cid.rfind("redpacket_", 0) == 0 && cid != "redpacket_ended") {
+            uint64_t rid = std::stoull(cid.substr(10));
+            bool ok; int64_t got; RedPacket snap;
+            std::string err = claim_red_packet(rid, uid, ok, got, snap);
+            if (!ok) {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message(err).set_flags(dpp::m_ephemeral));
+            } else {
+                if (!snap.msg_id) red_packet_set_msg(rid, ev.command.message_id, ev.command.channel_id);
+                dpp::message upd = make_red_packet_msg(snap, false);
+                ev.reply(dpp::ir_update_message, upd);
+                ev.follow_up(dpp::message("🧧 你搶到了 **" + std::to_string(got) + "** 碼！").set_flags(dpp::m_ephemeral));
+                if (snap.remaining <= 0) end_red_packet(*g_bot, rid);
+            }
+        }
         // ── 抽獎：加入 ────────────────────────────────────────────────────────
         else if (cid.rfind("giveaway_join_", 0) == 0 || cid.rfind("giveaway_leave_", 0) == 0) {
             bool is_join = cid.rfind("giveaway_join_", 0) == 0;
@@ -4214,6 +4284,22 @@ int main(int argc, char* argv[]) {
             e.set_description("🍀  本次幸運頻道是 **頻道 " + std::to_string(lucky) + "**！");
             ev.reply(dpp::ir_channel_message_with_source, dpp::message().add_embed(e));
         }
+        else if (cmd_name == "發紅包" || cmd_name == "redpacket") {
+            int64_t amt = std::get<int64_t>(ev.get_parameter("籌碼"));
+            auto sp = ev.get_parameter("秒數");
+            int64_t secs = sp.index() == 0 ? 30 : std::get<int64_t>(sp);
+            RedPacket rp;
+            std::string err = create_red_packet(uid, ch, amt, secs, rp);
+            if (!err.empty()) {
+                ev.reply(dpp::ir_channel_message_with_source, dpp::message(err).set_flags(dpp::m_ephemeral));
+            } else {
+                ev.reply(dpp::ir_channel_message_with_source, make_red_packet_msg(rp, false));
+                uint64_t rid = rp.id;
+                ev.get_original_response([rid, ch](const dpp::confirmation_callback_t& cb) {
+                    if (!cb.is_error()) red_packet_set_msg(rid, std::get<dpp::message>(cb.value).id, ch);
+                });
+            }
+        }
         else if (cmd_name == "轉帳" || cmd_name == "transfer") {
             dpp::snowflake to_uid = std::get<dpp::snowflake>(ev.get_parameter("對象"));
             int64_t amount        = std::get<int64_t>(ev.get_parameter("金額"));
@@ -4755,6 +4841,12 @@ int main(int argc, char* argv[]) {
                     .add_option(dpp::command_option(dpp::co_integer, "入場費", "每人入場費（不填＝0，純娛樂）", false).set_min_value(0)),
                 dpp::slashcommand("numberbomb", "Party game: guess numbers, avoid the bomb", bot.me.id)
                     .add_option(dpp::command_option(dpp::co_integer, "入場費", "Entry fee per player (default 0)", false).set_min_value(0)),
+                dpp::slashcommand("發紅包", "發紅包給大家搶（從你的籌碼扣）", bot.me.id)
+                    .add_option(dpp::command_option(dpp::co_integer, "籌碼", "紅包總碼數（至少 10）", true).set_min_value(10))
+                    .add_option(dpp::command_option(dpp::co_integer, "秒數", "幾秒後結束（5～600，預設 30）", false).set_min_value(5).set_max_value(600)),
+                dpp::slashcommand("redpacket", "Send a red packet for others to grab", bot.me.id)
+                    .add_option(dpp::command_option(dpp::co_integer, "籌碼", "Total chips (min 10)", true).set_min_value(10))
+                    .add_option(dpp::command_option(dpp::co_integer, "秒數", "Seconds until it closes (5-600, default 30)", false).set_min_value(5).set_max_value(600)),
                 giveaway_cmd, giveaway_en,
                 bj, warn_cmd, lucky, transfer, dice_cmd, shoot_cmd, shoot_en,
                 rocket_cmd, rocket_en, scratch_cmd, scratch_en,
@@ -4867,6 +4959,7 @@ int main(int argc, char* argv[]) {
         bot.start_timer([&bot](dpp::timer) { refresh_all_guild_members(bot); }, 600);
         nb_resume_all(); // 數字炸彈：重開後把回合計時器／大廳逾時掛回去
         bot.start_timer([&bot](dpp::timer) { check_giveaways(bot); save_giveaways(); }, 30);
+        bot.start_timer([&bot](dpp::timer) { check_red_packets(bot); }, 3); // 紅包到時結算（重開後也由這裡接手）
         bot.start_timer([](dpp::timer)     { apply_daily_interest(); }, 300); // 每 5 分鐘檢查是否跨日
         start_stock_price_timer(); // 開機立即抓一次股價，之後每 5 分鐘更新
         fprintf(stderr, "[STARTUP] after start_stock_price_timer\n"); fflush(stderr);
