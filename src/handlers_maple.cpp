@@ -343,6 +343,13 @@ bool mv_item_info(int id, std::string& key_out, std::string& name_out) {
     }
     return false;
 }
+std::string mv_item_category(const std::string& key) {
+    if (maple_find_scroll(key)) return "scroll";
+    if (maple_find_box(key)) return "item";
+    if (!maple_skill_book_item_target(key).first.empty()) return "book";
+    if (const MapleItemDef* it = maple_find_item(key)) return it->slot == "material" ? "other" : "eq"; // 養成的雜物／材料（方塊濃縮液、象徵、膠囊等）歸「其他」
+    return "";
+}
 bool mv_is_item_key(const std::string& key) {
     if (maple_find_scroll(key)) return true;
     if (maple_find_box(key)) return true;

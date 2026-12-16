@@ -79,6 +79,8 @@ std::string maple_admin_give_exp(dpp::snowflake uid, int64_t amount);
 // mv_ = Maple Valley。用於讓 !交易／/交易 支援楓之谷卷軸、裝備與瘋幣。
 bool    mv_item_info(int id, std::string& key_out, std::string& name_out); // true=此ID是楓之谷卷軸或裝備
 bool    mv_is_item_key(const std::string& key);
+// 拍賣行分類用：養成道具屬於哪一類（scroll／book／eq／item／other），不是養成道具回傳空字串
+std::string mv_item_category(const std::string& key);
 bool    mv_has_item(dpp::snowflake uid, const std::string& key, int64_t qty); // 內部自行加鎖
 int64_t mv_get_coins(dpp::snowflake uid);                                     // 內部自行加鎖
 // 以下需在呼叫前持有 data_mutex：

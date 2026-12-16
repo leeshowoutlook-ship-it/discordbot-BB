@@ -364,7 +364,7 @@ static dpp::message make_auction_home_msg(dpp::snowflake uid) {
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("🙋 求售").set_id("auction_buy_" + uid_s).set_style(dpp::cos_primary));
     row.add_component(dpp::component().set_type(dpp::cot_button)
-        .set_label("🔍 逛拍").set_id("auction_browse_" + uid_s + "_0").set_style(dpp::cos_secondary));
+        .set_label("🔍 逛拍").set_id("auction_browse_" + uid_s + "_all_all_0").set_style(dpp::cos_secondary));
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("📋 查看自己訂單").set_id("auction_myorders_" + uid_s + "_0").set_style(dpp::cos_secondary));
     msg.add_component_v2(row);
@@ -437,12 +437,59 @@ static dpp::message make_auction_myorders_msg(dpp::snowflake uid, int page) {
     return msg;
 }
 
+// ─── 逛拍：分類／種類篩選 ───────────────────────────────────────────────────────
+// 分類只在顯示時依 item_key 判斷，不存進訂單，所以舊訂單也有分類。id 不可含底線（會塞進 custom_id）。
+struct AuctionCat { const char* id; const char* label; };
+static const std::vector<AuctionCat> AUCTION_CATS = {
+    {"all",    "🔍 全部"},
+    {"eq",     "🛡️ 養成裝備"},
+    {"scroll", "📜 卷軸"},
+    {"book",   "📕 技能書"},
+    {"pet",    "⚔️ 轉蛋裝備／寶珠"},
+    {"mat",    "💎 碎片／星星"},
+    {"col",    "📚 收藏品"},
+    {"item",   "🧪 一般道具"},
+    {"other",  "📦 其他"},
+};
+static std::string auction_category(const AuctionListing& a) {
+    if (a.has_enh) return "eq";
+    const std::string& k = a.item_key;
+    { std::string mc = mv_item_category(k); if (!mc.empty()) return mc; }
+    if (find_gacha_item(k)) return "pet";
+    if (k.rfind("col_", 0) == 0) return "col";
+    if (k.find("shard") != std::string::npos || k == "oracle_fragment" || k == "star_unknown") return "mat";
+    if (find_virtual_item(k)) return "item";
+    return "other";
+}
+// 每個玩家上次逛拍選的篩選（只是介面狀態，重開機回到「全部」，不需要存檔）。從詳情頁「返回逛拍」時沿用。
+struct AuctionBrowseFilter { std::string cat = "all"; std::string kind = "all"; }; // kind: all／sell／buy
+static std::map<dpp::snowflake, AuctionBrowseFilter> auction_browse_filters;
+static AuctionBrowseFilter auction_get_filter(dpp::snowflake uid) {
+    std::lock_guard<std::mutex> lk(data_mutex);
+    auto it = auction_browse_filters.find(uid);
+    return it == auction_browse_filters.end() ? AuctionBrowseFilter{} : it->second;
+}
+static void auction_set_filter(dpp::snowflake uid, const std::string& cat, const std::string& kind) {
+    bool cat_ok = false;
+    for (auto& c : AUCTION_CATS) if (cat == c.id) cat_ok = true;
+    std::lock_guard<std::mutex> lk(data_mutex);
+    auto& f = auction_browse_filters[uid];
+    f.cat  = cat_ok ? cat : "all";
+    f.kind = (kind == "sell" || kind == "buy") ? kind : "all";
+}
+
 static dpp::message make_auction_browse_msg(dpp::snowflake uid, int page) {
     std::string uid_s = std::to_string((uint64_t)uid);
+    AuctionBrowseFilter flt = auction_get_filter(uid);
     std::vector<AuctionListing> all;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
-        for (auto& [id, a] : auction_listings) all.push_back(a);
+        for (auto& [id, a] : auction_listings) {
+            if (flt.kind == "sell" && a.is_buy) continue;
+            if (flt.kind == "buy"  && !a.is_buy) continue;
+            if (flt.cat != "all" && auction_category(a) != flt.cat) continue;
+            all.push_back(a);
+        }
     }
     std::sort(all.begin(), all.end(), [](const AuctionListing& a, const AuctionListing& b) { return a.id > b.id; });
     int total = (int)all.size();
@@ -452,19 +499,26 @@ static dpp::message make_auction_browse_msg(dpp::snowflake uid, int page) {
     int start = page * AUCTION_PAGE_SIZE;
     int end   = std::min(start + AUCTION_PAGE_SIZE, total);
 
+    std::string cat_label = "全部";
+    for (auto& c : AUCTION_CATS) if (flt.cat == c.id) cat_label = c.label;
+    std::string kind_label = flt.kind == "sell" ? "💰 只看掛售" : flt.kind == "buy" ? "🙋 只看求售" : "掛售＋求售";
+
     dpp::message msg;
     msg.set_flags(dpp::m_using_components_v2);
 
     dpp::component container;
     container.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xF1, 0xC4, 0x0F));
     container.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
-        .set_content("## 🔍 逛拍（" + std::to_string(page + 1) + "/" + std::to_string(pages) + "）\n共 "
-                     + std::to_string(total) + " 筆刊登中"));
+        .set_content("## 🔍 逛拍（" + std::to_string(page + 1) + "/" + std::to_string(pages) + "）\n"
+                     + "分類：**" + cat_label + "**　顯示：**" + kind_label + "**　共 " + std::to_string(total) + " 筆刊登中"));
     container.add_component_v2(dpp::component().set_type(dpp::cot_separator)
         .set_spacing(dpp::sep_small).set_divider(true));
 
     if (total == 0) {
-        container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content("目前沒有人刊登，去掛售/求售第一筆吧！"));
+        bool filtered = flt.cat != "all" || flt.kind != "all";
+        container.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
+            .set_content(filtered ? "這個分類目前沒有刊登，換個分類看看，或去掛售/求售第一筆吧！"
+                                  : "目前沒有人刊登，去掛售/求售第一筆吧！"));
     }
     for (int i = start; i < end; i++) {
         auto& a = all[i];
@@ -484,13 +538,29 @@ static dpp::message make_auction_browse_msg(dpp::snowflake uid, int page) {
     }
     msg.add_component_v2(container);
 
+    // 分類下拉選單（選了之後回到第 1 頁，種類沿用目前的設定）
+    dpp::component sel_row; sel_row.set_type(dpp::cot_action_row);
+    dpp::component sel;
+    sel.set_type(dpp::cot_selectmenu).set_id("auction_cat_" + uid_s).set_placeholder("選擇分類");
+    for (auto& c : AUCTION_CATS)
+        sel.add_select_option(dpp::select_option(c.label, c.id).set_default(flt.cat == c.id));
+    sel_row.add_component(sel);
+    msg.add_component_v2(sel_row);
+
+    // 篩選種類（全部→只看掛售→只看求售→全部）＋翻頁
+    std::string next_kind = flt.kind == "all" ? "sell" : flt.kind == "sell" ? "buy" : "all";
+    auto bid = [&](const std::string& cat, const std::string& kind, int pg) {
+        return "auction_browse_" + uid_s + "_" + cat + "_" + kind + "_" + std::to_string(pg);
+    };
     dpp::component nav; nav.set_type(dpp::cot_action_row);
     nav.add_component(dpp::component().set_type(dpp::cot_button)
-        .set_label("◀ 上一頁").set_id("auction_browse_" + uid_s + "_" + std::to_string(page - 1))
+        .set_label("◀ 上一頁").set_id(bid(flt.cat, flt.kind, page - 1))
         .set_style(dpp::cos_secondary).set_disabled(page <= 0));
     nav.add_component(dpp::component().set_type(dpp::cot_button)
-        .set_label("▶ 下一頁").set_id("auction_browse_" + uid_s + "_" + std::to_string(page + 1))
+        .set_label("▶ 下一頁").set_id(bid(flt.cat, flt.kind, page + 1))
         .set_style(dpp::cos_secondary).set_disabled(page >= pages - 1));
+    nav.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("🔀 " + kind_label).set_id(bid(flt.cat, next_kind, 0)).set_style(dpp::cos_primary));
     nav.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("↩ 返回").set_id("auction_home_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(nav);
@@ -2930,16 +3000,21 @@ int main(int argc, char* argv[]) {
             ev.dialog(modal);
         }
         else if (cid.rfind("auction_browse_", 0) == 0) {
+            // 格式：auction_browse_<uid>_<頁>（舊格式，沿用上次的篩選）
+            //   或 auction_browse_<uid>_<分類>_<種類>_<頁>（帶篩選）
             std::string rest = cid.substr(std::string("auction_browse_").size());
-            size_t sep = rest.rfind('_');
-            if (sep == std::string::npos) return;
-            dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+            std::vector<std::string> tok;
+            { std::string t; for (char ch : rest) { if (ch == '_') { tok.push_back(t); t.clear(); } else t += ch; } tok.push_back(t); }
+            if (tok.size() != 2 && tok.size() != 4) return;
+            dpp::snowflake owner(0);
+            try { owner = dpp::snowflake(std::stoull(tok[0])); } catch (...) { return; }
             int page = 0;
-            try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {}
+            try { page = std::stoi(tok.back()); } catch (...) {}
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
                     dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
             }
+            if (tok.size() == 4) auction_set_filter(uid, tok[1], tok[2]);
             ev.reply(dpp::ir_update_message, make_auction_browse_msg(uid, page));
         }
         else if (cid.rfind("auction_myorders_", 0) == 0) {
@@ -3717,6 +3792,18 @@ int main(int argc, char* argv[]) {
                 return;
             }
             ev.reply(dpp::ir_update_message, make_itemdex_cat_msg(uid, ev.values[0]));
+        }
+        else if (cid.rfind("auction_cat_", 0) == 0) {
+            if (ev.values.empty()) return;
+            dpp::snowflake bu(0);
+            try { bu = dpp::snowflake(std::stoull(cid.substr(std::string("auction_cat_").size()))); } catch (...) { return; }
+            if (uid != bu) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+            }
+            AuctionBrowseFilter cur = auction_get_filter(uid);
+            auction_set_filter(uid, ev.values[0], cur.kind);
+            ev.reply(dpp::ir_update_message, make_auction_browse_msg(uid, 0));
         }
         else if (cid.rfind("equipdex_set_", 0) == 0) {
             if (ev.values.empty()) return;
