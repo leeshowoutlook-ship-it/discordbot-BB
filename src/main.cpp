@@ -37,6 +37,7 @@
 #include "rps.h"
 #include "enhance.h"
 #include "stock.h"
+#include "stockroom.h"
 #include "announcement.h"
 #include "devmsg.h"
 #include "itemsearch.h"
@@ -617,6 +618,13 @@ static dpp::message make_auction_detail_msg(dpp::snowflake uid, uint64_t listing
     if (mine) {
         row.add_component(dpp::component().set_type(dpp::cot_button)
             .set_label("🗑️ 取消這筆訂單").set_id("auction_cancel_" + uid_s + "_" + std::to_string(a.id)).set_style(dpp::cos_danger));
+        // 刊登完可以直接再掛一筆，不用回主選單
+        if (a.is_buy)
+            row.add_component(dpp::component().set_type(dpp::cot_button)
+                .set_label("➕ 新增求售").set_id("auction_buy_" + uid_s).set_style(dpp::cos_primary));
+        else
+            row.add_component(dpp::component().set_type(dpp::cot_button)
+                .set_label("➕ 新增掛售").set_id("auction_sell_" + uid_s).set_style(dpp::cos_success));
     } else {
         row.add_component(dpp::component().set_type(dpp::cot_button)
             .set_label("✅ 確定成交").set_id("auction_accept_" + uid_s + "_" + std::to_string(a.id)).set_style(dpp::cos_success));
@@ -882,7 +890,7 @@ static int admin_kill_channel(dpp::snowflake ch) {
             if (it->second.channel_id == ch) { it = rocket_games.erase(it); n++; } else ++it;
         }
         for (auto it = scratch_games.begin(); it != scratch_games.end(); ) {
-            if (it->second.channel_id == ch) { it = scratch_games.erase(it); n++; touched_scratch = true; } else ++it;
+            if (it->second.channel_id == ch) { chip_data[it->first].chips += it->second.charged; it = scratch_games.erase(it); n++; touched_scratch = true; } else ++it;
         }
         for (auto it = guess_games.begin(); it != guess_games.end(); ) {
             if (it->second.channel_id == ch) { it = guess_games.erase(it); n++; } else ++it;
@@ -900,7 +908,7 @@ static int admin_kill_channel(dpp::snowflake ch) {
         }
     }
     for (auto t : timers) g_bot->stop_timer(t);
-    if (touched_scratch) save_scratch_games();
+    if (touched_scratch) { save_scratch_games(); save_chips(); }
     return n;
 }
 
@@ -926,6 +934,7 @@ static int admin_kill_everything() {
         n += (int)dice_games.size(); dice_games.clear(); user_dice.clear();
         n += (int)shoot_games.size(); shoot_games.clear();
         n += (int)rocket_games.size(); rocket_games.clear();
+        for (auto& [suid, sg] : scratch_games) chip_data[suid].chips += sg.charged; // 退回已先扣的押注
         n += (int)scratch_games.size(); scratch_games.clear();
         n += (int)guess_games.size(); guess_games.clear();
         n += (int)rps_games.size(); rps_games.clear();
@@ -936,6 +945,7 @@ static int admin_kill_everything() {
     }
     for (auto t : timers) g_bot->stop_timer(t);
     save_scratch_games(); // 刮刮樂有落地存檔，清空後要記得存檔
+    save_chips();         // 刮刮樂押注已退回
     return n;
 }
 
@@ -1069,6 +1079,7 @@ int main(int argc, char* argv[]) {
                 "!抽獎","！抽獎",
                 "!猜數字",
                 "!妞妞","!數字炸彈","!發紅包",
+                "!股票房",
             };
             for (auto& s : EXACT) if (content == s) return true;
             // Secret owner-only command
@@ -1128,6 +1139,16 @@ int main(int argc, char* argv[]) {
             dpp::message m = make_wallet_home_msg(uid);
             m.channel_id = ch;
             bot.message_create(m);
+        }
+        else if (content == "!股票房") {
+            dpp::message m = make_stockroom_page(0);
+            m.channel_id = ch;
+            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+                if (!cb.is_error()) {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    msg_owner[std::get<dpp::message>(cb.value).id] = uid;
+                }
+            });
         }
         else if (content == "!富豪榜") {
             dpp::message m = handle_leaderboard(0, 0, ev.msg.guild_id);
@@ -2149,8 +2170,7 @@ int main(int argc, char* argv[]) {
                 notice = "已中斷火箭升空";
             } else if (cid.rfind("adminkill_scratch_", 0) == 0) {
                 target = dpp::snowflake(std::stoull(cid.substr(std::string("adminkill_scratch_").size())));
-                { std::lock_guard<std::mutex> lk(data_mutex); scratch_games.erase(target); }
-                save_scratch_games(); // 刮刮樂有落地存檔，清掉要記得存檔
+                sk_cancel_refund(target); // 退回已先扣的押注並存檔
                 notice = "已中斷刮刮樂";
             } else if (cid.rfind("adminkill_guess_", 0) == 0) {
                 target = dpp::snowflake(std::stoull(cid.substr(std::string("adminkill_guess_").size())));
@@ -2275,6 +2295,14 @@ int main(int argc, char* argv[]) {
             ev.reply(dpp::ir_update_message, m);
         }
         // ── 富豪榜翻頁 ────────────────────────────────────────────────────────
+        else if (cid.rfind("sr_p_", 0) == 0 || cid.rfind("sr_d_", 0) == 0) {
+            if (!page_is_mine(ev.command.message_id, uid)) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    dpp::message("❌ 這不是你的頁面！自己打 !股票房 開一個吧").set_flags(dpp::m_ephemeral)); return;
+            }
+            dpp::message m;
+            if (stockroom_button(cid, m)) ev.reply(dpp::ir_update_message, m);
+        }
         else if (cid.rfind("lb_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
@@ -3374,8 +3402,7 @@ int main(int argc, char* argv[]) {
                 } else if (chip_data[modal_uid].chips < amount) {
                     notice = "❌ 錢包餘額不足！";
                 } else {
-                    // 初始化 daily_min（若尚未設定）
-                    if (bd.daily_min == 0) bd.daily_min = bd.deposited;
+                    // daily_min 是「今天最低存款」，0 也是合法值（今天曾經是 0），不能拿 0 當成未初始化
                     if (bd.last_interest_day == 0) bd.last_interest_day = utc8_day_number();
                     chip_data[modal_uid].chips -= amount;
                     bd.deposited += amount;
@@ -3421,8 +3448,6 @@ int main(int argc, char* argv[]) {
                     if (amount <= 0 || amount > dep_total) {
                         notice = "❌ 金額無效！存款餘額為 " + std::to_string(dep_total) + " 碼。";
                     } else {
-                        // 初始化 daily_min（若尚未設定）
-                        if (bd.daily_min == 0) bd.daily_min = bd.deposited;
                         chip_data[modal_uid].chips += amount;
                         bd.deposited -= amount;
                         // 提款降低餘額，更新 daily_min
@@ -4156,6 +4181,15 @@ int main(int argc, char* argv[]) {
         else if (cmd_name == "錢包" || cmd_name == "wallet") {
             ev.reply(dpp::ir_channel_message_with_source, make_wallet_home_msg(uid));
         }
+        else if (cmd_name == "股票房" || cmd_name == "stockroom") {
+            ev.reply(dpp::ir_channel_message_with_source, make_stockroom_page(0));
+            ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
+                if (!cb.is_error()) {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    msg_owner[std::get<dpp::message>(cb.value).id] = uid;
+                }
+            });
+        }
         else if (cmd_name == "富豪榜" || cmd_name == "leaderboard") {
             ev.reply(dpp::ir_channel_message_with_source, handle_leaderboard(0, 0, ev.command.guild_id));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
@@ -4792,6 +4826,8 @@ int main(int argc, char* argv[]) {
                 dpp::slashcommand("shop",      "Open the shop",                 bot.me.id),
                 dpp::slashcommand("wallet",    "Check your chip balance",       bot.me.id),
                 dpp::slashcommand("leaderboard","View chip leaderboard",        bot.me.id),
+                dpp::slashcommand("股票房",    "60 隻當沖鼠模擬：狀態、策略與買賣明細", bot.me.id),
+                dpp::slashcommand("stockroom", "60 day-trading hamsters: status, strategies, trades", bot.me.id),
                 dpp::slashcommand("lossboard", "View loss leaderboard",         bot.me.id),
                 dpp::slashcommand("claim",     "Claim hourly 500 chips",        bot.me.id),
                 dpp::slashcommand("weekly",    "Claim weekly 2000 chips",       bot.me.id),

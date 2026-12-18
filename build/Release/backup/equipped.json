@@ -10,7 +10,7 @@
   "1036953796007448606": {
     "clothes": "EQ_C_D_UR",
     "glove": "EQ_G_D_UR",
-    "orb": "EQ_K_WARGOD_TRUE",
+    "orb": "EQ_K_SPEED_TRUE",
     "ring": "",
     "shoes": "EQ_S_D_UR",
     "weapon": "EQ_W_D_UR"
@@ -64,12 +64,12 @@
     "weapon": "EQ_W_C_UR"
   },
   "1370580104350138414": {
-    "clothes": "EQ_C_A_UR",
-    "glove": "EQ_G_A_UR",
-    "orb": "EQ_K_VIKING",
+    "clothes": "EQ_C_F_UR",
+    "glove": "EQ_G_F_UR",
+    "orb": "EQ_K_INARI",
     "ring": "",
-    "shoes": "EQ_S_A_UR",
-    "weapon": "EQ_W_A_UR"
+    "shoes": "EQ_S_F_UR",
+    "weapon": "EQ_W_F_UR"
   },
   "1376473181724082227": {
     "clothes": "EQ_C_C_UR",
@@ -90,7 +90,7 @@
   "1387417573100093493": {
     "clothes": "EQ_C_C_UR",
     "glove": "EQ_G_C_UR",
-    "orb": "EQ_K_WARGOD",
+    "orb": "EQ_K_SPEED_TRUE",
     "ring": "EQ_R_CLOCK",
     "shoes": "EQ_S_C_UR",
     "weapon": "EQ_W_C_UR"
@@ -112,12 +112,12 @@
     "weapon": "EQ_W_C_UR"
   },
   "1398267435622203505": {
-    "clothes": "EQ_C_B_UR",
-    "glove": "EQ_G_C_UR",
-    "orb": "",
+    "clothes": "EQ_C_F_UR",
+    "glove": "EQ_G_F_UR",
+    "orb": "EQ_K_INARI",
     "ring": "",
-    "shoes": "EQ_S_A_SR",
-    "weapon": "EQ_W_A_SR"
+    "shoes": "EQ_S_F_UR",
+    "weapon": "EQ_W_F_UR"
   },
   "1420806787535474840": {
     "clothes": "EQ_C_C_SR",
@@ -152,12 +152,12 @@
     "weapon": "EQ_W_B_UR"
   },
   "335959081984720896": {
-    "clothes": "EQ_C_B_UR",
-    "glove": "EQ_G_B_UR",
-    "orb": "EQ_K_SPEED",
+    "clothes": "EQ_C_F_UR",
+    "glove": "EQ_G_F_UR",
+    "orb": "EQ_K_INARI",
     "ring": "",
-    "shoes": "EQ_S_B_UR",
-    "weapon": "EQ_W_B_UR"
+    "shoes": "EQ_S_F_UR",
+    "weapon": "EQ_W_F_UR"
   },
   "353567910285017090": {
     "clothes": "EQ_C_A_UR",
@@ -192,12 +192,12 @@
     "weapon": "EQ_W_D_UR"
   },
   "439624259589898250": {
-    "clothes": "EQ_C_B_UR",
-    "glove": "EQ_G_B_UR",
-    "orb": "EQ_K_WARGOD",
+    "clothes": "EQ_C_F_UR",
+    "glove": "EQ_G_F_UR",
+    "orb": "EQ_K_INARI",
     "ring": "",
-    "shoes": "EQ_S_B_UR",
-    "weapon": "EQ_W_B_UR"
+    "shoes": "EQ_S_F_UR",
+    "weapon": "EQ_W_F_UR"
   },
   "457478323665240065": {
     "clothes": "EQ_C_B_UR",
@@ -344,12 +344,12 @@
     "weapon": "EQ_W_C_UR"
   },
   "723170866892111984": {
-    "clothes": "EQ_C_C_UR",
-    "glove": "EQ_G_C_UR",
-    "orb": "EQ_K_SPEED",
+    "clothes": "EQ_C_F_UR",
+    "glove": "EQ_G_F_UR",
+    "orb": "EQ_K_INARI",
     "ring": "",
-    "shoes": "EQ_S_C_UR",
-    "weapon": "EQ_W_C_UR"
+    "shoes": "EQ_S_F_UR",
+    "weapon": "EQ_W_F_UR"
   },
   "724983832788598805": {
     "clothes": "EQ_C_A_UR",
@@ -360,12 +360,12 @@
     "weapon": "EQ_W_A_UR"
   },
   "741919638505652226": {
-    "clothes": "EQ_C_C_UR",
-    "glove": "EQ_G_C_UR",
-    "orb": "EQ_K_WARGOD",
+    "clothes": "EQ_C_F_UR",
+    "glove": "EQ_G_F_UR",
+    "orb": "EQ_K_WARGOD_TRUE",
     "ring": "",
-    "shoes": "EQ_S_C_UR",
-    "weapon": "EQ_W_C_UR"
+    "shoes": "EQ_S_F_UR",
+    "weapon": "EQ_W_F_UR"
   },
   "811232678590152790": {
     "clothes": "EQ_C_B_UR",
@@ -384,12 +384,12 @@
     "weapon": "EQ_W_C_UR"
   },
   "843071419671904308": {
-    "clothes": "EQ_C_E_UR",
-    "glove": "EQ_G_E_UR",
-    "orb": "EQ_K_HEROHEART_TRUE",
+    "clothes": "EQ_C_F_UR",
+    "glove": "EQ_G_F_UR",
+    "orb": "EQ_K_WARGOD",
     "ring": "",
-    "shoes": "EQ_S_E_UR",
-    "weapon": "EQ_W_E_UR"
+    "shoes": "EQ_S_F_UR",
+    "weapon": "EQ_W_F_UR"
   },
   "850359830404661258": {
     "clothes": "EQ_C_E_UR",

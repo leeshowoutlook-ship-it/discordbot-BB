@@ -338,26 +338,47 @@ void handle_pet_button(const dpp::button_click_t& ev)
             }
             {
                 std::string sid = std::to_string((uint64_t)uid);
+                int max_n = 0;
+                {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    auto pi = pet_data.find(uid);
+                    if (pi != pet_data.end()) max_n = pi->second.exp / 50;
+                }
+                if (max_n < 1) max_n = 1; // 經驗不足時按下去會顯示不足的訊息
                 dpp::message cm; cm.set_flags(dpp::m_using_components_v2 | dpp::m_ephemeral);
                 dpp::component ct; ct.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xF1, 0xC4, 0x0F));
                 ct.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
-                    .set_content("## ✨ 提煉星星\n確定要消耗 **50 exp** 提煉星星嗎？\n成功率：**90%**"));
+                    .set_content("## ✨ 提煉星星\n每顆消耗 **50 exp**，成功率 **90%**\n目前最多可以提煉 **"
+                                 + std::to_string(max_n) + "** 顆，要提煉幾顆？"));
                 cm.add_component_v2(ct);
                 dpp::component row; row.set_type(dpp::cot_action_row);
                 row.add_component(dpp::component().set_type(dpp::cot_button)
-                    .set_label("✅ 確認提煉").set_id("pet_refine_confirm_" + sid).set_style(dpp::cos_success));
+                    .set_label("✅ 提煉 1 顆").set_id("pet_refine_confirm_" + sid + "_1").set_style(dpp::cos_success));
+                for (int n : {5, 10}) if (max_n > n)
+                    row.add_component(dpp::component().set_type(dpp::cot_button)
+                        .set_label("提煉 " + std::to_string(n) + " 顆").set_id("pet_refine_confirm_" + sid + "_" + std::to_string(n))
+                        .set_style(dpp::cos_primary));
+                if (max_n > 1)
+                    row.add_component(dpp::component().set_type(dpp::cot_button)
+                        .set_label("🌟 全部提煉（" + std::to_string(max_n) + " 顆）").set_id("pet_refine_confirm_" + sid + "_" + std::to_string(max_n))
+                        .set_style(dpp::cos_success));
                 row.add_component(dpp::component().set_type(dpp::cot_button)
                     .set_label("❌ 取消").set_id("pet_refine_cancel_" + sid).set_style(dpp::cos_secondary));
                 cm.add_component_v2(row);
                 ev.reply(dpp::ir_channel_message_with_source, cm);
             }
         } else if (cid.rfind("pet_refine_confirm_", 0) == 0) {
-            dpp::snowflake btn_uid(std::stoull(cid.substr(19)));
+            std::string rest = cid.substr(19);
+            size_t us = rest.find('_');
+            dpp::snowflake btn_uid(std::stoull(rest.substr(0, us)));
+            int n = 1; // 舊按鈕沒有數量＝1顆
+            if (us != std::string::npos) { try { n = std::stoi(rest.substr(us + 1)); } catch (...) { n = 1; } }
+            if (n < 1) n = 1;
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
                     dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_refine_star(uid));
+            ev.reply(dpp::ir_update_message, handle_pet_refine_star(uid, n));
         } else if (cid.rfind("pet_refine_cancel_", 0) == 0) {
             {
                 dpp::message cm; cm.set_flags(dpp::m_using_components_v2 | dpp::m_ephemeral);

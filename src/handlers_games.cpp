@@ -138,8 +138,7 @@ void handle_games_message(const dpp::message_create_t& ev,
         std::function<void()> on_error = nullptr;
         if (started_new) {
             on_error = [uid]() {
-                { std::lock_guard<std::mutex> lk(data_mutex); scratch_games.erase(uid); }
-                save_scratch_games();
+                sk_cancel_refund(uid);
                 fprintf(stderr, "[刮刮樂] 訊息發送失敗，已自動清除卡住的遊戲狀態 uid=%llu\n", (unsigned long long)(uint64_t)uid);
                 fflush(stderr);
             };
@@ -945,8 +944,7 @@ void handle_games_button(const dpp::button_click_t& ev)
                 ev.reply(dpp::ir_channel_message_with_source, scratch_msg,
                     [uid](const dpp::confirmation_callback_t& cb) {
                         if (cb.is_error()) {
-                            { std::lock_guard<std::mutex> lk(data_mutex); scratch_games.erase(uid); }
-                            save_scratch_games();
+                            sk_cancel_refund(uid);
                             fprintf(stderr, "[刮刮樂] 按鈕重開失敗，已自動清除卡住的遊戲狀態 uid=%llu\n", (unsigned long long)(uint64_t)uid);
                             fflush(stderr);
                         }
@@ -970,7 +968,7 @@ void handle_games_button(const dpp::button_click_t& ev)
                 save_scratch_games();
                 ev.reply(dpp::ir_update_message, make_scratch_cash_msg(g));
             } else if (cid.rfind("sc9_early_", 0) == 0) {
-                double fee_mult = (g.safe_scratches == 1) ? 0.6 : 0.3;
+                double fee_mult = (g.safe_scratches == 1) ? 0.7 : 0.5;
                 int64_t fee = std::max((int64_t)1, (int64_t)(g.bet * fee_mult));
                 if (get_chips(uid) < fee) {
                     ev.reply(dpp::ir_channel_message_with_source,
@@ -991,9 +989,19 @@ void handle_games_button(const dpp::button_click_t& ev)
                         dpp::message("❌ 籌碼不足，無法追加刮格！").set_flags(dpp::m_ephemeral)); return;
                 }
                 g.total_paid += extra_cost;
+                g.charged    += extra_cost;
                 g.extra_mode = true;
                 g.extra_count++;
-                { std::lock_guard<std::mutex> lk(data_mutex); scratch_games[uid] = g; }
+                {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    if (chip_data[uid].chips < extra_cost) {
+                        ev.reply(dpp::ir_channel_message_with_source,
+                            dpp::message("❌ 籌碼不足，無法追加刮格！").set_flags(dpp::m_ephemeral)); return;
+                    }
+                    chip_data[uid].chips -= extra_cost; // 追加費當下就扣
+                    scratch_games[uid] = g;
+                }
+                save_chips();
                 save_scratch_games();
                 ev.reply(dpp::ir_update_message, make_scratch_play_msg(g));
             } else if (cid.rfind("sc9_rev_", 0) == 0) {
@@ -1254,8 +1262,7 @@ void handle_games_slash(const dpp::slashcommand_t& ev,
             ev.reply(dpp::ir_channel_message_with_source, scratch_msg,
                 [uid](const dpp::confirmation_callback_t& cb) {
                     if (cb.is_error()) {
-                        { std::lock_guard<std::mutex> lk(data_mutex); scratch_games.erase(uid); }
-                        save_scratch_games();
+                        sk_cancel_refund(uid);
                         fprintf(stderr, "[刮刮樂] /刮刮樂 發送失敗，已自動清除卡住的遊戲狀態 uid=%llu\n", (unsigned long long)(uint64_t)uid);
                         fflush(stderr);
                     }

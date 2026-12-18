@@ -1357,6 +1357,28 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
+    if (cid.rfind("maple_raidrlcall_", 0) == 0) {
+        std::string rest = cid.substr(std::string("maple_raidrlcall_").size());
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+        std::string room_id = rest.substr(sep + 1);
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            MapleRaidRoom* room = maple_find_raid_room(room_id);
+            bool member = false;
+            if (room) for (auto& m : room->members) if (m.uid == uid) member = true;
+            if (room && member) maple_raid_rd_call_next_locked(*room);
+        }
+        save_maple_raid_rooms();
+        ev.reply(dpp::ir_update_message, make_maple_raid_roulette_msg(uid, room_id));
+        return;
+    }
+
     if (cid.rfind("maple_raidrlpass_", 0) == 0) {
         std::string rest = cid.substr(std::string("maple_raidrlpass_").size());
         size_t sep = rest.find('_');

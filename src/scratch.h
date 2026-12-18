@@ -86,6 +86,7 @@ static void save_scratch_games() {
                 {"safe_scratches", g.safe_scratches},
                 {"extra_mode",     g.extra_mode},
                 {"extra_count",    g.extra_count},
+                {"charged",        g.charged},
                 {"avatar_url",     g.avatar_url},
                 {"display_name",   g.display_name},
                 {"created_at",     (int64_t)g.created_at},
@@ -113,6 +114,7 @@ static void load_scratch_games() {
             g.safe_scratches = v.value("safe_scratches", 0);
             g.extra_mode     = v.value("extra_mode",     false);
             g.extra_count    = v.value("extra_count",    0);
+            g.charged        = v.value("charged",        (int64_t)0);
             g.avatar_url     = v.value("avatar_url",     std::string{});
             g.display_name   = v.value("display_name",   std::string{});
             g.created_at     = (time_t)v.value("created_at", (int64_t)0); // 舊存檔沒有這欄位＝0＝視為已經很久，下次會被判定卡住自動清除
@@ -239,7 +241,7 @@ static dpp::message make_scratch_play_msg(const ScratchGame& g, bool resumed = f
         desc << "尚需刮 **" << (3 - g.safe_scratches) << "** 格才能收手";
         e.set_title("🎴  刮刮樂");
     } else if (early_exit) {
-        double fee_mult = (g.safe_scratches == 1) ? 0.6 : 0.3;
+        double fee_mult = (g.safe_scratches == 1) ? 0.7 : 0.5;
         int64_t fee = std::max((int64_t)1, (int64_t)(g.bet * fee_mult));
         int64_t net_early = pay - g.total_paid - fee;
         std::string net_str = (net_early >= 0 ? "+" : "") + std::to_string(net_early);
@@ -286,7 +288,7 @@ static dpp::message make_scratch_play_msg(const ScratchGame& g, bool resumed = f
 
     // Row 4: early exit (1 or 2 scratches done)
     if (early_exit) {
-        double fee_mult = (g.safe_scratches == 1) ? 0.6 : 0.3;
+        double fee_mult = (g.safe_scratches == 1) ? 0.7 : 0.5;
         int64_t fee = std::max((int64_t)1, (int64_t)(g.bet * fee_mult));
         int64_t net_early = pay - g.total_paid - fee;
         std::string net_str = (net_early >= 0 ? "+" : "") + std::to_string(net_early);
@@ -336,7 +338,7 @@ static dpp::message make_scratch_bomb_msg(ScratchGame g, int bomb_idx) {
     g.revealed |= (1 << bomb_idx);
 
     int64_t lost = g.total_paid;
-    add_chips(g.uid, -lost);
+    add_chips(g.uid, -lost + g.charged); // 已經先扣掉的部分不重複扣
     int64_t new_chips = get_chips(g.uid);
     if (new_chips <= 0) announce_bankrupt(g.uid, g.channel_id);
     {
@@ -387,7 +389,7 @@ static dpp::message make_scratch_cash_msg(const ScratchGame& g) {
     int64_t pay = sk_payout(g);
     int64_t net = pay - g.total_paid;
 
-    add_chips(g.uid, net);
+    add_chips(g.uid, net + g.charged); // 已經先扣掉的部分加回來，等於只結算淨額
     int64_t new_chips = get_chips(g.uid);
     {
         std::lock_guard<std::mutex> lk(data_mutex);
@@ -453,6 +455,21 @@ static dpp::message make_scratch_cash_msg(const ScratchGame& g) {
 
 // ─── Start ────────────────────────────────────────────────────────────────────
 
+// 中斷一局（送出失敗復原／管理員中斷）：清掉並退回已經先扣的籌碼
+static void sk_cancel_refund(dpp::snowflake uid) {
+    int64_t refund = 0;
+    {
+        std::lock_guard<std::mutex> lk(data_mutex);
+        auto it = scratch_games.find(uid);
+        if (it == scratch_games.end()) return;
+        refund = it->second.charged;
+        chip_data[uid].chips += refund;
+        scratch_games.erase(it);
+    }
+    if (refund > 0) save_chips();
+    save_scratch_games();
+}
+
 // 超過這個時間沒有任何操作，視為卡住的殘留遊戲（例如訊息發送失敗，玩家完全沒收到可互動的畫面），
 // 下次呼叫時自動退款、清除，讓玩家可以直接開新的一局，不用卡死在「你有未完成的刮刮樂」。
 static const time_t SCRATCH_STALE_SECS = 10 * 60;
@@ -473,7 +490,7 @@ static dpp::message handle_scratch_start(dpp::snowflake uid, dpp::snowflake ch, 
                 return make_scratch_play_msg(it->second, true);
             }
             // 卡住超過10分鐘：視為殘留，退還已花費的籌碼並清除，讓這次呼叫直接開新的一局
-            stale_refund = it->second.total_paid;
+            stale_refund = it->second.charged; // 只退真的扣過的錢（以前沒先扣卻退 total_paid＝白送）
             scratch_games.erase(it);
         }
     }
@@ -499,11 +516,18 @@ static dpp::message handle_scratch_start(dpp::snowflake uid, dpp::snowflake ch, 
     g.created_at   = time(nullptr);
     g.sq = SK_TEMPLATE;
     std::shuffle(g.sq.begin(), g.sq.end(), sk_rng());
+    g.charged = bet;
 
     {
         std::lock_guard<std::mutex> lk(data_mutex);
+        if (chip_data[uid].chips < bet)
+            return dpp::message().add_embed(
+                dpp::embed().set_title("❌  籌碼不足").set_color(0xE74C3C)
+                    .set_description("持有 **" + std::to_string(chip_data[uid].chips) + "** 碼，無法下注 **" + std::to_string(bet) + "** 碼"));
+        chip_data[uid].chips -= bet; // 開局就先扣押注，避免同一筆錢拿去玩別的
         scratch_games[uid] = g;
     }
+    save_chips();
     save_scratch_games();
     if (started_new_out) *started_new_out = true;
     return make_scratch_play_msg(g);

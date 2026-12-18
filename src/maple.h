@@ -527,8 +527,7 @@ static const std::vector<MapleSkillDef> MAPLE_SKILLS = {
     // 四轉：十字軍(crusader) → 英雄 專屬技能
     {"crusader4_dance", "無雙劍舞",
         "這版本真的無雙，看到誰就扁、看到誰就舞，看到怪我就是給他框框兩下。揮劍連砍敵人；"
-        "身法固定鎖定在攻速階梯的最快階（不論武器疊了幾階都封頂在這），是英雄線最適合刷怪的技能"
-        "（鬥氣爆發才是犧牲速度換爆發的打王技能）",
+        "身法固定鎖定在攻速階梯的最快階",
         "crusader4", 10, "damage_coef", {192,216,238,257,274,289,302,312,320,326}, "", {"大劍"}, 2},
     {"crusader4_burst", "鬥氣爆發",
         "榨乾自己的所有潛力，以攻擊速度為代價蓄能造成極大傷害量。蓄力一擊轟向敵人",
@@ -3335,7 +3334,9 @@ static bool maple_raid_week_has_attempt(const MapleCharacter& c) {
 }
 // 不限突襲次數的玩家：次數用完也能開房／加入，但只有「這場領獎」打開且還有次數時，結算才會扣次數拿獎勵
 static bool maple_raid_unlimited(dpp::snowflake uid) {
-    return (uint64_t)uid == 1036953796007448606ULL;
+    const uint64_t u = (uint64_t)uid;
+    return u == 1036953796007448606ULL
+        || u == 457478323665240065ULL; // bot 擁有者（.env 的 NOTIFY_USER_ID）
 }
 
 // 陣營捐贈：每人每週限捐一次，2000 瘋幣 → 陣營（全服共用）+20 經驗；跟突襲首領同一套週次
@@ -3377,7 +3378,9 @@ static const int     MAPLE_RAID_GUESS_MAX_TRIES = 10;
 static const int64_t MAPLE_RAID_FULLCHECKIN_INTERVAL_SEC = 720; // 每 12 分鐘
 static const int64_t MAPLE_RAID_ROULETTE_INTERVAL_SEC    = 600; // 每 10 分鐘
 static const int64_t MAPLE_RAID_ROULETTE_BUFF_SEC        = 300; // 贏了：全隊雙倍傷害維持 5 分鐘
-static const int64_t MAPLE_RAID_ROULETTE_DEBUFF_SEC      = 600; // 兩次都輸：兩人禁止輸出維持 10 分鐘
+static const int64_t MAPLE_RAID_ROULETTE_DEBUFF_SEC      = 480; // 對決中彈死亡的人：禁止輸出 8 分鐘
+static const int     MAPLE_RAID_ROULETTE_WINNER_X10     = 50;  // 贏家本人：雙倍期間傷害 ×5
+static const int     MAPLE_RAID_ROULETTE_HIT_PCT        = 3;   // 贏了：立刻對炎魔造成最大血量 3% 傷害
 // 第 N 次猜中 → 接下來 8 分鐘的傷害倍率×10
 static int maple_raid_guess_mult_x10(int tries) {
     static const int TABLE[] = {10, 100, 50, 30, 25, 20, 15, 10, 5, 5, 1};
@@ -3645,10 +3648,12 @@ static const MapleRaidTeamBuffDef MAPLE_RAID_TEAM_BUFFS[] = {
     {"angel_blessing", "天使祝福"}, {"crusader_encourage", "激勵"}, {"bishop_prayer", "祈禱"},
     {"knight_magic_break", "魔防消除"},
 };
-// 某位隊員提供的團隊增益，以及每個增益帶來的額外隊伍 DPS（暫時把他這個技能歸零重算整隊，差值就是貢獻；
-// 隊上有人點了一樣高的同一個增益時差值會是 0）。呼叫前必須持有 data_mutex
-static std::vector<std::pair<std::string,double>> maple_raid_member_buff_contrib_locked(const MapleRaidRoom& room, dpp::snowflake uid) {
-    std::vector<std::pair<std::string,double>> out;
+// 某位隊員提供的團隊增益，以及每個增益帶來的額外隊伍 DPS（暫時把他這個技能歸零重算整隊，差值就是貢獻）。
+// 隊上有人點了一樣高的同一個增益時差值會是 0，這時改算「假設只有他有這個增益」的加成，並標記為重複。
+// 呼叫前必須持有 data_mutex
+struct MapleRaidBuffContrib { std::string name; double extra; bool dup; };
+static std::vector<MapleRaidBuffContrib> maple_raid_member_buff_contrib_locked(const MapleRaidRoom& room, dpp::snowflake uid) {
+    std::vector<MapleRaidBuffContrib> out;
     auto it = maple_data.find(uid);
     if (it == maple_data.end()) return out;
     double full = maple_raid_team_total_dps_locked(room);
@@ -3659,7 +3664,29 @@ static std::vector<std::pair<std::string,double>> maple_raid_member_buff_contrib
         sit->second = 0;
         double without = maple_raid_team_total_dps_locked(room);
         sit->second = saved;
-        out.push_back({b.name, full - without});
+        double extra = full - without;
+        if (extra >= 0.05) { out.push_back({b.name, extra, false}); continue; }
+        // 重複：暫時把其他隊員同名增益（例如兩種詛咒術）都歸零，算只有他有時的加成
+        std::vector<std::pair<int*, int>> restore;
+        for (auto& m : room.members) {
+            if (m.uid == uid) continue;
+            auto mit = maple_data.find(m.uid);
+            if (mit == maple_data.end()) continue;
+            for (auto& b2 : MAPLE_RAID_TEAM_BUFFS) {
+                if (std::string(b2.name) != b.name) continue;
+                auto s2 = mit->second.skill_levels.find(b2.key);
+                if (s2 != mit->second.skill_levels.end() && s2->second > 0) {
+                    restore.push_back({&s2->second, s2->second});
+                    s2->second = 0;
+                }
+            }
+        }
+        double alone_with = maple_raid_team_total_dps_locked(room);
+        sit->second = 0;
+        double alone_without = maple_raid_team_total_dps_locked(room);
+        sit->second = saved;
+        for (auto& [ptr, v] : restore) *ptr = v;
+        out.push_back({b.name, alone_with - alone_without, true});
     }
     return out;
 }
@@ -3704,18 +3731,18 @@ static MapleRdFireResult maple_raid_rd_player_fire_locked(MapleRaidRoom& room) {
     room.rd_current_chamber++;
     return RD_SAFE;
 }
-// 電腦的回合：固定只開1槍就換回玩家（除非被「自己開第5發存活不能開第6發」的規則擋住，強制過）。
-// 呼叫前必須持有 data_mutex。回傳 true＝電腦中彈了（玩家贏了這場對決）。
+// 炎魔的回合：固定只開1槍就換回玩家（除非被「自己開第5發存活不能開第6發」的規則擋住，強制過）。
+// 呼叫前必須持有 data_mutex。回傳 true＝炎魔中彈了（玩家贏了這場對決）。
 static bool maple_raid_rd_computer_turn_locked(MapleRaidRoom& room) {
     if (room.rd_current_chamber == 6 && room.rd_chamber5_by_computer) {
-        room.rd_log.push_back("⏭️ 電腦剛才開了第5發活下來，這發規則上不能自己開，強制換你");
+        room.rd_log.push_back("⏭️ 炎魔剛才開了第5發活下來，這發規則上不能自己開，強制換你");
     } else {
         bool hit = (room.rd_current_chamber == room.rd_bullet_chamber);
         if (hit) {
-            room.rd_log.push_back("💥 電腦開了第 " + std::to_string(room.rd_current_chamber) + " 發，中彈了！");
+            room.rd_log.push_back("💥 炎魔開了第 " + std::to_string(room.rd_current_chamber) + " 發，中彈了！");
             return true;
         }
-        room.rd_log.push_back("✅ 電腦開了第 " + std::to_string(room.rd_current_chamber) + " 發，安全，換你");
+        room.rd_log.push_back("✅ 炎魔開了第 " + std::to_string(room.rd_current_chamber) + " 發，安全，換你");
         if (room.rd_current_chamber == 5) room.rd_chamber5_by_computer = true;
         room.rd_current_chamber++;
     }
@@ -3723,50 +3750,90 @@ static bool maple_raid_rd_computer_turn_locked(MapleRaidRoom& room) {
     room.rd_shots_this_turn = 0;
     return false;
 }
-// 玩家自願過，或被規則強制過：換電腦開槍。如果電腦中彈（玩家贏），直接套用全隊雙倍傷害、結束整個輪盤關卡。
-// 呼叫前必須持有 data_mutex。
+// 玩家自願過，或被規則強制過：換炎魔開槍。如果炎魔中彈（玩家贏）：全隊傷害×2、贏家本人×5（同樣時間），
+// 並立刻對炎魔造成最大血量 3% 傷害，結束整個輪盤關卡。呼叫前必須持有 data_mutex。
 static void maple_raid_rd_end_player_turn_locked(MapleRaidRoom& room) {
     room.rd_player_turn = false;
     bool computer_hit = maple_raid_rd_computer_turn_locked(room);
     if (computer_hit) {
         room.dmg_mult_x10 = 20;
         room.dmg_mult_until_secs = room.accum_secs + MAPLE_RAID_ROULETTE_BUFF_SEC;
+        room.dmg_winner_uid = room.rd_uid;
+        const MapleRaidBossDef* boss = maple_find_raid_boss(room.boss_key);
+        int64_t hit = boss ? maple_raid_room_hp(room, boss) * MAPLE_RAID_ROULETTE_HIT_PCT / 100 : 0;
+        room.accum_dmg += (double)hit;
         std::string tag = "<@" + std::to_string((uint64_t)room.rd_uid) + ">";
-        room.roulette_note = "🔫 " + tag + " 跟電腦對決獲勝！接下來 "
-                            + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60) + " 分鐘全隊傷害 ×2";
+        room.rd_log.push_back("🏆 " + tag + " 贏了！炎魔被自己的子彈打中，受到 " + std::to_string(hit) + " 傷害（最大血量 "
+                              + std::to_string(MAPLE_RAID_ROULETTE_HIT_PCT) + "%）");
+        room.roulette_note = "🔫 " + tag + " 跟炎魔對決獲勝！炎魔受到 **" + std::to_string(hit) + "** 傷害（"
+                            + std::to_string(MAPLE_RAID_ROULETTE_HIT_PCT) + "%），接下來 "
+                            + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60) + " 分鐘全隊傷害 ×2、" + tag + " 本人傷害 ×5";
         room.rd_active = false;
     }
 }
-// 玩家中彈輸了這場對決：第一次的話换另一個隊友重試（沒有其他隊友就由輸的人自己承擔10分鐘無法輸出）；
-// 第二次（重試）也輸的話，兩人一起接下來禁止輸出。呼叫前必須持有 data_mutex。
+// 把某人加進「禁止輸出」名單，從現在起算 MAPLE_RAID_ROULETTE_DEBUFF_SEC（8分鐘）。呼叫前必須持有 data_mutex
+static void maple_raid_rd_disable_locked(MapleRaidRoom& room, dpp::snowflake who) {
+    if (room.dmg_disabled_until_secs <= room.accum_secs) room.dmg_disabled_uids.clear(); // 上一次的已經過期
+    if (std::find(room.dmg_disabled_uids.begin(), room.dmg_disabled_uids.end(), who) == room.dmg_disabled_uids.end())
+        room.dmg_disabled_uids.push_back(who);
+    room.dmg_disabled_until_secs = room.accum_secs + MAPLE_RAID_ROULETTE_DEBUFF_SEC;
+}
+// 玩家中彈輸了這場對決：中彈的人一律 8 分鐘無法輸出。
+// 第一次輸、還有其他隊友的話：先顯示炎魔獲勝，抽好下一位（rd_call_uid），等玩家按「呼叫 XXX 幫忙」才開始重試；
+// 重試也輸、或沒人可重試：整個輪盤關卡結束。呼叫前必須持有 data_mutex。
 static void maple_raid_rd_handle_player_loss_locked(MapleRaidRoom& room) {
+    std::string mins = std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60);
+    std::string tag = "<@" + std::to_string((uint64_t)room.rd_uid) + ">";
+    maple_raid_rd_disable_locked(room, room.rd_uid);
+    room.rd_log.push_back("💀 炎魔贏了！" + tag + " 中彈倒下，接下來 " + mins + " 分鐘無法輸出");
     if (!room.rd_is_retry) {
         std::vector<dpp::snowflake> pool2;
         // 三人模式只有一輪：輸了不換人重試，直接由輸的人承擔
         if (!room.trio_mode)
             for (auto& m : room.members) if (m.uid != room.rd_first_uid) pool2.push_back(m.uid);
         if (pool2.empty()) {
-            std::string tag = "<@" + std::to_string((uint64_t)room.rd_first_uid) + ">";
-            room.dmg_disabled_uids = {room.rd_first_uid};
-            room.dmg_disabled_until_secs = room.accum_secs + MAPLE_RAID_ROULETTE_DEBUFF_SEC;
-            room.roulette_note = "💥 " + tag + " 輸給電腦，"
+            room.roulette_note = "💀 炎魔贏了！" + tag + " 中彈，"
                                 + std::string(room.trio_mode ? "三人模式只有一輪" : "沒有其他隊友可以重試") + "，接下來 "
-                                + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60) + " 分鐘無法輸出";
+                                + mins + " 分鐘無法輸出";
             room.rd_active = false;
         } else {
             std::mt19937& rng = maple_wb_rng();
-            dpp::snowflake p2 = pool2[std::uniform_int_distribution<int>(0, (int)pool2.size() - 1)(rng)];
-            maple_raid_rd_start_locked(room, p2, true);
+            room.rd_call_uid = pool2[std::uniform_int_distribution<int>(0, (int)pool2.size() - 1)(rng)];
+            room.rd_player_turn = false;
+            room.roulette_note = "💀 炎魔贏了！" + tag + " 中彈，接下來 " + mins + " 分鐘無法輸出";
         }
     } else {
         std::string tag1 = "<@" + std::to_string((uint64_t)room.rd_first_uid) + ">";
-        std::string tag2 = "<@" + std::to_string((uint64_t)room.rd_uid) + ">";
-        room.dmg_disabled_uids = {room.rd_first_uid, room.rd_uid};
-        room.dmg_disabled_until_secs = room.accum_secs + MAPLE_RAID_ROULETTE_DEBUFF_SEC;
-        room.roulette_note = "💥 " + tag1 + " 和 " + tag2 + " 都輸給電腦，兩人接下來 "
-                            + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60) + " 分鐘無法輸出";
+        room.roulette_note = "💀 炎魔又贏了！" + tag1 + " 和 " + tag + " 都中彈，兩人接下來 " + mins + " 分鐘無法輸出";
         room.rd_active = false;
     }
+}
+// 按下「呼叫 XXX 幫忙」：開始第二場（重試）。呼叫前必須持有 data_mutex。回傳是否真的開始了
+static bool maple_raid_rd_call_next_locked(MapleRaidRoom& room) {
+    if (!room.rd_active || room.rd_call_uid == 0) return false;
+    dpp::snowflake p2 = room.rd_call_uid;
+    room.rd_call_uid = 0;
+    maple_raid_rd_start_locked(room, p2, true);
+    return true;
+}
+// 目前每秒對首領造成的傷害（依 accum_secs 當下的 buff/debuff 狀態）：
+// (全隊DPS − 禁止輸出的人) × 倍率，再加上輪盤贏家本人從 ×2 補到 ×5 的部分。呼叫前必須持有 data_mutex
+static double maple_raid_dmg_per_sec_locked(const MapleRaidRoom& room) {
+    bool debuff_active_now = !room.dmg_disabled_uids.empty() && room.dmg_disabled_until_secs > room.accum_secs;
+    int64_t effective_dps_x100 = room.team_dps_x100;
+    if (debuff_active_now) {
+        effective_dps_x100 -= maple_raid_disabled_dps_x100_locked(room);
+        if (effective_dps_x100 < 0) effective_dps_x100 = 0;
+    }
+    double rate = (effective_dps_x100 / 100.0) * (room.dmg_mult_x10 / 10.0);
+    if (room.dmg_winner_uid != 0 && room.dmg_mult_until_secs > room.accum_secs && room.dmg_mult_x10 < MAPLE_RAID_ROULETTE_WINNER_X10) {
+        bool winner_disabled = debuff_active_now &&
+            std::find(room.dmg_disabled_uids.begin(), room.dmg_disabled_uids.end(), room.dmg_winner_uid) != room.dmg_disabled_uids.end();
+        auto it = maple_data.find(room.dmg_winner_uid);
+        if (!winner_disabled && it != maple_data.end())
+            rate += maple_raid_member_dps_locked(it->second, room) * ((MAPLE_RAID_ROULETTE_WINNER_X10 - room.dmg_mult_x10) / 10.0);
+    }
+    return rate;
 }
 
 // 目前「有效討伐秒數」：暫停中就是凍結的 accum_secs；跑動中則是 accum_secs + 距離上次恢復的時間，
@@ -3793,13 +3860,7 @@ static int64_t maple_raid_next_checkpoint(const MapleRaidRoom& room, const Maple
 // 呼叫前必須持有 data_mutex
 static void maple_raid_reach_checkpoint_locked(MapleRaidRoom& room, const MapleRaidBossDef* boss, int64_t cp, time_t now) {
     // 這段期間的「禁止輸出」是不是生效中，依這段開始當下（也就是上一個 checkpoint）的狀態決定
-    bool debuff_active_now = !room.dmg_disabled_uids.empty() && room.dmg_disabled_until_secs > room.accum_secs;
-    int64_t effective_dps_x100 = room.team_dps_x100;
-    if (debuff_active_now) {
-        effective_dps_x100 -= maple_raid_disabled_dps_x100_locked(room);
-        if (effective_dps_x100 < 0) effective_dps_x100 = 0;
-    }
-    room.accum_dmg += (cp - room.accum_secs) * (effective_dps_x100 / 100.0) * (room.dmg_mult_x10 / 10.0);
+    room.accum_dmg += (cp - room.accum_secs) * maple_raid_dmg_per_sec_locked(room);
     room.accum_secs = cp; // 卡在暫停點，多出來的時間不算
     room.resume_at  = 0;
     if (boss && boss->hp > 0 && room.accum_dmg >= maple_raid_room_hp(room, boss)) return; // 已經打死了，不用再處理關卡
@@ -3808,6 +3869,7 @@ static void maple_raid_reach_checkpoint_locked(MapleRaidRoom& room, const MapleR
     if (room.dmg_mult_until_secs > 0 && cp >= room.dmg_mult_until_secs) {
         room.dmg_mult_x10 = 10;
         room.dmg_mult_until_secs = -1;
+        room.dmg_winner_uid = 0;
     }
     if (room.dmg_disabled_until_secs > 0 && cp >= room.dmg_disabled_until_secs) {
         room.dmg_disabled_uids.clear();
@@ -3926,13 +3988,7 @@ static int64_t maple_raid_damage_dealt_locked(MapleRaidRoom& room, time_t now) {
     int64_t secs = maple_raid_progress_secs_locked(room, now);
     double live = 0.0;
     if (room.resume_at > 0) {
-        bool debuff_active_now = !room.dmg_disabled_uids.empty() && room.dmg_disabled_until_secs > room.accum_secs;
-        int64_t effective_dps_x100 = room.team_dps_x100;
-        if (debuff_active_now) {
-            effective_dps_x100 -= maple_raid_disabled_dps_x100_locked(room);
-            if (effective_dps_x100 < 0) effective_dps_x100 = 0;
-        }
-        live = (secs - room.accum_secs) * (effective_dps_x100 / 100.0) * (room.dmg_mult_x10 / 10.0);
+        live = (secs - room.accum_secs) * maple_raid_dmg_per_sec_locked(room);
     }
     return (int64_t)llround(room.accum_dmg + live);
 }
@@ -3974,6 +4030,7 @@ static void save_maple_raid_rooms() {
                 {"rd_chamber5_shooter", (uint64_t)r.rd_chamber5_shooter}, {"rd_chamber5_by_computer", r.rd_chamber5_by_computer},
                 {"rd_player_turn", r.rd_player_turn}, {"rd_shots_this_turn", r.rd_shots_this_turn},
                 {"rd_log", r.rd_log},
+                {"rd_call_uid", (uint64_t)r.rd_call_uid}, {"dmg_winner_uid", (uint64_t)r.dmg_winner_uid},
                 {"has_companion", r.has_companion},
                 {"trio_mode", r.trio_mode},
                 {"shield_skips_used", r.shield_skips_used}, {"shield_buff_active", r.shield_buff_active},
@@ -4035,6 +4092,8 @@ static void load_maple_raid_rooms() {
             r.rd_shots_this_turn   = v.value("rd_shots_this_turn", 0);
             if (v.contains("rd_log") && v["rd_log"].is_array())
                 for (auto& s : v["rd_log"]) r.rd_log.push_back(s.get<std::string>());
+            r.rd_call_uid    = dpp::snowflake(v.value("rd_call_uid", (uint64_t)0));
+            r.dmg_winner_uid = dpp::snowflake(v.value("dmg_winner_uid", (uint64_t)0));
             r.has_companion = v.value("has_companion", false);
             r.trio_mode     = v.value("trio_mode", false);
             r.shield_skips_used  = v.value("shield_skips_used", 0);
@@ -6481,9 +6540,10 @@ static dpp::message make_maple_raid_boss_list_msg(dpp::snowflake uid) {
         if (b.full_checkin12)
             text += "\n-# 📢 每 " + std::to_string(MAPLE_RAID_FULLCHECKIN_INTERVAL_SEC / 60) + " 分鐘全員都要簽到才會繼續";
         if (b.roulette_duel)
-            text += "\n-# 🔫 每 " + std::to_string(MAPLE_RAID_ROULETTE_INTERVAL_SEC / 60) + " 分鐘隨機1人跟電腦玩俄羅斯輪盤："
-                  + "贏了全隊" + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60) + "分鐘傷害×2；輸了換另一人重試，"
-                  + "兩人都輸則兩人接下來" + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60) + "分鐘無法輸出（沒有其他人可重試時，輸的人自己無法輸出）";
+            text += "\n-# 🔫 每 " + std::to_string(MAPLE_RAID_ROULETTE_INTERVAL_SEC / 60) + " 分鐘隨機1人跟炎魔玩俄羅斯輪盤："
+                  + "贏了立刻對炎魔造成" + std::to_string(MAPLE_RAID_ROULETTE_HIT_PCT) + "%傷害，全隊" + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60)
+                  + "分鐘傷害×2、贏家本人×5；中彈的人" + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60)
+                  + "分鐘無法輸出，第一人中彈可以呼叫另一位隊友重試";
         if (maple_raid_boss_has_trio(b.key))
             text += "\n-# 👥 可開三人模式：最多 " + std::to_string(MAPLE_RAID_TRIO_MAX_MEMBERS)
                   + " 人（可帶假人，假人佔1格），HP 減半（" + std::to_string(b.hp / 2) + "），輪盤只有一輪，輸了不換人，輸的人自己"
@@ -6769,8 +6829,8 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                 std::string line = "-# " + (m.display_name.empty() ? "<@" + std::to_string((uint64_t)m.uid) + ">" : m.display_name)
                                  + "　⚔️ " + fmt_dps(maple_raid_member_dps_locked(mit->second, *room)) + " DPS"
                                  + (disabled ? "（🚫 目前無法輸出）" : "");
-                for (auto& [bname, extra] : maple_raid_member_buff_contrib_locked(*room, m.uid))
-                    line += "　✨" + bname + (extra < 0.05 ? std::string("（與隊友重複）") : " +" + fmt_dps(extra));
+                for (auto& bc : maple_raid_member_buff_contrib_locked(*room, m.uid))
+                    line += "　✨" + bc.name + " +" + fmt_dps(bc.extra) + (bc.dup ? "（重複）" : "");
                 content += line + "\n";
             }
             if (room->has_companion) {
@@ -6791,7 +6851,8 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
             }
             if (boss && boss->roulette_duel && !defeated) {
                 if (room->dmg_mult_until_secs > secs_now)
-                    content += "🔥 全隊傷害 ×2 剩餘約 " + std::to_string((room->dmg_mult_until_secs - secs_now + 59) / 60) + " 分鐘\n";
+                    content += "🔥 全隊傷害 ×2" + (room->dmg_winner_uid != 0 ? "、<@" + std::to_string((uint64_t)room->dmg_winner_uid) + "> 本人 ×5" : std::string())
+                             + " 剩餘約 " + std::to_string((room->dmg_mult_until_secs - secs_now + 59) / 60) + " 分鐘\n";
                 if (room->dmg_disabled_until_secs > secs_now && !room->dmg_disabled_uids.empty()) {
                     content += "🚫 無法輸出：";
                     for (auto p : room->dmg_disabled_uids) content += "<@" + std::to_string((uint64_t)p) + "> ";
@@ -6818,9 +6879,12 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                     for (auto p : room->fullcheckin_pending) content += "<@" + std::to_string((uint64_t)p) + "> ";
                     content += "\n-# 全部的人都簽到才會繼續累計進度";
                 }
-                if (room->rd_active) {
+                if (room->rd_active && room->rd_call_uid != 0) {
+                    content += "\n💀 **炎魔贏了！**<@" + std::to_string((uint64_t)room->rd_uid) + "> 中彈，等待呼叫 <@"
+                             + std::to_string((uint64_t)room->rd_call_uid) + "> 幫忙（到輪盤頁按按鈕），結束前暫停累計進度";
+                } else if (room->rd_active) {
                     content += "\n🔫 **俄羅斯輪盤對決中**：<@" + std::to_string((uint64_t)room->rd_uid) + ">"
-                             + (room->rd_is_retry ? "（重試）" : "") + " 正在跟電腦對決（第 "
+                             + (room->rd_is_retry ? "（重試）" : "") + " 正在跟炎魔對決（第 "
                              + std::to_string(room->rd_current_chamber) + " / 6 發），結束前暫停累計進度";
                 }
             }
@@ -6900,26 +6964,43 @@ static dpp::message make_maple_raid_roulette_msg(dpp::snowflake uid, const std::
 
     std::string content;
     bool active = false, my_turn = false, can_pass = false;
+    bool calling = false, can_call = false;
+    std::string call_name;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
         MapleRaidRoom* room = maple_find_raid_room(room_id);
-        if (room && room->rd_active) {
+        auto add_log = [&](MapleRaidRoom* r) {
+            if (!r->rd_log.empty()) {
+                content += "\n\n**過程記錄：**";
+                for (auto& line : r->rd_log) content += "\n" + line;
+            }
+        };
+        if (room && room->rd_active && room->rd_call_uid != 0) {
+            calling = true;
+            for (auto& m : room->members) {
+                if (m.uid == uid) can_call = true;
+                if (m.uid == room->rd_call_uid) call_name = m.display_name;
+            }
+            if (call_name.empty()) call_name = "隊友";
+            content = "## 💀 炎魔贏了！\n<@" + std::to_string((uint64_t)room->rd_uid) + "> 中彈倒下，接下來 "
+                    + std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60) + " 分鐘無法輸出。\n"
+                    + "下一位被點到的是 <@" + std::to_string((uint64_t)room->rd_call_uid) + ">，按下方按鈕呼叫他來幫忙重試！";
+            add_log(room);
+        } else if (room && room->rd_active) {
             active = true;
             my_turn = room->rd_player_turn && room->rd_uid == uid;
             can_pass = my_turn && room->rd_shots_this_turn >= 1;
             content = "## 🔫 俄羅斯輪盤對決" + std::string(room->rd_is_retry ? "（重試）" : "") + "\n"
-                    + "對手：殘暴炎魔派來的電腦　目前第 **" + std::to_string(room->rd_current_chamber) + " / 6** 發\n";
+                    + "對手：殘暴炎魔　目前第 **" + std::to_string(room->rd_current_chamber) + " / 6** 發\n";
             if (room->rd_uid == uid)
                 content += room->rd_player_turn ? "輪到你了！至少要開一槍，安全的話可以選擇繼續開或過。"
-                                                 : "電腦剛結算完，正在換手…（刷新看最新狀況）";
+                                                 : "炎魔剛結算完，正在換手…（刷新看最新狀況）";
             else
                 content += "輪到 <@" + std::to_string((uint64_t)room->rd_uid) + "> 對決，其他人只能旁觀。";
-            if (!room->rd_log.empty()) {
-                content += "\n\n**過程記錄：**";
-                for (auto& line : room->rd_log) content += "\n" + line;
-            }
+            add_log(room);
         } else if (room && !room->roulette_note.empty()) {
             content = "## 🔫 俄羅斯輪盤對決已結束\n" + room->roulette_note;
+            add_log(room);
         } else {
             content = "## ❌ 目前沒有進行中的對決\n可能已經結束了，回戰況頁看最新進度。";
         }
@@ -6931,6 +7012,13 @@ static dpp::message make_maple_raid_roulette_msg(dpp::snowflake uid, const std::
     msg.add_component_v2(container);
 
     dpp::component row; row.set_type(dpp::cot_action_row);
+    if (calling) {
+        std::string label = "📣 呼叫 " + call_name + " 幫忙！";
+        if (label.size() > 78) label = "📣 呼叫隊友幫忙！";
+        row.add_component(dpp::component().set_type(dpp::cot_button)
+            .set_label(label).set_id("maple_raidrlcall_" + uid_s + "_" + room_id)
+            .set_style(dpp::cos_danger).set_disabled(!can_call));
+    }
     if (active) {
         row.add_component(dpp::component().set_type(dpp::cot_button)
             .set_label("🔫 開槍").set_id("maple_raidrlfire_" + uid_s + "_" + room_id)

@@ -681,6 +681,7 @@ struct ScratchGame {
     int                safe_scratches = 0; // non-bomb squares revealed
     bool               extra_mode    = false; // paid for 1 extra scratch, waiting to use
     int                extra_count   = 0;    // how many extra scratches used (max 4)
+    int64_t            charged       = 0;    // 已經實際從籌碼扣掉的金額（開局押注＋追加費）；舊存檔沒有＝0
     std::string        avatar_url;
     std::string        display_name;
     time_t             created_at    = 0; // 用於偵測卡住的殘留遊戲（例如私訊拒收導致訊息沒送到玩家手上）
@@ -822,6 +823,8 @@ struct MapleRaidRoom {
     bool             rd_player_turn         = true;  // 目前是玩家的回合還是電腦的回合
     int              rd_shots_this_turn     = 0;     // 玩家這個回合（還沒過）已經開了幾槍，至少開1槍才能選「過」
     std::vector<std::string> rd_log;                 // 這場對決目前為止的過程記錄（顯示用）
+    dpp::snowflake   rd_call_uid            = 0;     // 第一人輸了、等玩家按「呼叫 XXX 幫忙」才開始重試的下一位（0＝沒有在等）
+    dpp::snowflake   dmg_winner_uid         = 0;     // 輪盤對決贏家：雙倍期間他本人傷害 ×5（0＝沒有）
     int64_t          dmg_mult_until_secs    = -1; // dmg_mult_x10 的雙倍效果在第幾個有效秒失效（-1＝目前沒有在倒數）
     int64_t          dmg_disabled_until_secs = -1; // dmg_disabled_uids 的禁輸出效果在第幾個有效秒失效
     std::vector<dpp::snowflake> dmg_disabled_uids; // 目前被禁止輸出的最多2人（空＝沒有人被禁）

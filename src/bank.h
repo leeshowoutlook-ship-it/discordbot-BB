@@ -63,7 +63,7 @@ static void load_bank() {
             bd.daily_min         = v.value("daily_min",         (int64_t)0);
             bd.last_interest_day = v.value("last_interest_day", (int64_t)0);
             // 舊資料移轉：初始化 daily_min 和 last_interest_day
-            if (bd.deposited > 0 && bd.daily_min == 0)
+            if (bd.deposited > 0 && !v.contains("daily_min"))
                 bd.daily_min = bd.deposited;
             if (bd.deposited > 0 && bd.last_interest_day == 0)
                 bd.last_interest_day = today;

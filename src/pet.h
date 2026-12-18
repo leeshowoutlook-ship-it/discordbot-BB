@@ -1165,7 +1165,8 @@ static dpp::message make_pet_view_msg(dpp::snowflake uid,
 
 // ─── Refine star (stage 3 only) ───────────────────────────────────────────────
 
-static dpp::message handle_pet_refine_star(dpp::snowflake uid) {
+// 一次提煉 count 顆（每顆 50 exp、各自 90% 成功率），最後統計成功幾顆
+static dpp::message handle_pet_refine_star(dpp::snowflake uid, int count = 1) {
     std::string uid_s = std::to_string((uint64_t)uid);
     auto v2msg = [](uint32_t r, uint32_t g, uint32_t b, const std::string& text) {
         dpp::message m; m.set_flags(dpp::m_using_components_v2);
@@ -1173,40 +1174,39 @@ static dpp::message handle_pet_refine_star(dpp::snowflake uid) {
         ct.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(text));
         m.add_component_v2(ct); return m;
     };
-    bool success = false;
-    int new_exp = 0, star_count = 0;
+    if (count < 1) count = 1;
+    int ok = 0, new_exp = 0, star_count = 0;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
         auto pi = pet_data.find(uid);
         if (pi == pet_data.end() || pi->second.stage != 3)
             return v2msg(0xE7, 0x4C, 0x3C, "## ❌ 無法提煉\n需要三階段寵物才能提煉！");
         auto& pet = pi->second;
-        if (pet.exp < 50)
-            return v2msg(0xE7, 0x4C, 0x3C, "## ❌ 經驗值不足\n需要 **50** 經驗值才能提煉，目前只有 **" + std::to_string(pet.exp) + "**！");
-        pet.exp -= 50;
+        if (pet.exp < 50 * count)
+            return v2msg(0xE7, 0x4C, 0x3C, "## ❌ 經驗值不足\n提煉 " + std::to_string(count) + " 顆需要 **"
+                         + std::to_string(50 * count) + "** 經驗值，目前只有 **" + std::to_string(pet.exp) + "**！");
+        pet.exp -= 50 * count;
         new_exp = pet.exp;
         static std::mt19937 rng(std::random_device{}());
-        success = std::uniform_int_distribution<int>(1, 100)(rng) <= 90;
-        if (success) {
-            inventory_data[uid]["star_unknown"]++;
-            star_count = inventory_data[uid]["star_unknown"];
-        }
+        for (int i = 0; i < count; i++)
+            if (std::uniform_int_distribution<int>(1, 100)(rng) <= 90) ok++;
+        if (ok > 0) inventory_data[uid]["star_unknown"] += ok;
+        star_count = inventory_data[uid].count("star_unknown") ? inventory_data[uid]["star_unknown"] : 0;
     }
     save_pet_data();
     save_inventory();
     std::string content;
     uint32_t r, g, b;
-    if (success) {
-        r = 0xF1; g = 0xC4; b = 0x0F;
-        content = "## ✨ 提煉成功！\n消耗 **50** 經驗值，成功提煉出一顆 ⭐ **未知的星星**！\n"
-                  "不知道有什麼用的星星，可能在未來某一天會用到。\n\n"
-                  "目前持有：**" + std::to_string(star_count) + "** 顆星星\n"
-                  "剩餘經驗值：**" + std::to_string(new_exp) + "**";
+    if (ok > 0) { r = 0xF1; g = 0xC4; b = 0x0F; } else { r = 0x95; g = 0xA5; b = 0xA6; }
+    if (count == 1) {
+        content = ok ? "## ✨ 提煉成功！\n消耗 **50** 經驗值，成功提煉出一顆 ⭐ **未知的星星**！\n"
+                       "不知道有什麼用的星星，可能在未來某一天會用到。\n\n"
+                     : "## 💨 提煉失敗\n消耗 **50** 經驗值，但這次提煉失敗了...\n\n";
     } else {
-        r = 0x95; g = 0xA5; b = 0xA6;
-        content = "## 💨 提煉失敗\n消耗 **50** 經驗值，但這次提煉失敗了...\n"
-                  "剩餘經驗值：**" + std::to_string(new_exp) + "**";
+        content = "## ✨ 提煉結果\n消耗 **" + std::to_string(50 * count) + "** 經驗值，提煉 **" + std::to_string(count)
+                + "** 次\n✅ 成功 **" + std::to_string(ok) + "** 顆　💨 失敗 **" + std::to_string(count - ok) + "** 次\n\n";
     }
+    content += "目前持有：**" + std::to_string(star_count) + "** 顆星星\n剩餘經驗值：**" + std::to_string(new_exp) + "**";
     dpp::message m; m.set_flags(dpp::m_using_components_v2);
     dpp::component ct; ct.set_type(dpp::cot_container).set_accent(dpp::utility::rgb((int)r, (int)g, (int)b));
     ct.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(content));

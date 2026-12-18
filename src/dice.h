@@ -107,8 +107,8 @@ static dpp::message make_dice_pick_msg(uint64_t gid, int64_t bet,
     e.set_description("**下注：" + std::to_string(bet) + " 碼**\n請選擇押注選項：");
     e.add_field("① 小（3~10）",  "賠率 1:1",   true);
     e.add_field("② 大（11~18）", "賠率 1:1",   true);
-    e.add_field("③ 豹子 3",      "賠率 1:220", true);
-    e.add_field("④ 豹子 18",     "賠率 1:220", true);
+    e.add_field("③ 豹子 3",      "賠率 1:215", true);
+    e.add_field("④ 豹子 18",     "賠率 1:215", true);
     if (!avatar_url.empty()) e.set_thumbnail(avatar_url);
     e.add_field("​", "<@" + std::to_string((uint64_t)uid) + ">", false);
 
@@ -181,11 +181,11 @@ static dpp::message handle_dice_pick(uint64_t gid, int choice, dpp::snowflake ui
         result_text = win ? "🎉 大（11~18）你贏了！" : "💀 點數太小，莊家贏";
     } else if (choice == 3) {
         win = (total == 3);
-        payout = win ? g.bet * 221 : 0;
+        payout = win ? g.bet * 216 : 0;
         result_text = win ? "🌟 豹子 3！超大贏！" : "💀 未中豹子 3";
     } else {
         win = (total == 18);
-        payout = win ? g.bet * 221 : 0;
+        payout = win ? g.bet * 216 : 0;
         result_text = win ? "🌟 豹子 18！超大贏！" : "💀 未中豹子 18";
     }
 

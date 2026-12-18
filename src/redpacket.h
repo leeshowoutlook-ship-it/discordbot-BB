@@ -142,7 +142,12 @@ static std::string claim_red_packet(uint64_t rid, dpp::snowflake uid, bool& ok, 
         if (r.sender == uid) return "❌ 自己發的紅包不能自己搶。";
         for (auto& c : r.claims) if (c.first == uid) return "❌ 你已經搶過這個紅包了。";
         static thread_local std::mt19937_64 rng{std::random_device{}()};
-        got = std::uniform_int_distribution<int64_t>(1, r.remaining)(rng);
+        // 每人只能拿剩餘金額的 30%~70%（至少 1 碼；剩很少時就給到不超過剩餘）
+        int64_t lo = std::max<int64_t>(1, (r.remaining * 30 + 99) / 100);
+        int64_t hi = std::max<int64_t>(lo, r.remaining * 70 / 100);
+        if (hi > r.remaining) hi = r.remaining;
+        if (lo > hi) lo = hi;
+        got = std::uniform_int_distribution<int64_t>(lo, hi)(rng);
         r.remaining -= got;
         r.claims.push_back({uid, got});
         chip_data[uid].chips += got;
