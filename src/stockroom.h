@@ -50,6 +50,28 @@ static std::string sr_cut(const std::string& s, size_t max_bytes) {
     return s.substr(0, n) + "…";
 }
 
+// 策略規則欄位：跟 0 號（基本版）不一樣的行用紅字（ansi 程式碼區塊）標出來；沒有不同就照原本純文字
+static std::string sr_rule_field(const std::string& text, const nlohmann::json& diff) {
+    if (text.empty()) return "（尚未設定）";
+    std::vector<int> d;
+    if (diff.is_array()) for (auto& x : diff) if (x.is_number_integer()) d.push_back(x.get<int>());
+    if (d.empty()) return sr_cut(text, 1020);
+    std::string out = "```ansi\n", plain;
+    size_t pos = 0; int n = 0;
+    while (pos <= text.size()) {
+        size_t nl = text.find('\n', pos);
+        std::string line = text.substr(pos, nl == std::string::npos ? std::string::npos : nl - pos);
+        bool red = std::find(d.begin(), d.end(), n) != d.end();
+        out += red ? "\x1b[1;31m" + line + "\x1b[0m\n" : line + "\n";
+        plain += (red ? "🔴 " : "") + line + "\n";
+        if (nl == std::string::npos) break;
+        pos = nl + 1; n++;
+    }
+    out += "```";
+    if (out.size() <= 1020) return out;
+    return sr_cut(plain, 1020); // 太長放不下程式碼區塊：改用 🔴 標記
+}
+
 static std::string sr_pnl(int64_t v) {   // 紅漲綠跌 emoji
     return std::string(v > 0 ? "🔺" : v < 0 ? "🔻" : "▫️") + sr_money(v);
 }
@@ -191,12 +213,16 @@ static dpp::message make_stockroom_detail(int id, int back_page, int tpage) {
 
     // 策略說明（直接讀 rats.json）：標題／核心／做空條件／做多條件
     std::string s_title, s_core, s_short, s_long;
+    nlohmann::json d_core, d_short, d_long;
     nlohmann::json cfg;
     if (sr_read_json(sr_dir() + "\\rats.json", cfg) && cfg.is_array())
         for (auto& c : cfg) if (sr_i(c, "id") == id) {
             s_title = sr_s(c, "title"); s_core = sr_s(c, "core");
             s_short = sr_s(c, "short_rule"); s_long = sr_s(c, "long_rule");
             if (s_core.empty()) s_core = sr_s(c, "strategy");
+            if (c.contains("core_diff")) d_core = c["core_diff"];
+            if (c.contains("short_rule_diff")) d_short = c["short_rule_diff"];
+            if (c.contains("long_rule_diff")) d_long = c["long_rule_diff"];
             break;
         }
 
@@ -236,9 +262,10 @@ static dpp::message make_stockroom_detail(int id, int back_page, int tpage) {
         e.add_field("🏆 單筆最大賺", trade_line("best_trade"), true);
         e.add_field("💀 單筆最大賠", trade_line("worst_trade"), true);
         e.add_field("​", "​", true);
-        e.add_field("🧠 核心", s_core.empty() ? "（尚未設定）" : sr_cut(s_core, 1020), false);
-        e.add_field("📉 做空條件", s_short.empty() ? "（尚未設定）" : sr_cut(s_short, 1020), false);
-        e.add_field("📈 做多條件", s_long.empty() ? "（尚未設定）" : sr_cut(s_long, 1020), false);
+        bool any_diff = (d_core.is_array() && !d_core.empty()) || (d_short.is_array() && !d_short.empty()) || (d_long.is_array() && !d_long.empty());
+        e.add_field("🧠 核心" + std::string(any_diff ? "　（紅字＝跟 0 號基本版不一樣）" : ""), sr_rule_field(s_core, d_core), false);
+        e.add_field("📉 做空條件", sr_rule_field(s_short, d_short), false);
+        e.add_field("📈 做多條件", sr_rule_field(s_long, d_long), false);
         e.set_footer(dpp::embed_footer().set_text("第 1/" + std::to_string(pages) + " 頁：統計與規則｜下一頁起是實際模擬買賣（共 " + std::to_string(nt) + " 筆）"));
     } else {
         std::ostringstream d;

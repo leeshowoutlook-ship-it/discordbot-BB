@@ -283,3 +283,7 @@
 [1797587173] guild_bulk_command_create 成功，共註冊 93 個指令。
 [1797603406] guild_bulk_command_create 成功，共註冊 93 個指令。
 [1797605326] guild_bulk_command_create 成功，共註冊 93 個指令。
+[1797636914] guild_bulk_command_create 成功，共註冊 93 個指令。
+[1797693187] guild_bulk_command_create 成功，共註冊 93 個指令。
+[1797757854] guild_bulk_command_create 成功，共註冊 93 個指令。
+[1797774236] guild_bulk_command_create 成功，共註冊 93 個指令。

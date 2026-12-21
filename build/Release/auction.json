@@ -1,19 +1,6 @@
 {
   "listings": [
     {
-      "created_at": 1797076404,
-      "currency": "chips",
-      "expires_at": 1797681204,
-      "id": 563,
-      "is_buy": false,
-      "item_id": 70001,
-      "item_key": "star_unknown",
-      "item_name": "未知的星星",
-      "price": 999999,
-      "qty": 10,
-      "uid": "1503509660311752714"
-    },
-    {
       "created_at": 1797243606,
       "currency": "coins",
       "enh": {
@@ -354,7 +341,163 @@
       "price": 500000,
       "qty": 1,
       "uid": "856481432581701643"
+    },
+    {
+      "created_at": 1797729587,
+      "currency": "chips",
+      "expires_at": 1798334387,
+      "id": 617,
+      "is_buy": false,
+      "item_id": 96838,
+      "item_key": "etc_book_dance",
+      "item_name": "無雙劍舞母書",
+      "price": 100000,
+      "qty": 1,
+      "uid": "592685139717390346"
+    },
+    {
+      "created_at": 1797729623,
+      "currency": "chips",
+      "expires_at": 1798334423,
+      "id": 618,
+      "is_buy": false,
+      "item_id": 96840,
+      "item_key": "etc_book_holy_enchant",
+      "item_name": "聖光附魔母書",
+      "price": 100000,
+      "qty": 1,
+      "uid": "592685139717390346"
+    },
+    {
+      "created_at": 1797729658,
+      "currency": "chips",
+      "expires_at": 1798334458,
+      "id": 619,
+      "is_buy": false,
+      "item_id": 96857,
+      "item_key": "etc_book_invis",
+      "item_name": "無形標母書",
+      "price": 100000,
+      "qty": 1,
+      "uid": "592685139717390346"
+    },
+    {
+      "created_at": 1797729682,
+      "currency": "chips",
+      "expires_at": 1798334482,
+      "id": 620,
+      "is_buy": false,
+      "item_id": 96836,
+      "item_key": "etc_book_reload",
+      "item_name": "換彈加速母書",
+      "price": 100000,
+      "qty": 1,
+      "uid": "592685139717390346"
+    },
+    {
+      "created_at": 1797729710,
+      "currency": "chips",
+      "expires_at": 1798334510,
+      "id": 621,
+      "is_buy": false,
+      "item_id": 96839,
+      "item_key": "etc_book_shield_mastery",
+      "item_name": "盾防精通母書",
+      "price": 100000,
+      "qty": 1,
+      "uid": "592685139717390346"
+    },
+    {
+      "created_at": 1797730228,
+      "currency": "chips",
+      "expires_at": 1798335028,
+      "id": 622,
+      "is_buy": true,
+      "item_id": 70001,
+      "item_key": "star_unknown",
+      "item_name": "未知的星星",
+      "price": 30000,
+      "qty": 3,
+      "uid": "1036953796007448606"
+    },
+    {
+      "created_at": 1797730239,
+      "currency": "chips",
+      "expires_at": 1798335039,
+      "id": 623,
+      "is_buy": true,
+      "item_id": 70001,
+      "item_key": "star_unknown",
+      "item_name": "未知的星星",
+      "price": 30000,
+      "qty": 3,
+      "uid": "1036953796007448606"
+    },
+    {
+      "created_at": 1797730248,
+      "currency": "chips",
+      "expires_at": 1798335048,
+      "id": 624,
+      "is_buy": true,
+      "item_id": 70001,
+      "item_key": "star_unknown",
+      "item_name": "未知的星星",
+      "price": 30000,
+      "qty": 3,
+      "uid": "1036953796007448606"
+    },
+    {
+      "created_at": 1797801066,
+      "currency": "chips",
+      "expires_at": 1798405866,
+      "id": 625,
+      "is_buy": false,
+      "item_id": 96725,
+      "item_key": "arm_crab_claw",
+      "item_name": "螃蟹鉗",
+      "price": 2000000,
+      "qty": 1,
+      "uid": "1344707940057092237"
+    },
+    {
+      "created_at": 1797801128,
+      "currency": "coins",
+      "expires_at": 1798405928,
+      "id": 626,
+      "is_buy": false,
+      "item_id": 96724,
+      "item_key": "wpn_wolf_fang",
+      "item_name": "狼牙",
+      "price": 66666,
+      "qty": 2,
+      "uid": "1344707940057092237"
+    },
+    {
+      "created_at": 1797804772,
+      "currency": "coins",
+      "expires_at": 1798409572,
+      "id": 629,
+      "is_buy": false,
+      "item_id": 96791,
+      "item_key": "wpn_dog_beat_stick",
+      "item_name": "打狗棒",
+      "price": 50000,
+      "qty": 1,
+      "uid": "1344707940057092237"
+    },
+    {
+      "created_at": 1797806152,
+      "currency": "coins",
+      "expires_at": 1798410952,
+      "id": 630,
+      "is_buy": false,
+      "item_id": 96790,
+      "item_key": "wpn_palm_spike",
+      "item_name": "掌刺",
+      "price": 66666,
+      "qty": 1,
+      "uid": "1344707940057092237"
     }
   ],
-  "next_id": 612
+  "next_id": 631
 }

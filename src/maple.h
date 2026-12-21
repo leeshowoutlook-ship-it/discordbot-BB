@@ -1813,7 +1813,7 @@ static int64_t maple_scroll_sell_price(const MapleScrollDef& s) {
 }
 
 static std::string maple_scroll_effect_text(const MapleScrollDef& s) {
-    if (s.is_flame_orb) return "力量／敏捷／智力／幸運四個屬性各自隨機 +4 ~ -4（只能用在殘暴炎魔頭盔／混沌炎魔頭盔，會消耗 1 次卷軸使用次數，結果累加在裝備上）。";
+    if (s.is_flame_orb) return "力量／敏捷／智力／幸運四個屬性各自隨機 +6 ~ -2（只能用在殘暴炎魔頭盔／混沌炎魔頭盔，會消耗 1 次卷軸使用次數，結果累加在裝備上）。";
     if (s.is_curse_shield) return "套用在任何裝備上，讓它進入「保護」狀態：只保護下一張卷軸，那張若爆炸會被擋下來（裝備不會消失）；不管那張結果如何，保護都會失效。";
     if (s.restore_slot) return "歸還1次已使用的卷軸次數（只能用在已有強化失敗紀錄的裝備）。"
         + std::string(s.explode_pct > 0 ? "⚠️失敗必爆炸，裝備直接消失！" : "失敗不會損壞裝備，只是卷軸白用掉。");
@@ -2000,9 +2000,9 @@ static std::string maple_enh_apply(MapleCharacter& c, const std::string& slot,
         if (shielded) msg += "\n🛡️ 保護狀態發動，擋下了這次爆炸！（保護已用掉）";
         return msg;
     }
-    if (s->is_flame_orb) { // 四個屬性各自隨機 -4~+4，累加在這件裝備上（次數已在上面扣掉）
+    if (s->is_flame_orb) { // 四個屬性各自隨機 -2~+6，累加在這件裝備上（次數已在上面扣掉）
         static std::mt19937 flame_rng(std::random_device{}());
-        std::uniform_int_distribution<int> d(-4, 4);
+        std::uniform_int_distribution<int> d(-2, 6);
         int ds = d(flame_rng), dd = d(flame_rng), di = d(flame_rng), dl = d(flame_rng);
         e->add_str += ds; e->add_dex += dd; e->add_int += di; e->add_luk += dl;
         e->enh_count++;
@@ -3439,8 +3439,10 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
         {20,  {"sc_wpn_cleanwhite10", "sc_equip_cleanwhite10"}}, // 潔白 10%（武器／裝備隨機一張）
     }, true, 2, true, 40, false, false, false, "", "assets/raid/cygnus.png"}, // 入場需全員Lv40+
     // 殘暴炎魔：每人 80,000 經驗、陣營經驗 65、不給瘋幣；掉落表見下（每人各自獨立擲每一筆，千分比）。
-    // 特殊機制：每5分鐘隨機點1人簽到、每12分鐘全員簽到、每10分鐘隨機1人跟電腦玩俄羅斯輪盤
-    // （贏了全隊5分鐘雙倍傷害；輸了換另一人重試，兩人都輸則那兩人接下來10分鐘無法輸出；沒有其他人可重試則輸的人自己10分鐘無法輸出）。
+    // 特殊機制：每5分鐘隨機點1人簽到、每12分鐘全員簽到、每10分鐘隨機1人跟炎魔玩俄羅斯輪盤（機制同時觸發時各自都要完成）
+    // 輪盤：贏了→炎魔立刻扣最大血量3%、接下來5分鐘全隊傷害×2、贏家本人×5；
+    //       中彈→那個人8分鐘無法輸出，按「呼叫 XXX 幫忙」換另一人重試（三人模式／沒其他人則不重試）；
+    //       每場對決可以用一次「作弊！」跳過一次開槍；隊伍有主教「復甦之光」時，整場突襲第一次中彈直接改判為獲勝。
     {"flame_demon", "殘暴炎魔", 120, 45000000, false, 80000, 65, 0, 0, {
         {600, {"mat_flame_demon_token"}},
         {50,  {"etc_book_god_blessing"}},
@@ -3448,6 +3450,8 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
         {25,  {"etc_book_lightning_needle", "etc_book_triple"}},
         {40,  MAPLE_FLAME_DEMON_RANDOM_BOOKS},                    // 隨機母書（雷針／三飛閃／女神祝福除外）4%
         {800, {"mat_flame_demon_coin"}, 1, 4},                    // 炎魔硬幣 80%，一次 1~4 個
+        {100, {"mat_flame_demon_coin"}, 5, 8},                    // 炎魔硬幣 10%，一次 5~8 個（跟上一筆各自獨立擲）
+        {20,  {"sc_flame_orb"}},                                 // 炎珠 2%
         {80,  {"sc_wpn_cleanwhite10", "sc_equip_cleanwhite10"}}, // 潔白 10%（武器／裝備隨機一張）
         {20,  {"sc_curse_shield"}},                              // 詛咒保護卷
         {75,  {"potential_cube_adv"}},                           // 高級潛能方塊
@@ -3500,8 +3504,9 @@ static int64_t maple_raid_room_hp(const MapleRaidRoom& room, const MapleRaidBoss
 
 // 假人夥伴在突襲房間裡提供的團隊buff虛擬數值：速度激發／天使祝福／魔防消除／激勵給滿級；會心之眼／最終極速／抗擊地獄給一半等級（跟冒險租借一樣）
 // （祈禱租借只有冒險經驗加成、飄雪結晶只在冒險生效，兩者都不會在突襲提供團隊buff）。呼叫前必須持有 data_mutex
+static bool g_raid_companion_buff_off = false; // 暫時關掉假人的團隊buff（算「假人buff貢獻多少」用；DPS照算）
 static double maple_raid_companion_skill_value_locked(const MapleRaidRoom& room, const std::string& skill_key) {
-    if (!room.has_companion) return 0.0;
+    if (!room.has_companion || g_raid_companion_buff_off) return 0.0;
     const bool full_lvl = skill_key == "haste" || skill_key == "angel_blessing" || skill_key == "knight_magic_break"
                        || skill_key == "crusader_encourage";
     const bool half_lvl = skill_key == "xbow_ranger4_crit" || skill_key == "xbow_ranger4_speed"
@@ -3690,6 +3695,37 @@ static std::vector<MapleRaidBuffContrib> maple_raid_member_buff_contrib_locked(c
     }
     return out;
 }
+// 假人夥伴的團隊buff帶來多少隊伍DPS：暫時關掉假人buff重算整隊，差值就是貢獻；
+// 跟隊員重複（差值 0）時，改算「假設隊員都沒有這個buff、只有假人有」的加成並標記重複。
+// 回傳 extra < 0 代表這個buff在突襲不生效（例如祈禱、飄雪結晶只在冒險有用）。呼叫前必須持有 data_mutex
+static MapleRaidBuffContrib maple_raid_companion_buff_contrib_locked(const MapleRaidRoom& room) {
+    MapleRaidBuffContrib out{"", -1.0, false};
+    auto lit = maple_data.find(room.leader_uid);
+    if (!room.has_companion || lit == maple_data.end()) return out;
+    const MapleCompanionBuffDef* b = maple_companion_active(lit->second);
+    if (!b) return out;
+    out.name = b->name;
+    double full = maple_raid_team_total_dps_locked(room);
+    g_raid_companion_buff_off = true;
+    double without = maple_raid_team_total_dps_locked(room);
+    g_raid_companion_buff_off = false;
+    if (full - without >= 0.05) { out.extra = full - without; return out; }
+    // 可能是重複：暫時把隊員同一個技能歸零再算一次
+    std::vector<std::pair<int*, int>> restore;
+    for (auto& m : room.members) {
+        auto mit = maple_data.find(m.uid);
+        if (mit == maple_data.end()) continue;
+        auto sk = mit->second.skill_levels.find(b->key);
+        if (sk != mit->second.skill_levels.end() && sk->second > 0) { restore.push_back({&sk->second, sk->second}); sk->second = 0; }
+    }
+    double alone_with = maple_raid_team_total_dps_locked(room);
+    g_raid_companion_buff_off = true;
+    double alone_without = maple_raid_team_total_dps_locked(room);
+    g_raid_companion_buff_off = false;
+    for (auto& [ptr, v] : restore) *ptr = v;
+    if (alone_with - alone_without >= 0.05) { out.extra = alone_with - alone_without; out.dup = true; }
+    return out;
+}
 // room.dmg_disabled_uids（輪盤對決兩次都輸被禁止輸出的最多2人）目前合計的 DPS×100；呼叫前必須持有 data_mutex
 static int64_t maple_raid_disabled_dps_x100_locked(const MapleRaidRoom& room) {
     int64_t total = 0;
@@ -3712,7 +3748,16 @@ static void maple_raid_rd_start_locked(MapleRaidRoom& room, dpp::snowflake who, 
     room.rd_chamber5_by_computer = false;
     room.rd_player_turn = true;
     room.rd_shots_this_turn = 0;
+    room.rd_cheat_used = false;
     room.rd_log.clear();
+}
+// 隊伍裡有沒有人學了主教「復甦之光」（bishop4_revive）。呼叫前必須持有 data_mutex
+static bool maple_raid_team_has_revive_locked(const MapleRaidRoom& room) {
+    for (auto& m : room.members) {
+        auto it = maple_data.find(m.uid);
+        if (it != maple_data.end() && maple_skill_level(it->second, "bishop4_revive") >= 1) return true;
+    }
+    return false;
 }
 enum MapleRdFireResult { RD_SAFE, RD_PLAYER_HIT, RD_FORCED_PASS };
 // 玩家開一槍。呼叫前必須持有 data_mutex，且必須是 rd_player_turn==true 時才能呼叫。
@@ -3750,26 +3795,41 @@ static bool maple_raid_rd_computer_turn_locked(MapleRaidRoom& room) {
     room.rd_shots_this_turn = 0;
     return false;
 }
-// 玩家自願過，或被規則強制過：換炎魔開槍。如果炎魔中彈（玩家贏）：全隊傷害×2、贏家本人×5（同樣時間），
-// 並立刻對炎魔造成最大血量 3% 傷害，結束整個輪盤關卡。呼叫前必須持有 data_mutex。
+// 輪盤對決獲勝：全隊傷害×2、贏家本人×5（同樣時間），並立刻對炎魔造成最大血量 3% 傷害，結束整個輪盤關卡。
+// how＝獲勝方式的說明（記錄用）。呼叫前必須持有 data_mutex。
+static void maple_raid_rd_apply_win_locked(MapleRaidRoom& room, const std::string& how) {
+    room.dmg_mult_x10 = 20;
+    room.dmg_mult_until_secs = room.accum_secs + MAPLE_RAID_ROULETTE_BUFF_SEC;
+    room.dmg_winner_uid = room.rd_uid;
+    room.rd_call_uid = 0;
+    const MapleRaidBossDef* boss = maple_find_raid_boss(room.boss_key);
+    int64_t hit = boss ? maple_raid_room_hp(room, boss) * MAPLE_RAID_ROULETTE_HIT_PCT / 100 : 0;
+    room.accum_dmg += (double)hit;
+    std::string tag = "<@" + std::to_string((uint64_t)room.rd_uid) + ">";
+    room.rd_log.push_back("🏆 " + tag + " 贏了！" + how + "炎魔受到 " + std::to_string(hit) + " 傷害（最大血量 "
+                          + std::to_string(MAPLE_RAID_ROULETTE_HIT_PCT) + "%）");
+    room.roulette_note = "🔫 " + tag + " 跟炎魔對決獲勝！" + how + "炎魔受到 **" + std::to_string(hit) + "** 傷害（"
+                        + std::to_string(MAPLE_RAID_ROULETTE_HIT_PCT) + "%），接下來 "
+                        + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60) + " 分鐘全隊傷害 ×2、" + tag + " 本人傷害 ×5";
+    room.rd_active = false;
+}
+// 玩家自願過、被規則強制過、或用了「作弊！」：換炎魔開槍。炎魔中彈＝玩家獲勝。呼叫前必須持有 data_mutex。
 static void maple_raid_rd_end_player_turn_locked(MapleRaidRoom& room) {
     room.rd_player_turn = false;
-    bool computer_hit = maple_raid_rd_computer_turn_locked(room);
-    if (computer_hit) {
-        room.dmg_mult_x10 = 20;
-        room.dmg_mult_until_secs = room.accum_secs + MAPLE_RAID_ROULETTE_BUFF_SEC;
-        room.dmg_winner_uid = room.rd_uid;
-        const MapleRaidBossDef* boss = maple_find_raid_boss(room.boss_key);
-        int64_t hit = boss ? maple_raid_room_hp(room, boss) * MAPLE_RAID_ROULETTE_HIT_PCT / 100 : 0;
-        room.accum_dmg += (double)hit;
-        std::string tag = "<@" + std::to_string((uint64_t)room.rd_uid) + ">";
-        room.rd_log.push_back("🏆 " + tag + " 贏了！炎魔被自己的子彈打中，受到 " + std::to_string(hit) + " 傷害（最大血量 "
-                              + std::to_string(MAPLE_RAID_ROULETTE_HIT_PCT) + "%）");
-        room.roulette_note = "🔫 " + tag + " 跟炎魔對決獲勝！炎魔受到 **" + std::to_string(hit) + "** 傷害（"
-                            + std::to_string(MAPLE_RAID_ROULETTE_HIT_PCT) + "%），接下來 "
-                            + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60) + " 分鐘全隊傷害 ×2、" + tag + " 本人傷害 ×5";
-        room.rd_active = false;
-    }
+    if (maple_raid_rd_computer_turn_locked(room)) maple_raid_rd_apply_win_locked(room, "炎魔被自己的子彈打中，");
+}
+// 作弊！：不開槍、直接換炎魔開（每場對決一次）。第6發被「炎魔開過第5發」規則擋住時不能用（換過去也會被彈回來）。
+// 呼叫前必須持有 data_mutex。回傳是否成功使用。
+static bool maple_raid_rd_can_cheat(const MapleRaidRoom& room) {
+    return room.rd_active && room.rd_call_uid == 0 && room.rd_player_turn && !room.rd_cheat_used
+        && room.rd_shots_this_turn == 0 && !(room.rd_current_chamber == 6 && room.rd_chamber5_by_computer);
+}
+static bool maple_raid_rd_cheat_locked(MapleRaidRoom& room) {
+    if (!maple_raid_rd_can_cheat(room)) return false;
+    room.rd_cheat_used = true;
+    room.rd_log.push_back("🃏 作弊！跳過這次開槍，第 " + std::to_string(room.rd_current_chamber) + " 發換炎魔開");
+    maple_raid_rd_end_player_turn_locked(room);
+    return true;
 }
 // 把某人加進「禁止輸出」名單，從現在起算 MAPLE_RAID_ROULETTE_DEBUFF_SEC（8分鐘）。呼叫前必須持有 data_mutex
 static void maple_raid_rd_disable_locked(MapleRaidRoom& room, dpp::snowflake who) {
@@ -3784,6 +3844,13 @@ static void maple_raid_rd_disable_locked(MapleRaidRoom& room, dpp::snowflake who
 static void maple_raid_rd_handle_player_loss_locked(MapleRaidRoom& room) {
     std::string mins = std::to_string(MAPLE_RAID_ROULETTE_DEBUFF_SEC / 60);
     std::string tag = "<@" + std::to_string((uint64_t)room.rd_uid) + ">";
+    // 復甦之光（主教四轉）：整場突襲第一次中彈直接改判為獲勝
+    if (!room.revive_used && maple_raid_team_has_revive_locked(room)) {
+        room.revive_used = true;
+        room.rd_log.push_back("✨ 復甦之光發動！" + tag + " 中彈後被聖光救回，這場改判為獲勝");
+        maple_raid_rd_apply_win_locked(room, "（✨ 復甦之光：中彈改判獲勝）");
+        return;
+    }
     maple_raid_rd_disable_locked(room, room.rd_uid);
     room.rd_log.push_back("💀 炎魔贏了！" + tag + " 中彈倒下，接下來 " + mins + " 分鐘無法輸出");
     if (!room.rd_is_retry) {
@@ -3972,15 +4039,21 @@ static MapleRaidGuessResult maple_raid_apply_guess_locked(MapleRaidRoom& room, d
     std::string who = "<@" + std::to_string((uint64_t)uid) + ">";
     if (ab == "4A0B") {
         room.dmg_mult_x10 = maple_raid_guess_mult_x10(tries);
+        // 復甦之光（主教四轉）：整場突襲第一次猜數字，猜中時傷害倍率再 ×2
+        bool revive_now = !room.revive_used && maple_raid_team_has_revive_locked(room);
+        if (revive_now) room.dmg_mult_x10 *= 2;
+        room.revive_used = true; // 只算第一次猜數字
         room.guess_active = false;
         room.next_guess_secs = room.accum_secs + MAPLE_RAID_GUESS_INTERVAL_SEC;
         room.guess_note = "🎯 " + who + " 第 " + std::to_string(tries) + " 次猜中（答案 `" + room.guess_secret
                         + "`）！接下來 " + std::to_string(MAPLE_RAID_GUESS_INTERVAL_SEC / 60) + " 分鐘傷害 "
-                        + maple_raid_mult_text(room.dmg_mult_x10);
+                        + maple_raid_mult_text(room.dmg_mult_x10)
+                        + (revive_now ? "（✨ 復甦之光：第一次猜數字額外 ×2）" : "");
         if (room.checkin_pending.empty() && room.fullcheckin_pending.empty() && !room.rd_active) room.resume_at = now;
         return MRG_CORRECT;
     }
-    return tries >= MAPLE_RAID_GUESS_MAX_TRIES ? MRG_FAILED : MRG_WRONG;
+    if (tries >= MAPLE_RAID_GUESS_MAX_TRIES) { room.revive_used = true; return MRG_FAILED; }
+    return MRG_WRONG;
 }
 
 // 目前已經打掉多少血量；呼叫前必須持有 data_mutex
@@ -4031,6 +4104,7 @@ static void save_maple_raid_rooms() {
                 {"rd_player_turn", r.rd_player_turn}, {"rd_shots_this_turn", r.rd_shots_this_turn},
                 {"rd_log", r.rd_log},
                 {"rd_call_uid", (uint64_t)r.rd_call_uid}, {"dmg_winner_uid", (uint64_t)r.dmg_winner_uid},
+                {"rd_cheat_used", r.rd_cheat_used}, {"revive_used", r.revive_used},
                 {"has_companion", r.has_companion},
                 {"trio_mode", r.trio_mode},
                 {"shield_skips_used", r.shield_skips_used}, {"shield_buff_active", r.shield_buff_active},
@@ -4093,6 +4167,8 @@ static void load_maple_raid_rooms() {
             if (v.contains("rd_log") && v["rd_log"].is_array())
                 for (auto& s : v["rd_log"]) r.rd_log.push_back(s.get<std::string>());
             r.rd_call_uid    = dpp::snowflake(v.value("rd_call_uid", (uint64_t)0));
+            r.rd_cheat_used  = v.value("rd_cheat_used", false);
+            r.revive_used    = v.value("revive_used", false);
             r.dmg_winner_uid = dpp::snowflake(v.value("dmg_winner_uid", (uint64_t)0));
             r.has_companion = v.value("has_companion", false);
             r.trio_mode     = v.value("trio_mode", false);
@@ -4687,7 +4763,7 @@ static std::string maple_skill_value_text(const MapleSkillDef& sd, int level) {
     if (sd.key == "bishop4_purify")
         return "若首領/野王帶有「強聖」抗性，消除這個抗性（全隊共享，誰有點都算；目前還沒有任何「強聖」首領/地圖）";
     if (sd.key == "bishop4_revive")
-        return "首領突襲戰失敗時，可以繼承目前已損失血量的一半繼續討伐，一場只觸發一次（目前首領還沒有「突襲失敗」這個狀態）";
+        return "首領突襲戰避免失敗（隊伍裡有人學就生效，一場突襲一次）：殘暴炎魔＝第一次輪盤對決中彈直接改判為獲勝；西格諾斯＝第一次猜數字猜中時傷害倍率再 ×2";
     if (sd.key == "bishop4_shield")
         return "可以跳過前 " + std::to_string(level) + " 次首領突襲的簽到，跳過後到下次真正簽到完成前，全隊首領傷害 ×1.1";
     if (sd.type == "buff_pct") {
@@ -6790,7 +6866,7 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
 
     std::string content;
     bool exists = false, is_leader = false, paused = false, defeated = false, is_designee = false;
-    bool show_checkin = false, is_guesser = false, is_dueler = false;
+    bool show_checkin = false, is_guesser = false, is_dueler = false, is_rd_caller = false;
     std::string boss_image_path;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
@@ -6809,9 +6885,11 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
             bool pool_mode = boss && (boss->checkin_count >= 2 || (boss->checkin_count == 1 && boss->checkin_random));
             is_designee = paused && maple_raid_can_checkin(*room, boss, uid);
             is_guesser  = paused && room->guess_active && room->guess_uid == uid;
-            is_dueler   = paused && room->rd_active && room->rd_uid == uid;
-            show_checkin = paused && !room->rd_active && (!room->checkin_pending.empty() || !room->fullcheckin_pending.empty()
-                                      || (!pool_mode && !room->guess_active));
+            is_dueler   = paused && room->rd_active && room->rd_uid == uid && room->rd_call_uid == 0;
+            is_rd_caller = room->rd_active && room->rd_call_uid != 0 && maple_raid_room_has_member(*room, uid);
+            // 簽到、猜數字、輪盤可能同時觸發：每一種都各自顯示按鈕，誰先做都可以
+            show_checkin = paused && (!room->checkin_pending.empty() || !room->fullcheckin_pending.empty()
+                                      || (!pool_mode && !room->guess_active && !room->rd_active));
 
             bool hide_hp = boss && boss->hide_hp;
             if (boss) boss_image_path = boss->image_url;
@@ -6836,8 +6914,13 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
             if (room->has_companion) {
                 auto lit = maple_data.find(room->leader_uid);
                 const MapleCompanionBuffDef* lb = (lit != maple_data.end()) ? maple_companion_active(lit->second) : nullptr;
-                content += "-# 🤖 假人夥伴　⚔️ " + fmt_dps(maple_raid_companion_dps_locked(*room)) + " DPS"
-                         + (lb ? ("　✨" + lb->name) : "") + "\n";
+                std::string buff_txt;
+                if (lb) {
+                    MapleRaidBuffContrib cb = maple_raid_companion_buff_contrib_locked(*room);
+                    buff_txt = "　✨" + lb->name + (cb.extra < 0 ? std::string("（突襲不生效）")
+                                                                 : " +" + fmt_dps(cb.extra) + (cb.dup ? "（重複）" : ""));
+                }
+                content += "-# 🤖 假人夥伴　⚔️ " + fmt_dps(maple_raid_companion_dps_locked(*room)) + " DPS" + buff_txt + "\n";
             }
             if (room->shield_buff_active && !defeated)
                 content += "🛡️ 聖盾護鎧：跳過簽到中，全隊首領傷害 +10%（到下次真正簽到完成為止）\n";
@@ -6919,9 +7002,9 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                 row.add_component(dpp::component().set_type(dpp::cot_button)
                     .set_label("🎯 猜數字").set_id("maple_raidguess_" + uid_s + "_" + room_id)
                     .set_style(dpp::cos_primary));
-            if (is_dueler)
+            if (is_dueler || (paused && is_rd_caller))
                 row.add_component(dpp::component().set_type(dpp::cot_button)
-                    .set_label("🔫 進入對決").set_id("maple_raidroulette_" + uid_s + "_" + room_id)
+                    .set_label(is_dueler ? "🔫 進入對決" : "📣 輪盤：呼叫隊友").set_id("maple_raidroulette_" + uid_s + "_" + room_id)
                     .set_style(dpp::cos_primary));
         }
         row.add_component(dpp::component().set_type(dpp::cot_button)
@@ -6963,7 +7046,7 @@ static dpp::message make_maple_raid_roulette_msg(dpp::snowflake uid, const std::
     msg.set_flags(dpp::m_using_components_v2);
 
     std::string content;
-    bool active = false, my_turn = false, can_pass = false;
+    bool active = false, my_turn = false, can_pass = false, can_cheat = false, cheat_used = false;
     bool calling = false, can_call = false;
     std::string call_name;
     {
@@ -6990,10 +7073,13 @@ static dpp::message make_maple_raid_roulette_msg(dpp::snowflake uid, const std::
             active = true;
             my_turn = room->rd_player_turn && room->rd_uid == uid;
             can_pass = my_turn && room->rd_shots_this_turn >= 1;
+            can_cheat = my_turn && maple_raid_rd_can_cheat(*room);
+            cheat_used = room->rd_cheat_used;
             content = "## 🔫 俄羅斯輪盤對決" + std::string(room->rd_is_retry ? "（重試）" : "") + "\n"
                     + "對手：殘暴炎魔　目前第 **" + std::to_string(room->rd_current_chamber) + " / 6** 發\n";
             if (room->rd_uid == uid)
-                content += room->rd_player_turn ? "輪到你了！至少要開一槍，安全的話可以選擇繼續開或過。"
+                content += room->rd_player_turn ? std::string("輪到你了！至少要開一槍，安全的話可以選擇繼續開或過。")
+                                                   + (room->rd_cheat_used ? "" : "\n-# 🃏 每場對決可以「作弊！」一次：這回合不開槍，直接換炎魔開")
                                                  : "炎魔剛結算完，正在換手…（刷新看最新狀況）";
             else
                 content += "輪到 <@" + std::to_string((uint64_t)room->rd_uid) + "> 對決，其他人只能旁觀。";
@@ -7026,6 +7112,9 @@ static dpp::message make_maple_raid_roulette_msg(dpp::snowflake uid, const std::
         row.add_component(dpp::component().set_type(dpp::cot_button)
             .set_label("⏭️ 過").set_id("maple_raidrlpass_" + uid_s + "_" + room_id)
             .set_style(dpp::cos_secondary).set_disabled(!can_pass));
+        row.add_component(dpp::component().set_type(dpp::cot_button)
+            .set_label(cheat_used ? "🃏 已作弊" : "🃏 作弊！").set_id("maple_raidrlcheat_" + uid_s + "_" + room_id)
+            .set_style(dpp::cos_primary).set_disabled(!can_cheat));
     }
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("🔄 刷新").set_id("maple_raidroulette_" + uid_s + "_" + room_id).set_style(dpp::cos_secondary));
@@ -7720,7 +7809,7 @@ static dpp::message make_maple_npcshop_msg(dpp::snowflake uid, const std::string
         .set_type(dpp::cot_section)
         .add_component_v2(dpp::component().set_type(dpp::cot_text_display)
             .set_content("**炎珠**　🪙 " + std::to_string(MAPLE_NPC_ORB_COIN_COST) + " 個炎魔硬幣\n"
-                         "卷軸，只能用在殘暴炎魔頭盔／混沌炎魔頭盔。使用後力量／敏捷／智力／幸運四個屬性各自隨機 +4 ~ -4，"
+                         "卷軸，只能用在殘暴炎魔頭盔／混沌炎魔頭盔。使用後力量／敏捷／智力／幸運四個屬性各自隨機 +6 ~ -2，"
                          "並消耗 1 次卷軸使用次數"))
         .set_accessory(dpp::component().set_type(dpp::cot_button)
             .set_label("兌換").set_id("maple_npcbuy_" + uid_s + "_orb")

@@ -4826,7 +4826,7 @@ int main(int argc, char* argv[]) {
                 dpp::slashcommand("shop",      "Open the shop",                 bot.me.id),
                 dpp::slashcommand("wallet",    "Check your chip balance",       bot.me.id),
                 dpp::slashcommand("leaderboard","View chip leaderboard",        bot.me.id),
-                dpp::slashcommand("股票房",    "60 隻當沖鼠模擬：狀態、策略與買賣明細", bot.me.id),
+                dpp::slashcommand("股票房",    "65 隻當沖鼠模擬：狀態、策略與買賣明細", bot.me.id),
                 dpp::slashcommand("stockroom", "60 day-trading hamsters: status, strategies, trades", bot.me.id),
                 dpp::slashcommand("lossboard", "View loss leaderboard",         bot.me.id),
                 dpp::slashcommand("claim",     "Claim hourly 500 chips",        bot.me.id),

@@ -1403,6 +1403,30 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
+    // 輪盤對決「作弊！」：這回合不開槍直接換炎魔開，每場對決一次
+    if (cid.rfind("maple_raidrlcheat_", 0) == 0) {
+        std::string rest = cid.substr(std::string("maple_raidrlcheat_").size());
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
+        std::string room_id = rest.substr(sep + 1);
+        if (owner != uid) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+        }
+        {
+            std::lock_guard<std::mutex> lk(data_mutex);
+            MapleRaidRoom* room = maple_find_raid_room(room_id);
+            if (room && room->rd_uid == uid && maple_raid_rd_cheat_locked(*room)) {
+                if (!room->rd_active && room->checkin_pending.empty() && room->fullcheckin_pending.empty() && !room->guess_active)
+                    room->resume_at = time(nullptr);
+            }
+        }
+        save_maple_raid_rooms();
+        ev.reply(dpp::ir_update_message, make_maple_raid_roulette_msg(uid, room_id));
+        return;
+    }
+
     if (cid.rfind("maple_raidcheckin_", 0) == 0) {
         std::string rest = cid.substr(18);
         size_t sep = rest.find('_');

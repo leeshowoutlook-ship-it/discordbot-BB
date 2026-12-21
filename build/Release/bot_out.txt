@@ -1,7 +1,180 @@
-[Fri Dec 18 22:48:44 2026] DEBUG: Cluster: 999 of 1000 session starts remaining
-[Fri Dec 18 22:48:44 2026] INFO: Auto Shard: Bot requires 1 shard
-[Fri Dec 18 22:48:44 2026] DEBUG: Starting with 1 shards...
-[Fri Dec 18 22:48:45 2026] DEBUG: Connecting new session...
-[Fri Dec 18 22:48:45 2026] INFO: Shard id 0 (1/1) ready!
-[Fri Dec 18 22:48:45 2026] DEBUG: Resume URL for session 92005af108ff6cf6de9dd6b39680f36a is wss://gateway-us-east1-c.discord.gg (host: gateway-us-east1-c.discord.gg)
+[Sun Dec 20 21:43:54 2026] DEBUG: Cluster: 998 of 1000 session starts remaining
+[Sun Dec 20 21:43:54 2026] INFO: Auto Shard: Bot requires 1 shard
+[Sun Dec 20 21:43:54 2026] DEBUG: Starting with 1 shards...
+[Sun Dec 20 21:43:54 2026] DEBUG: Connecting new session...
+[Sun Dec 20 21:43:55 2026] INFO: Shard id 0 (1/1) ready!
+[Sun Dec 20 21:43:55 2026] DEBUG: Resume URL for session eb5f069876bab4ae133d61a1a6d112ff is wss://gateway-us-east1-c.discord.gg (host: gateway-us-east1-c.discord.gg)
 Bot 已上線：分類帽
+[Sun Dec 20 21:43:59 2026] DEBUG: Shards started.
+[Sun Dec 20 23:57:14 2026] DEBUG: Receiving exception: Reconnection requested, closing session eb5f069876bab4ae133d61a1a6d112ff
+[Sun Dec 20 23:57:14 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Sun Dec 20 23:57:19 2026] INFO: Reconnecting shard 0
+[Sun Dec 20 23:57:19 2026] DEBUG: Resuming session eb5f069876bab4ae133d61a1a6d112ff with seq=4687
+[Sun Dec 20 23:57:20 2026] DEBUG: Successfully resumed session id eb5f069876bab4ae133d61a1a6d112ff
+[Sun Dec 20 23:57:20 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 20 23:57:20 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 20 23:57:20 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 20 23:57:20 2026] ERROR: Error: 10015: Unknown Webhook
+[Mon Dec 21 00:01:42 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:01:46 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584239370607526120 rate limit, next request in 4s
+[Mon Dec 21 00:03:03 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584239685478256771 rate limit, next request in 4s
+[Mon Dec 21 00:03:09 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:06:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584240540231143468 rate limit, next request in 4s
+[Mon Dec 21 00:06:23 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584240532434190477 rate limit, next request in 4s
+[Mon Dec 21 00:10:43 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:44 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:44 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:49 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:10:49 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:49 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:10:49 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:10:49 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:49 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241658856349759, reset after 4s!
+[Mon Dec 21 00:10:49 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241658856349759 rate limit, next request in 4s
+[Mon Dec 21 00:10:49 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:10:49 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:54 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:10:54 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:54 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:10:54 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241685242843148, reset after 4s!
+[Mon Dec 21 00:10:54 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241685242843148 rate limit, next request in 4s
+[Mon Dec 21 00:10:54 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:10:54 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:55 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:10:55 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:10:55 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:00 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:00 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:00 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:00 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:02 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:02 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:02 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:02 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:11 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:11 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:11 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:11 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:11 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241767862239413, reset after 4s!
+[Mon Dec 21 00:11:11 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241767862239413 rate limit, next request in 4s
+[Mon Dec 21 00:11:11 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:11 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241769963589744, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241769963589744 rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241782617809020, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241782617809020 rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241788489699500, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241788489699500 rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241771020296393, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241771020296393 rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241771293057209, reset after 4s!
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241771293057209 rate limit, next request in 4s
+[Mon Dec 21 00:11:16 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:16 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:18 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:18 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:53 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:53 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:53 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:53 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:53 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:53 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:53 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584241943251255319, reset after 4s!
+[Mon Dec 21 00:11:53 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584241943251255319 rate limit, next request in 4s
+[Mon Dec 21 00:11:53 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:54 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:54 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:54 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:11:55 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:11:55 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:11:55 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:01 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:01 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:01 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:01 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:10 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:11 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:11 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:12 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242023127457915, reset after 4s!
+[Mon Dec 21 00:12:12 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242023127457915 rate limit, next request in 4s
+[Mon Dec 21 00:12:12 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:12 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:20 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242066244767836, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242066244767836 rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242060280594513, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242060280594513 rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242068715479161, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242068715479161 rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242057935978517, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242057935978517 rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242074512003084, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242074512003084 rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242073337598005, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242073337598005 rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242063145304066, reset after 4s!
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242063145304066 rate limit, next request in 4s
+[Mon Dec 21 00:12:25 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:25 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:26 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242080560054433, reset after 4s!
+[Mon Dec 21 00:12:26 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242080560054433 rate limit, next request in 4s
+[Mon Dec 21 00:12:26 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:26 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:26 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:26 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1584242080643817735, reset after 4s!
+[Mon Dec 21 00:12:26 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1584242080643817735 rate limit, next request in 4s
+[Mon Dec 21 00:12:26 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:26 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:26 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:26 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 21 00:12:26 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:26 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:31 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:31 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:31 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Mon Dec 21 00:12:32 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Mon Dec 21 00:12:32 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit,
