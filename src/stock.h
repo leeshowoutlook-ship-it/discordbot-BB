@@ -66,6 +66,8 @@ static void save_stock_market() {
             j[key] = {
                 {"price",          s.price},
                 {"prev_close",     s.prev_close},
+                {"real_price",     s.real_price},
+                {"real_prev",      s.real_prev},
                 {"last_update",    (int64_t)s.last_update},
                 {"day_open_price", s.day_open_price},
                 {"day_number",     s.day_number},
@@ -96,6 +98,8 @@ static void load_stock_market() {
             if (it == stock_market.end()) continue;
             it->second.price          = v.value("price",       it->second.price);
             it->second.prev_close     = v.value("prev_close",  (int64_t)0);
+            it->second.real_price     = v.value("real_price",  0.0);
+            it->second.real_prev      = v.value("real_prev",   0.0);
             it->second.last_update    = (time_t)v.value("last_update", (int64_t)0);
             it->second.day_open_price = v.value("day_open_price", (int64_t)0);
             it->second.day_number     = v.value("day_number",     (int64_t)0);
@@ -111,11 +115,16 @@ static void fetch_stock_price(const std::string& key, const std::string& ticker)
         [key](const dpp::http_request_completion_t& cc) {
             bool ok = false;
             int64_t price = 0;
+            double real_p = 0, real_prev = 0;
             if (cc.status == 200) {
                 try {
                     auto j = nlohmann::json::parse(cc.body);
-                    double p = j.at("chart").at("result").at(0).at("meta").at("regularMarketPrice").get<double>();
-                    if (p > 0) { price = (int64_t)(p + 0.5); ok = true; }
+                    auto& meta = j.at("chart").at("result").at(0).at("meta");
+                    double p = meta.at("regularMarketPrice").get<double>();
+                    if (p > 0) { price = (int64_t)(p + 0.5); real_p = p; ok = true; }
+                    // 前一個交易日收盤價：漲跌要跟它比，才會跟看盤軟體一致
+                    if (meta.contains("chartPreviousClose") && meta["chartPreviousClose"].is_number())
+                        real_prev = meta["chartPreviousClose"].get<double>();
                 } catch (...) {}
             }
             bool changed = false;
@@ -125,7 +134,14 @@ static void fetch_stock_price(const std::string& key, const std::string& ticker)
                 if (it != stock_market.end()) {
                     it->second.fetch_ok = ok;
                     if (ok) {
-                        it->second.prev_close = (it->second.price > 0) ? it->second.price : price;
+                        if (real_prev > 0) {
+                            it->second.prev_close = (int64_t)(real_prev + 0.5);
+                            it->second.real_prev  = real_prev;
+                        } else { // API 沒給前收盤價時退回舊算法（跟上一次抓到的價格比）
+                            it->second.prev_close = (it->second.price > 0) ? it->second.price : price;
+                            it->second.real_prev  = 0;
+                        }
+                        it->second.real_price = real_p;
                         it->second.price      = price;
                         it->second.last_update = time(nullptr);
                         changed = true;
@@ -154,11 +170,21 @@ static void start_stock_price_timer() {
 static std::string stock_change_line(const StockInfo& s) {
     if (s.price <= 0) return "價格讀取中...";
     std::string line = "現價 **" + std::to_string(s.price) + "** 碼";
-    if (s.prev_close > 0) {
-        int64_t diff = s.price - s.prev_close;
-        double pct = (double)diff / s.prev_close * 100.0;
+    bool have_real = s.real_price > 0 && s.real_prev > 0;
+    // 交易用整數價；低價股四捨五入差很多，另外標出原始報價
+    if (s.real_price > 0 && s.real_price < 1000 && std::fabs(s.real_price - (double)s.price) > 0.004) {
+        char rb[32]; snprintf(rb, sizeof(rb), "%.2f", s.real_price);
+        line += "（報價 " + std::string(rb) + "）";
+    }
+    if (have_real || s.prev_close > 0) {
+        double diff = have_real ? s.real_price - s.real_prev : (double)(s.price - s.prev_close);
+        double base = have_real ? s.real_prev : (double)s.prev_close;
+        double pct = diff / base * 100.0;
         char buf[32]; snprintf(buf, sizeof(buf), "%+.2f%%", pct);
-        line += "　" + std::string(diff >= 0 ? "📈 +" : "📉 ") + std::to_string(diff) + " (" + buf + ")";
+        char db[32];
+        if (have_real && s.real_price < 1000) snprintf(db, sizeof(db), "%.2f", std::fabs(diff));
+        else snprintf(db, sizeof(db), "%lld", (long long)std::llround(std::fabs(diff)));
+        line += "　" + std::string(diff >= 0 ? "📈 +" : "📉 -") + db + " (" + buf + ")";
     }
     return line;
 }
@@ -185,8 +211,11 @@ static dpp::message make_stock_home_msg(dpp::snowflake uid,
     auto mk_section = [&](const StockDef& d) {
         auto it = snap.find(d.key);
         std::string square = "⬜";
-        if (it != snap.end() && it->second.price > 0 && it->second.prev_close > 0)
-            square = (it->second.price >= it->second.prev_close) ? "🟩" : "🟥";
+        if (it != snap.end() && it->second.price > 0 && it->second.prev_close > 0) {
+            const StockInfo& si = it->second;
+            bool up = (si.real_price > 0 && si.real_prev > 0) ? (si.real_price >= si.real_prev) : (si.price >= si.prev_close);
+            square = up ? "🟩" : "🟥";
+        }
         std::string text = square + " **" + d.emoji + " " + d.name + "**\n" + d.desc + "\n";
         if (it == snap.end()) text += "價格讀取中...";
         else {

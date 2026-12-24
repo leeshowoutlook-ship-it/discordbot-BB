@@ -275,7 +275,7 @@ void maple_exp_event_archive_current() {
     if (maple_exp_event.mult > 1.0 && maple_exp_event.start > 0) {
         time_t until = std::min(maple_exp_event.until, now);
         if (until > maple_exp_event.start)
-            maple_exp_event_history.push_back({maple_exp_event.mult, maple_exp_event.start, until});
+            maple_exp_event_history.push_back({maple_exp_event.mult, maple_exp_event.start, until, maple_exp_event.tiers});
     }
     const time_t MAX_AGE = 30 * 86400;
     maple_exp_event_history.erase(

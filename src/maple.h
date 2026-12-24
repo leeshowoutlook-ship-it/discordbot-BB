@@ -54,6 +54,10 @@ static double maple_exp_mult(const MapleCharacter& c) {
 static double maple_exp_event_mult() {
     return (maple_exp_event.until > time(nullptr)) ? maple_exp_event.mult : 1.0;
 }
+// 這個角色（依等級）目前吃到的活動倍率；沒有活動＝1
+static double maple_exp_event_mult_for(const MapleCharacter& c) {
+    return (maple_exp_event.until > time(nullptr)) ? exp_tier_mult(maple_exp_event.tiers, maple_exp_event.mult, c.level) : 1.0;
+}
 // 顯示用：把倍率印成乾淨的數字（2 不印成 2.00，2.5 就印 2.5）
 static std::string maple_fmt_num(double v) {
     char buf[32]; snprintf(buf, sizeof(buf), "%.2f", v);
@@ -2592,7 +2596,7 @@ static void maple_adv_estimate(const MapleCharacter& c, const MapleAdvRegionDef&
                                double& kills_per_hour, double& exp_per_hour, double& coins_per_hour) {
     int64_t spk = maple_adv_seconds_per_kill(c, region);
     kills_per_hour = spk > 0 ? 3600.0 / spk : 0.0;
-    double event_pct = (maple_exp_event_mult() - 1.0) * 100.0;
+    double event_pct = (maple_exp_event_mult_for(c) - 1.0) * 100.0;
     exp_per_hour   = kills_per_hour * region.monster.exp
                     * (1.0 + (event_pct + maple_faction_exp_bonus_pct(c) + maple_adv_exp_bonus_pct(c)) / 100.0);
     coins_per_hour = kills_per_hour * maple_adv_coins_per_kill(c, region);
@@ -2620,7 +2624,7 @@ static void maple_adv_progress(const MapleCharacter& c, int64_t& exp_out, int64_
 
     std::vector<MapleExpEventWindow> windows = maple_exp_event_history;
     if (maple_exp_event.mult > 1.0 && maple_exp_event.start > 0)
-        windows.push_back({maple_exp_event.mult, maple_exp_event.start, maple_exp_event.until});
+        windows.push_back({maple_exp_event.mult, maple_exp_event.start, maple_exp_event.until, maple_exp_event.tiers});
 
     double boosted_exp = 0.0;
     int64_t boosted_kills_total = 0;
@@ -2632,7 +2636,7 @@ static void maple_adv_progress(const MapleCharacter& c, int64_t& exp_out, int64_
         int64_t kills_upto   = maple_adv_kills_done(c, *region, win_end - c.adv_started_at);
         int64_t win_kills = kills_upto - kills_before;
         if (win_kills <= 0) continue;
-        double event_pct = (w.mult - 1.0) * 100.0;
+        double event_pct = (exp_tier_mult(w.tiers, w.mult, c.level) - 1.0) * 100.0;
         boosted_exp += (double)win_kills * region->monster.exp * (1.0 + (fixed_pct + event_pct) / 100.0);
         boosted_kills_total += win_kills;
     }
@@ -3240,9 +3244,14 @@ static void save_maple_exp_event() {
     { std::lock_guard<std::mutex> lk(data_mutex);
       j["mult"] = maple_exp_event.mult; j["start"] = (int64_t)maple_exp_event.start;
       j["until"] = (int64_t)maple_exp_event.until;
+      j["tiers"] = nlohmann::json::array();
+      for (auto& t : maple_exp_event.tiers) j["tiers"].push_back({t.first, t.second});
       nlohmann::json hist = nlohmann::json::array();
-      for (auto& w : maple_exp_event_history)
-          hist.push_back({{"mult", w.mult}, {"start", (int64_t)w.start}, {"until", (int64_t)w.until}});
+      for (auto& w : maple_exp_event_history) {
+          nlohmann::json th = nlohmann::json::array();
+          for (auto& t : w.tiers) th.push_back({t.first, t.second});
+          hist.push_back({{"mult", w.mult}, {"start", (int64_t)w.start}, {"until", (int64_t)w.until}, {"tiers", th}});
+      }
       j["history"] = hist; }
     std::lock_guard<std::mutex> io_lk(io_mutex);
     atomic_write(MAPLE_EXP_EVENT_FILE, j.dump(2));
@@ -3256,6 +3265,9 @@ static void load_maple_exp_event() {
         maple_exp_event.mult  = j.value("mult", 1.0);
         maple_exp_event.start = (time_t)j.value("start", (int64_t)0);
         maple_exp_event.until = (time_t)j.value("until", (int64_t)0);
+        maple_exp_event.tiers.clear();
+        if (j.contains("tiers") && j["tiers"].is_array())
+            for (auto& t : j["tiers"]) if (t.is_array() && t.size() == 2) maple_exp_event.tiers.push_back({t[0].get<int>(), t[1].get<double>()});
         maple_exp_event_history.clear();
         if (j.contains("history") && j["history"].is_array()) {
             for (auto& hv : j["history"]) {
@@ -3263,6 +3275,8 @@ static void load_maple_exp_event() {
                 w.mult  = hv.value("mult", 1.0);
                 w.start = (time_t)hv.value("start", (int64_t)0);
                 w.until = (time_t)hv.value("until", (int64_t)0);
+                if (hv.contains("tiers") && hv["tiers"].is_array())
+                    for (auto& t : hv["tiers"]) if (t.is_array() && t.size() == 2) w.tiers.push_back({t[0].get<int>(), t[1].get<double>()});
                 maple_exp_event_history.push_back(w);
             }
         }
@@ -4398,7 +4412,9 @@ static dpp::message make_maple_home_msg(dpp::snowflake uid, const std::string& d
         content += "🔰 新手加成：**未滿 " + std::to_string(MAPLE_ROOKIE_EXP_LEVEL)
                  + " 級升級所需經驗只要 1/" + std::to_string((int)MAPLE_ROOKIE_EXP_MULT) + "**\n";
     if (maple_exp_event_mult() > 1.0)
-        content += "🔥 經驗活動進行中：冒險經驗值 **×" + maple_fmt_num(maple_exp_event_mult())
+        content += "🔥 經驗活動進行中：冒險經驗值 **" + (maple_exp_event.tiers.empty() ? "×" + maple_fmt_num(maple_exp_event_mult())
+                                                    : exp_tiers_desc(maple_exp_event.tiers, maple_exp_event.mult)
+                                                      + "（你的等級 ×" + maple_fmt_num(maple_exp_event_mult_for(c)) + "）")
                  + "**，到 <t:" + std::to_string((int64_t)maple_exp_event.until) + ":R>\n";
     if (maple_drop_event_boxes() > 0)
         content += "🎁 掉落活動進行中：野外首領每次擊殺掉 **" + std::to_string(maple_drop_event_boxes())
@@ -6097,8 +6113,8 @@ static dpp::message make_maple_adv_preview_msg(dpp::snowflake uid, const std::st
         if (maple_exp_mult(c) > 1.0)
             content += "　🔰（未滿 " + std::to_string(MAPLE_ROOKIE_EXP_LEVEL) + " 級升級只要 1/"
                      + std::to_string((int)MAPLE_ROOKIE_EXP_MULT) + " 經驗）";
-        if (maple_exp_event_mult() > 1.0)
-            content += "　🔥（活動中 ×" + maple_fmt_num(maple_exp_event_mult()) + "）";
+        if (maple_exp_event_mult_for(c) > 1.0)
+            content += "　🔥（活動中 ×" + maple_fmt_num(maple_exp_event_mult_for(c)) + "）";
         content += "\n";
         content += "🪙 瘋幣：約 **" + std::to_string((int64_t)llround(cph)) + "**\n";
         content += "-# 依目前攻擊力平均值估算（每擊殺 1 隻後休息 "

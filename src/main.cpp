@@ -54,17 +54,18 @@ static std::string fmt_exp_mult(double v) {
     return s;
 }
 // 開啟新經驗活動前的確認視窗：會覆蓋掉上一次（不管是還在進行中還是已結束）的設定，先確認一次。
-static dpp::message make_expevent_start_confirm_msg(double mult, time_t until, bool was_active) {
+static dpp::message make_expevent_start_confirm_msg(double mult, time_t until, bool was_active,
+                                                     const std::vector<std::pair<int, double>>& tiers = {}) {
     std::string warn = was_active
         ? "⚠️ **目前有正在進行的經驗活動！** 開啟新的活動會覆蓋掉目前的設定，確定要這麼做嗎？"
         : "⚠️ 開啟新的經驗活動會覆蓋掉上一次的設定，確定要開啟嗎？";
-    warn += "\n倍率 ×" + fmt_exp_mult(mult) + "，持續到 <t:" + std::to_string((int64_t)until) + ":f>（<t:"
+    warn += "\n倍率 " + exp_tiers_desc(tiers, mult) + "，持續到 <t:" + std::to_string((int64_t)until) + ":f>（<t:"
           + std::to_string((int64_t)until) + ":R>）";
     dpp::message m; m.set_content(warn);
     dpp::component row; row.set_type(dpp::cot_action_row);
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("✅ 確定開啟").set_id("expevent_startok_" + std::to_string((int64_t)llround(mult * 100))
-            + "_" + std::to_string((int64_t)until)).set_style(dpp::cos_success));
+            + "_" + std::to_string((int64_t)until) + (tiers.empty() ? "" : "_" + exp_tiers_encode(tiers))).set_style(dpp::cos_success));
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("❌ 取消").set_id("expevent_startno").set_style(dpp::cos_secondary));
     m.add_component(row);
@@ -1473,16 +1474,20 @@ int main(int argc, char* argv[]) {
             if (args.empty()) {
                 dpp::message m;
                 m.set_content(active
-                    ? ("📅 經驗活動進行中：冒險經驗值 ×" + fmt_exp_mult(maple_exp_event.mult)
+                    ? ("📅 經驗活動進行中：冒險經驗值 " + exp_tiers_desc(maple_exp_event.tiers, maple_exp_event.mult)
                        + "，到 <t:" + std::to_string((int64_t)maple_exp_event.until) + ":f>（<t:"
                        + std::to_string((int64_t)maple_exp_event.until) + ":R>）")
-                    : "目前沒有進行中的經驗活動。\n用法：`!經驗活動 <倍率> <持續時間>`　例：`!經驗活動 2 3h`（時間格式：HH:MM／Xm／Xh）\n提前結束：`!經驗活動 0`");
+                    : "目前沒有進行中的經驗活動。\n用法：`!經驗活動 <倍率> <持續時間>`　例：`!經驗活動 2 3h`（時間格式：HH:MM／Xm／Xh）\n依等級分段：`!經驗活動 70:4,120:3,130:2.5,2 3h`（70級以下4倍、120級以下3倍、130級以下2.5倍、其餘2倍）\n提前結束：`!經驗活動 0`");
                 m.channel_id = ch; bot.message_create(m); return;
             }
             std::istringstream iss(args);
             std::string mult_str, time_str;
             iss >> mult_str >> time_str;
-            double mult = 0; try { mult = std::stod(mult_str); } catch (...) {}
+            std::vector<std::pair<int, double>> tiers; double mult = 0; std::string tier_err;
+            if (!exp_tiers_parse(mult_str, tiers, mult, tier_err)) {
+                dpp::message m; m.set_content("❌ 等級分段倍率格式錯誤：" + tier_err + "\n例：`!經驗活動 70:4,120:3,130:2.5,2 3h`");
+                m.channel_id = ch; bot.message_create(m); return;
+            }
             if (mult <= 0 || mult_str == "結束") {
                 { std::lock_guard<std::mutex> lk(data_mutex);
                   maple_exp_event_archive_current();
@@ -1499,7 +1504,7 @@ int main(int argc, char* argv[]) {
                 dpp::message m; m.set_content("❌ 時間格式錯誤或已經過去，格式：HH:MM／Xm／Xh／M/D HH:MM");
                 m.channel_id = ch; bot.message_create(m); return;
             }
-            dpp::message m = make_expevent_start_confirm_msg(mult, until, active);
+            dpp::message m = make_expevent_start_confirm_msg(mult, until, active, tiers);
             m.channel_id = ch; bot.message_create(m);
         }
         // !個人經驗 [玩家ID或@ <倍率> <持續時間>]：擁有者私下給單一玩家冒險經驗倍率。
@@ -2272,10 +2277,14 @@ int main(int argc, char* argv[]) {
             std::string rest = cid.substr(std::string("expevent_startok_").size());
             size_t sep = rest.find('_');
             double mult = 0; time_t until = 0;
+            std::vector<std::pair<int, double>> tiers;
             if (sep != std::string::npos) {
                 try {
                     mult  = std::stoll(rest.substr(0, sep)) / 100.0;
-                    until = (time_t)std::stoll(rest.substr(sep + 1));
+                    std::string tail = rest.substr(sep + 1);
+                    size_t sep2 = tail.find('_');
+                    until = (time_t)std::stoll(sep2 == std::string::npos ? tail : tail.substr(0, sep2));
+                    if (sep2 != std::string::npos) tiers = exp_tiers_decode(tail.substr(sep2 + 1));
                 } catch (...) {}
             }
             if (mult <= 0 || until <= time(nullptr)) {
@@ -2284,9 +2293,9 @@ int main(int argc, char* argv[]) {
             }
             { std::lock_guard<std::mutex> lk(data_mutex);
               maple_exp_event_archive_current();
-              maple_exp_event.mult = mult; maple_exp_event.start = time(nullptr); maple_exp_event.until = until; }
+              maple_exp_event.mult = mult; maple_exp_event.tiers = tiers; maple_exp_event.start = time(nullptr); maple_exp_event.until = until; }
             maple_save_exp_event();
-            dpp::message m; m.set_content("✅ 經驗活動開始！養成系統「冒險」經驗值 ×" + fmt_exp_mult(mult)
+            dpp::message m; m.set_content("✅ 經驗活動開始！養成系統「冒險」經驗值 " + exp_tiers_desc(tiers, mult)
                 + "，持續到 <t:" + std::to_string((int64_t)until) + ":f>（<t:" + std::to_string((int64_t)until) + ":R>）");
             ev.reply(dpp::ir_update_message, m);
         }
@@ -4077,14 +4086,26 @@ int main(int argc, char* argv[]) {
                 auto mi = ev.get_parameter("倍率"); if (std::holds_alternative<int64_t>(mi)) mult = (double)std::get<int64_t>(mi);
                 auto mi2 = ev.get_parameter("multiplier"); if (std::holds_alternative<int64_t>(mi2)) mult = (double)std::get<int64_t>(mi2);
             }
+            std::vector<std::pair<int, double>> tiers;
+            { std::string tier_str;
+              auto ts = ev.get_parameter("等級倍率"); if (std::holds_alternative<std::string>(ts)) tier_str = std::get<std::string>(ts);
+              auto ts2 = ev.get_parameter("level_tiers"); if (std::holds_alternative<std::string>(ts2)) tier_str = std::get<std::string>(ts2);
+              if (!tier_str.empty()) {
+                  std::string terr; double tm = 0;
+                  if (!exp_tiers_parse(tier_str, tiers, tm, terr)) {
+                      ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 等級倍率格式錯誤：" + terr + "\n例：70:4,120:3,130:2.5,2").set_flags(dpp::m_ephemeral));
+                      return;
+                  }
+                  mult = tm;
+              } }
             std::string time_arg;
             auto tp = ev.get_parameter("持續時間"); if (std::holds_alternative<std::string>(tp)) time_arg = std::get<std::string>(tp);
             auto tp2 = ev.get_parameter("duration");  if (std::holds_alternative<std::string>(tp2)) time_arg = std::get<std::string>(tp2);
 
             bool active = maple_exp_event.until > time(nullptr);
-            if (mult == 0 && time_arg.empty()) {
+            if (mult == 0 && time_arg.empty() && tiers.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source, dpp::message(active
-                    ? ("📅 經驗活動進行中：冒險經驗值 ×" + fmt_exp_mult(maple_exp_event.mult)
+                    ? ("📅 經驗活動進行中：冒險經驗值 " + exp_tiers_desc(maple_exp_event.tiers, maple_exp_event.mult)
                        + "，到 <t:" + std::to_string((int64_t)maple_exp_event.until) + ":f>（<t:"
                        + std::to_string((int64_t)maple_exp_event.until) + ":R>）")
                     : "目前沒有進行中的經驗活動。填「倍率」與「持續時間」開始一場（例：倍率2、持續時間3h）；倍率填0可提前結束。"));
@@ -4105,7 +4126,7 @@ int main(int argc, char* argv[]) {
                         .set_flags(dpp::m_ephemeral));
                 return;
             }
-            ev.reply(dpp::ir_channel_message_with_source, make_expevent_start_confirm_msg(mult, until, active));
+            ev.reply(dpp::ir_channel_message_with_source, make_expevent_start_confirm_msg(mult, until, active, tiers));
         }
         else if (cmd_name == "幫助" || cmd_name == "help") {
             ev.reply(dpp::ir_channel_message_with_source, make_help_msg(0));
@@ -4910,6 +4931,7 @@ int main(int argc, char* argv[]) {
                     dpp::slashcommand c("經驗活動", "設定楓之谷世界養成系統「冒險」限時經驗倍率（副會長/會長/管理員）", bot.me.id);
                     c.add_option(dpp::command_option(dpp::co_number, "倍率", "冒險經驗值倍率，例：2；填0可提前結束目前活動（不填則查看目前狀態）", false));
                     c.add_option(dpp::command_option(dpp::co_string, "持續時間", "例：22:30、30m、3h（設定倍率時必填）", false));
+                    c.add_option(dpp::command_option(dpp::co_string, "等級倍率", "依等級分段（填了就不看「倍率」）：70:4,120:3,130:2.5,2＝70級以下4倍、120級以下3倍、130級以下2.5倍、其餘2倍", false));
                     return c;
                 }(),
             }, gid, [](const dpp::confirmation_callback_t& cb) {

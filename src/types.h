@@ -750,12 +750,90 @@ struct MapleExpEventState {
     double mult  = 1.0; // 冒險經驗值倍率，1.0＝沒有活動
     time_t start = 0;   // 活動開始時間（用來跟玩家冒險的起訖時間算重疊區間，按比例套用倍率）
     time_t until = 0;   // 活動結束時間，0或已過期＝沒有活動
+    // 依等級分段的倍率：{等級上限, 倍率}，由小到大，最後一段上限固定 9999；空＝全等級統一用 mult。
+    // 有分段時 mult 存「最高那一段」的倍率，讓其他「mult > 1 才算有活動」的判斷照舊能用。
+    std::vector<std::pair<int, double>> tiers;
 };
 inline MapleExpEventState maple_exp_event;
 // 已經結束、或被下一場新活動取代掉的經驗活動視窗記錄。
 // 冒險沒有時間上限，可能橫跨好幾場活動；只保留單一個 maple_exp_event 的話，
 // 開新的一場會讓「前一場活動期間累積的倍率」在結算時被忘記，所以另外存一份歷史，結算時全部一起算重疊。
-struct MapleExpEventWindow { double mult; time_t start, until; };
+struct MapleExpEventWindow { double mult; time_t start, until; std::vector<std::pair<int, double>> tiers; };
+// 某等級實際吃到的活動倍率（沒有分段就是統一倍率；等級超過所有分段回傳 1）
+inline double exp_tier_mult(const std::vector<std::pair<int, double>>& tiers, double flat, int level) {
+    if (tiers.empty()) return flat;
+    for (auto& t : tiers) if (level <= t.first) return t.second;
+    return 1.0;
+}
+inline std::string exp_fmt_num(double v) {
+    char buf[32]; snprintf(buf, sizeof(buf), "%.2f", v);
+    std::string s(buf);
+    while (!s.empty() && s.back() == '0') s.pop_back();
+    if (!s.empty() && s.back() == '.') s.pop_back();
+    return s;
+}
+// 活動說明文字：統一倍率「×2」；分段「70級以下 ×4｜71～120級 ×3｜…｜131級以上 ×2」
+inline std::string exp_tiers_desc(const std::vector<std::pair<int, double>>& tiers, double flat) {
+    if (tiers.empty()) return "×" + exp_fmt_num(flat);
+    std::string out; int prev = 0;
+    for (size_t i = 0; i < tiers.size(); i++) {
+        if (i) out += "｜";
+        bool last = tiers[i].first >= 9999;
+        if (last)          out += std::to_string(prev + 1) + "級以上";
+        else if (i == 0)   out += std::to_string(tiers[i].first) + "級以下";
+        else               out += std::to_string(prev + 1) + "～" + std::to_string(tiers[i].first) + "級";
+        out += " ×" + exp_fmt_num(tiers[i].second);
+        prev = tiers[i].first;
+    }
+    return out;
+}
+// 解析倍率參數：純數字＝統一倍率；「70:4,120:3,130:2.5,2」＝70級以下4倍、120級以下3倍、130級以下2.5倍、其餘2倍
+// 回傳 true＝成功（tiers 空＝統一倍率，flat 是倍率；有分段時 flat＝最高倍率）；false＝格式錯誤（err 有原因）
+inline bool exp_tiers_parse(std::string s, std::vector<std::pair<int, double>>& tiers, double& flat, std::string& err) {
+    tiers.clear(); flat = 0; err.clear();
+    auto rep = [&](const std::string& a, const std::string& b) { size_t p; while ((p = s.find(a)) != std::string::npos) s.replace(p, a.size(), b); };
+    rep("：", ":"); rep("，", ","); rep("、", ",");
+    if (s.find(':') == std::string::npos && s.find(',') == std::string::npos) {
+        try { flat = std::stod(s); } catch (...) { flat = 0; }
+        return true;
+    }
+    std::vector<std::string> parts; { std::string cur; for (char ch : s) { if (ch == ',') { parts.push_back(cur); cur.clear(); } else cur += ch; } parts.push_back(cur); }
+    int prev = 0; double best = 0; bool has_rest = false;
+    for (size_t i = 0; i < parts.size(); i++) {
+        const std::string& p = parts[i];
+        size_t c = p.find(':');
+        try {
+            if (c == std::string::npos) {
+                if (i + 1 != parts.size()) { err = "只有最後一段可以不寫等級（代表其餘等級）"; return false; }
+                double m = std::stod(p); if (m <= 0) { err = "倍率要大於 0"; return false; }
+                tiers.push_back({9999, m}); best = std::max(best, m); has_rest = true;
+            } else {
+                int lv = std::stoi(p.substr(0, c)); double m = std::stod(p.substr(c + 1));
+                if (lv <= prev || lv >= 9999) { err = "等級要由小到大排列"; return false; }
+                if (m <= 0) { err = "倍率要大於 0"; return false; }
+                tiers.push_back({lv, m}); best = std::max(best, m); prev = lv;
+            }
+        } catch (...) { err = "格式錯誤：「" + p + "」"; return false; }
+    }
+    if (!has_rest) tiers.push_back({9999, 1.0}); // 最後一段沒寫＝其餘等級沒有加成
+    flat = best;
+    return true;
+}
+inline std::string exp_tiers_encode(const std::vector<std::pair<int, double>>& tiers) {
+    std::string out;
+    for (auto& t : tiers) { if (!out.empty()) out += "."; out += std::to_string(t.first) + "-" + std::to_string((int64_t)std::llround(t.second * 100)); }
+    return out;
+}
+inline std::vector<std::pair<int, double>> exp_tiers_decode(const std::string& s) {
+    std::vector<std::pair<int, double>> r; size_t pos = 0;
+    while (pos < s.size()) {
+        size_t e = s.find('.', pos); std::string tok = s.substr(pos, e == std::string::npos ? std::string::npos : e - pos);
+        size_t d = tok.find('-');
+        try { if (d != std::string::npos) r.push_back({std::stoi(tok.substr(0, d)), std::stoll(tok.substr(d + 1)) / 100.0}); } catch (...) {}
+        if (e == std::string::npos) break; pos = e + 1;
+    }
+    return r;
+}
 // 個人經驗倍率（擁有者私下設定，key＝玩家uid）：見 maple.h 的 maple_personal_exp 說明
 inline std::map<uint64_t, MapleExpEventWindow> maple_personal_exp;
 inline std::vector<MapleExpEventWindow> maple_exp_event_history;
@@ -1288,7 +1366,9 @@ struct StockInfo {
     std::string name;         // 顯示名稱
     std::string ticker;       // Yahoo Finance 代號，"" = 不接 API（心情股）
     int64_t     price      = 0; // 目前價格（碼／股）
-    int64_t     prev_close = 0; // 前一次價格，用來算漲跌
+    int64_t     prev_close = 0; // 前一個交易日收盤價（四捨五入成碼）；心情股是手動調價前的價格
+    double      real_price = 0; // Yahoo 的原始報價（含小數），只用來顯示與算漲跌幅，交易仍用整數 price
+    double      real_prev  = 0; // Yahoo 的原始前收盤價（含小數）
     time_t      last_update = 0;
     bool        fetch_ok    = true; // 上次抓取是否成功（心情股恆為 true）
     int64_t     day_open_price = 0; // 當日開盤價，僅供有每日漲跌幅限制的手動股票使用（例如貓哥的心情）
