@@ -595,7 +595,8 @@ static dpp::message handle_leaderboard(int page = 0, dpp::snowflake scope_guild 
     bool members_ok = scope_guild == 0 || guild_members_get(scope_guild, members);
     std::vector<std::pair<dpp::snowflake, int64_t>> sorted;
     for (auto& [uid, w] : wealth_map) {
-        if (w <= 0) continue;
+        if (w == 0) continue;   // 負數（欠債）也要上榜，排在最後面
+
         if (scope_guild != 0 && !members.count((uint64_t)uid)) continue;
         sorted.push_back({uid, w});
     }

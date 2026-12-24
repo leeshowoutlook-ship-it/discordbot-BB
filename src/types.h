@@ -1273,6 +1273,10 @@ struct RouletteStats {
     int     wins   = 0;
     int     losses = 0;
     int64_t profit = 0;
+    // 邊注（旁觀者下注）：另外記，不算進主賽勝負
+    int     sb_wins   = 0;
+    int     sb_losses = 0;
+    int64_t sb_profit = 0;
 };
 inline std::map<dpp::snowflake, RouletteStats> roulette_stats_data;
 
@@ -1360,6 +1364,21 @@ struct Announcement {
     time_t      updated_at = 0;
 };
 inline Announcement g_announcement; // 用 data_mutex 保護，跟其他玩家資料一致
+
+// ─── 簽到系統 ─────────────────────────────────────────────────────────────────
+struct SignInSession {
+    bool active = false;
+    dpp::snowflake guild_id    = 0;
+    dpp::snowflake channel_id  = 0;
+    dpp::snowflake message_id  = 0;
+    time_t deadline  = 0;       // Unix timestamp；0 = 無截止時間
+    dpp::timer timer_id = 0;    // 截止時間自動結束 timer handle
+    std::map<dpp::snowflake, std::string> signed_in;   // uid -> display_name
+    std::map<dpp::snowflake, std::string> not_signed;  // uid -> display_name
+    dpp::snowflake unsigned_role_id = 0;  // 「未簽到人員」身分組 id，0＝尚未建立
+};
+inline SignInSession g_signin;
+
 
 // ─── 股票系統 ─────────────────────────────────────────────────────────────────
 

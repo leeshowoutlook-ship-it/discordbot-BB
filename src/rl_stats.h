@@ -11,7 +11,8 @@ static void save_roulettestats() {
         std::lock_guard<std::mutex> lk(data_mutex);
         for (auto& [uid, s] : roulette_stats_data)
             j[std::to_string((uint64_t)uid)] = {
-                {"wins", s.wins}, {"losses", s.losses}, {"profit", s.profit}};
+                {"wins", s.wins}, {"losses", s.losses}, {"profit", s.profit},
+                {"sb_wins", s.sb_wins}, {"sb_losses", s.sb_losses}, {"sb_profit", s.sb_profit}};
     }
     std::lock_guard<std::mutex> io_lk(io_mutex);
     atomic_write(RLSTATS_FILE, j.dump(2));
@@ -29,6 +30,9 @@ static void load_roulettestats() {
             s.wins   = v.value("wins",   0);
             s.losses = v.value("losses", 0);
             s.profit = v.value("profit", (int64_t)0);
+            s.sb_wins   = v.value("sb_wins",   0);
+            s.sb_losses = v.value("sb_losses", 0);
+            s.sb_profit = v.value("sb_profit", (int64_t)0);
         }
     } catch (...) {}
 }

@@ -42,6 +42,7 @@
 #include "devmsg.h"
 #include "itemsearch.h"
 #include "officer.h"
+#include "signin.h"
 #include "settings.h"
 #include "handler_decls.h"
 
@@ -1038,6 +1039,7 @@ int main(int argc, char* argv[]) {
     load_stock_market();
     load_stock_holdings();
     load_announcement();
+    load_signin();
     load_dev_questions();
     load_settings();
     load_nn_stats();
@@ -1079,6 +1081,8 @@ int main(int argc, char* argv[]) {
                 "!道具圖鑑","!裝備圖鑑","!合成","!收藏","!輪盤","!探險","!猜拳","！猜拳","!強化","!股票",
                 "!拍賣","！拍賣",
                 "!公告","！公告","!小黑屋","！小黑屋",
+                "!簽到","！簽到","!簽到名單","！簽到名單","!結束簽到","！結束簽到",
+                "!簽到重整","！簽到重整",
                 "!經驗活動","！經驗活動",
                 "!掉落活動","！掉落活動","!擊殺紀錄","！擊殺紀錄",
                 "!抽獎","！抽獎",
@@ -1101,6 +1105,7 @@ int main(int argc, char* argv[]) {
                 "!21 ","!骰子 ","!射 ","!火箭 ","!刮 ","!猜 ","!轉 ",
                 "!幸運頻道 ","!警告 ","!轉帳 ","!交易 ","!卷軸使用 ","!輪盤 ","!猜拳 ","！猜拳 ","!搜索 ",
                 "!公告 ","！公告 ",
+                "!簽到 ","！簽到 ",
                 "!經驗活動 ","！經驗活動 ",
                 "!掉落活動 ","！掉落活動 ","!擊殺紀錄 ","！擊殺紀錄 ",
                 "!抽獎 ","！抽獎 ",
@@ -1464,6 +1469,107 @@ int main(int argc, char* argv[]) {
                 m.set_content(set_announcement(text, dn));
             }
             m.channel_id = ch; bot.message_create(cm(m));
+        }
+        // !簽到 / ！簽到 [時間]：開始全體簽到（副會長/會長/管理員）
+        // 時間格式：HH:MM 或 Xm（分鐘）或 Xh（小時）
+        else if (content == "!簽到" || content == "！簽到" ||
+                 content.rfind("!簽到 ", 0) == 0 || content.rfind("！簽到 ", 0) == 0) {
+            if (!si_perm(uid, ev.msg.member.get_roles())) {
+                dpp::message m; m.set_content("❌ 只有副會長、會長或管理員才能開始簽到！"); m.channel_id = ch;
+                bot.message_create(cm(m)); return;
+            }
+            // 解析可選的截止時間
+            std::string time_arg;
+            { size_t sp = content.find(' '); if (sp != std::string::npos) time_arg = content.substr(sp + 1); }
+            time_t deadline = parse_si_deadline(time_arg);
+            bool was_active; { std::lock_guard<std::mutex> lk(data_mutex); was_active = g_signin.active; }
+            dpp::message m = make_si_start_confirm_msg(deadline, was_active);
+            m.channel_id = ch;
+            bot.message_create(cm(m));
+        }
+        // !簽到名單 / ！簽到名單：查看目前簽到狀況（副會長/會長/管理員）
+        else if (content == "!簽到名單" || content == "！簽到名單") {
+            if (!si_perm(uid, ev.msg.member.get_roles())) {
+                dpp::message m; m.set_content("❌ 只有副會長、會長或管理員才能查看簽到名單！"); m.channel_id = ch;
+                bot.message_create(cm(m)); return;
+            }
+            dpp::message msg;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                if (!g_signin.active && g_signin.signed_in.empty() && g_signin.not_signed.empty()) {
+                    dpp::message m; m.set_content("❌ 目前沒有進行中的簽到！"); m.channel_id = ch;
+                    bot.message_create(cm(m)); return;
+                }
+                msg = make_si_overview_msg();
+            }
+            msg.channel_id = ch;
+            bot.message_create(cm(msg));
+        }
+        // !結束簽到 / ！結束簽到：強制中斷目前簽到（副會長/會長/管理員）
+        else if (content == "!結束簽到" || content == "！結束簽到") {
+            if (!si_perm(uid, ev.msg.member.get_roles())) {
+                dpp::message m; m.set_content("❌ 只有副會長、會長或管理員才能結束簽到！"); m.channel_id = ch;
+                bot.message_create(cm(m)); return;
+            }
+            dpp::snowflake m_id = 0, m_ch = 0;
+            dpp::message closed;
+            bool had_session = false;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                if (!g_signin.active && g_signin.signed_in.empty() && g_signin.not_signed.empty()) {
+                    dpp::message m; m.set_content("❌ 目前沒有進行中的簽到！"); m.channel_id = ch;
+                    bot.message_create(cm(m)); return;
+                }
+                had_session = true;
+                if (g_signin.timer_id != 0) { bot.stop_timer(g_signin.timer_id); g_signin.timer_id = 0; }
+                g_signin.active = false;
+                m_id = g_signin.message_id;
+                m_ch = g_signin.channel_id;
+                closed = make_si_closed_msg();
+            }
+            save_signin();
+            if (m_id != 0) { closed.id = m_id; closed.channel_id = m_ch; bot.message_edit(cm(closed)); }
+            dpp::message conf; conf.set_content("✅ 簽到已強制結束。"); conf.channel_id = ch;
+            bot.message_create(cm(conf));
+        }
+        // !簽到重整 / ！簽到重整：踢人失敗（權限不足）卻誤刪名單時，用現在的伺服器成員重新補回未簽到名單（副會長/會長/管理員）
+        else if (content == "!簽到重整" || content == "！簽到重整") {
+            if (!si_perm(uid, ev.msg.member.get_roles())) {
+                dpp::message m; m.set_content("❌ 只有副會長、會長或管理員才能重整簽到名單！"); m.channel_id = ch;
+                bot.message_create(cm(m)); return;
+            }
+            dpp::snowflake gid = ev.msg.guild_id;
+            bot.guild_get_members(gid, 1000, 0, [&bot, ch, gid](const dpp::confirmation_callback_t& cc) {
+                if (cc.is_error()) {
+                    bot.message_create(cm(dpp::message(ch, "❌ 無法取得伺服器成員列表！")));
+                    return;
+                }
+                auto& gmap = std::get<dpp::guild_member_map>(cc.value);
+                int added = 0;
+                {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    for (auto& [muid, gm] : gmap) {
+                        if (g_signin.signed_in.count(muid)) continue;
+                        if (g_signin.not_signed.count(muid)) continue;
+                        const dpp::user* user = dpp::find_user(muid);
+                        if (user && user->is_bot()) continue;
+                        std::string name;
+                        if (!gm.get_nickname().empty()) name = gm.get_nickname();
+                        else if (user) name = user->global_name.empty() ? user->username : user->global_name;
+                        else name = "<@" + std::to_string((uint64_t)muid) + ">";
+                        g_signin.not_signed[muid] = name;
+                        added++;
+                    }
+                }
+                save_signin();
+                grant_unsigned_role_to_all(bot, gid, [&bot, ch, added](int granted) {
+                    std::string note = granted < 0
+                        ? "\n⚠️ 「未簽到人員」身分組建立/發放失敗，請確認機器人有「管理身分組」權限。"
+                        : "，並補發「未簽到人員」身分組給 " + std::to_string(granted) + " 人。";
+                    bot.message_create(cm(dpp::message(ch,
+                        "✅ 已用目前伺服器成員名單重新比對，補回 **" + std::to_string(added) + "** 位未簽到成員" + note)));
+                });
+            });
         }
         // !經驗活動 <倍率> <持續時間>：開啟楓之谷世界養成系統「冒險」限時經驗活動；<倍率> 填 0 或 "結束" 可提前結束
         else if (content == "!經驗活動" || content == "！經驗活動" ||
@@ -2280,6 +2386,200 @@ int main(int argc, char* argv[]) {
             g_owner_raid_auto = !g_owner_raid_auto;
             save_settings();
             ev.reply(dpp::ir_update_message, cm(make_admin_panel_msg()));
+        }
+        // ── 簽到系統按鈕 ──────────────────────────────────────────────────────
+        // si_btn：任何人點擊「我要簽到」→ 直接簽到
+        else if (cid == "si_btn") {
+            std::string display_name;
+            bool was_unsigned = false;
+            bool session_still_active = false;
+            dpp::snowflake si_ch = 0, si_mid = 0, si_gid = 0;
+            dpp::message updated_main;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                session_still_active = g_signin.active;
+                auto it = g_signin.not_signed.find(uid);
+                if (it != g_signin.not_signed.end()) {
+                    display_name = it->second;
+                    if (session_still_active) {
+                        g_signin.signed_in[uid] = display_name;
+                        g_signin.not_signed.erase(it);
+                        was_unsigned = true;
+                        updated_main = make_si_status_msg();
+                    }
+                } else {
+                    display_name = g_signin.signed_in.count(uid) ? g_signin.signed_in[uid] : "";
+                }
+                si_ch  = g_signin.channel_id;
+                si_mid = g_signin.message_id;
+                si_gid = g_signin.guild_id;
+            }
+            if (was_unsigned) remove_unsigned_role(bot, si_gid, uid);
+            if (!was_unsigned) {
+                std::string msg;
+                if (!session_still_active)
+                    msg = "❌ 簽到已結束！";
+                else if (!display_name.empty())
+                    msg = "✅ 你已完成簽到！";
+                else
+                    msg = "❌ 你不在這次簽到名單中！（簽到開始後才加入伺服器）";
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message(msg).set_flags(dpp::m_ephemeral)));
+                return;
+            }
+            ev.reply(dpp::ir_channel_message_with_source,
+                cm(dpp::message("✅ 簽到成功！歡迎 **" + display_name + "**！").set_flags(dpp::m_ephemeral)));
+            if (si_mid != 0) {
+                save_signin();
+                updated_main.id = si_mid; updated_main.channel_id = si_ch;
+                bot.message_edit(cm(updated_main));
+            }
+        }
+        // si_checked：查看已簽到名單（副會長/會長/管理員）
+        else if (cid == "si_checked") {
+            if (!si_perm(uid, ev.command.member.get_roles())) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
+            }
+            dpp::message m;
+            { std::lock_guard<std::mutex> lk(data_mutex); m = make_si_checked_msg(); }
+            ev.reply(dpp::ir_update_message, cm(m));
+        }
+        // si_unc_{page}：查看未簽到名單分頁
+        else if (cid.rfind("si_unc_", 0) == 0) {
+            if (!si_perm(uid, ev.command.member.get_roles())) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
+            }
+            int page = 0;
+            try { page = std::stoi(cid.substr(7)); } catch (...) {}
+            dpp::message m;
+            { std::lock_guard<std::mutex> lk(data_mutex); m = make_si_unchecked_msg(page); }
+            ev.reply(dpp::ir_update_message, cm(m));
+        }
+        // si_back：返回名單總覽
+        else if (cid == "si_back") {
+            if (!si_perm(uid, ev.command.member.get_roles())) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
+            }
+            dpp::message m;
+            { std::lock_guard<std::mutex> lk(data_mutex); m = make_si_overview_msg(); }
+            ev.reply(dpp::ir_update_message, cm(m));
+        }
+        // si_kick_{tuid}_{page}：踢出確認
+        else if (cid.rfind("si_kick_", 0) == 0) {
+            if (!si_perm(uid, ev.command.member.get_roles())) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
+            }
+            std::string rest = cid.substr(8);
+            auto sep = rest.rfind('_');
+            if (sep == std::string::npos) return;
+            dpp::snowflake tuid(std::stoull(rest.substr(0, sep)));
+            int page = 0;
+            try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {}
+            std::string name;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                auto it = g_signin.not_signed.find(tuid);
+                if (it == g_signin.not_signed.end()) {
+                    dpp::message m; { m = make_si_unchecked_msg(page); }
+                    ev.reply(dpp::ir_update_message, cm(m)); return;
+                }
+                name = it->second;
+            }
+            dpp::message m;
+            { std::lock_guard<std::mutex> lk(data_mutex); m = make_si_kick_confirm_msg(tuid, name, page); }
+            ev.reply(dpp::ir_update_message, cm(m));
+        }
+        // si_kcf_{tuid}_{page}：確認踢出
+        else if (cid.rfind("si_kcf_", 0) == 0) {
+            if (!si_perm(uid, ev.command.member.get_roles())) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
+            }
+            std::string rest = cid.substr(7);
+            auto sep = rest.rfind('_');
+            if (sep == std::string::npos) return;
+            dpp::snowflake tuid(std::stoull(rest.substr(0, sep)));
+            int page = 0;
+            try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {}
+            std::string name;
+            dpp::snowflake gid = 0;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                auto it = g_signin.not_signed.find(tuid);
+                if (it != g_signin.not_signed.end()) name = it->second;
+                gid = g_signin.guild_id;
+            }
+            if (name.empty() || gid == 0 || tuid == 0) {
+                dpp::message m;
+                { std::lock_guard<std::mutex> lk(data_mutex); m = make_si_unchecked_msg(page); }
+                if (name.empty()) {
+                    // 名單裡已經沒有這個人了，維持原樣顯示
+                } else {
+                    m.content = "❌ 找不到伺服器資訊，無法踢出 **" + name + "**。";
+                }
+                ev.reply(dpp::ir_update_message, cm(m));
+                return;
+            }
+            // 踢人是非同步 API 呼叫，先 ACK 避免逾時，等 Discord 真的回應成功/失敗後才更新畫面，
+            // 不然權限不足或身分組層級不夠時，Discord 端會靜默失敗，卻顯示「已踢出」誤導管理員。
+            ev.reply(dpp::ir_deferred_update_message, cm(dpp::message()));
+            std::string itoken = ev.command.token;
+            bot.guild_member_kick(gid, tuid, [&bot, itoken, tuid, name, page](const dpp::confirmation_callback_t& cb) {
+                std::string result;
+                if (!cb.is_error()) {
+                    { std::lock_guard<std::mutex> lk(data_mutex); g_signin.not_signed.erase(tuid); }
+                    save_signin();
+                    result = "✅ 已踢出 **" + name + "**。";
+                } else {
+                    auto err = cb.get_error();
+                    std::string reason = !err.human_readable.empty() ? err.human_readable
+                                        : (!err.message.empty() ? err.message : "未知錯誤");
+                    result = "❌ 踢出失敗（HTTP " + std::to_string(cb.http_info.status)
+                           + (err.code ? "，錯誤碼 " + std::to_string(err.code) : "")
+                           + "）：" + reason
+                           + "\n請確認機器人有「踢出成員」權限，且身分組高於對方。";
+                }
+                dpp::message m;
+                { std::lock_guard<std::mutex> lk(data_mutex); m = make_si_unchecked_msg(page); }
+                m.content = result;
+                bot.interaction_response_edit(itoken, m);
+            });
+        }
+        // si_kno_{page}：取消踢出
+        else if (cid.rfind("si_kno_", 0) == 0) {
+            int page = 0;
+            try { page = std::stoi(cid.substr(7)); } catch (...) {}
+            dpp::message m;
+            { std::lock_guard<std::mutex> lk(data_mutex); m = make_si_unchecked_msg(page); }
+            ev.reply(dpp::ir_update_message, cm(m));
+        }
+        // si_startok_{deadline}：確認開啟新的簽到（會覆蓋掉上一場紀錄，見 si_startno 的確認視窗）
+        else if (cid.rfind("si_startok_", 0) == 0) {
+            if (!si_perm(uid, ev.command.member.get_roles())) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能開始簽到！").set_flags(dpp::m_ephemeral))); return;
+            }
+            time_t deadline = 0;
+            try { deadline = (time_t)std::stoll(cid.substr(std::string("si_startok_").size())); } catch (...) {}
+            ev.reply(dpp::ir_deferred_update_message, cm(dpp::message()));
+            dpp::snowflake gid = ev.command.guild_id;
+            dpp::snowflake sch = ev.command.channel_id;
+            si_do_start(bot, gid, sch, deadline,
+                [ev, deadline](int total) {
+                    std::string dl_note = deadline > 0
+                        ? "，截止 <t:" + std::to_string((int64_t)deadline) + ":t>" : "";
+                    ev.edit_original_response(cm(dpp::message(
+                        "✅ 簽到已開始！共 **" + std::to_string(total) + "** 位成員需要簽到" + dl_note + "。")));
+                },
+                [ev](const std::string& err) { ev.edit_original_response(cm(dpp::message(err))); });
+        }
+        else if (cid == "si_startno") {
+            dpp::message m; m.set_content("❌ 已取消，沒有開始新的簽到。");
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         // expevent_startok_{mult×100}_{until}：確認開啟新的經驗活動（會覆蓋掉上一次的設定）
         else if (cid.rfind("expevent_startok_", 0) == 0) {
@@ -4056,6 +4356,103 @@ int main(int argc, char* argv[]) {
             }
             ev.reply(dpp::ir_channel_message_with_source, cm(make_claim_jail_msg()));
         }
+        else if (cmd_name == "簽到" || cmd_name == "signin") {
+            if (!si_perm(ev.command)) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能開始簽到！").set_flags(dpp::m_ephemeral)));
+                return;
+            }
+            // 解析截止時間 option
+            std::string time_arg;
+            auto tp = ev.get_parameter("截止時間"); if (std::holds_alternative<std::string>(tp)) time_arg = std::get<std::string>(tp);
+            auto tp2 = ev.get_parameter("deadline");  if (std::holds_alternative<std::string>(tp2)) time_arg = std::get<std::string>(tp2);
+            time_t deadline = parse_si_deadline(time_arg);
+            bool was_active; { std::lock_guard<std::mutex> lk(data_mutex); was_active = g_signin.active; }
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_si_start_confirm_msg(deadline, was_active)));
+        }
+        else if (cmd_name == "簽到名單" || cmd_name == "signinlist") {
+            if (!si_perm(ev.command)) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能查看簽到名單！").set_flags(dpp::m_ephemeral)));
+                return;
+            }
+            dpp::message msg;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                if (!g_signin.active && g_signin.signed_in.empty() && g_signin.not_signed.empty()) {
+                    ev.reply(dpp::ir_channel_message_with_source,
+                        cm(dpp::message("❌ 目前沒有進行中的簽到！").set_flags(dpp::m_ephemeral)));
+                    return;
+                }
+                msg = make_si_overview_msg();
+            }
+            ev.reply(dpp::ir_channel_message_with_source, cm(msg));
+        }
+        else if (cmd_name == "結束簽到" || cmd_name == "endsignin") {
+            if (!si_perm(ev.command)) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能結束簽到！").set_flags(dpp::m_ephemeral)));
+                return;
+            }
+            dpp::snowflake m_id = 0, m_ch = 0;
+            dpp::message closed;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                if (!g_signin.active && g_signin.signed_in.empty() && g_signin.not_signed.empty()) {
+                    ev.reply(dpp::ir_channel_message_with_source,
+                        cm(dpp::message("❌ 目前沒有進行中的簽到！").set_flags(dpp::m_ephemeral)));
+                    return;
+                }
+                if (g_signin.timer_id != 0) { bot.stop_timer(g_signin.timer_id); g_signin.timer_id = 0; }
+                g_signin.active = false;
+                m_id = g_signin.message_id;
+                m_ch = g_signin.channel_id;
+                closed = make_si_closed_msg();
+            }
+            save_signin();
+            if (m_id != 0) { closed.id = m_id; closed.channel_id = m_ch; bot.message_edit(cm(closed)); }
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 簽到已強制結束。")));
+        }
+        else if (cmd_name == "簽到重整" || cmd_name == "resyncsignin") {
+            if (!si_perm(ev.command)) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能重整簽到名單！").set_flags(dpp::m_ephemeral)));
+                return;
+            }
+            ev.thinking(true);
+            dpp::snowflake gid = ev.command.guild_id;
+            bot.guild_get_members(gid, 1000, 0, [&bot, ev, gid](const dpp::confirmation_callback_t& cc) {
+                if (cc.is_error()) {
+                    ev.edit_original_response(cm(dpp::message("❌ 無法取得伺服器成員列表！")));
+                    return;
+                }
+                auto& gmap = std::get<dpp::guild_member_map>(cc.value);
+                int added = 0;
+                {
+                    std::lock_guard<std::mutex> lk(data_mutex);
+                    for (auto& [muid, gm] : gmap) {
+                        if (g_signin.signed_in.count(muid)) continue;
+                        if (g_signin.not_signed.count(muid)) continue;
+                        const dpp::user* user = dpp::find_user(muid);
+                        if (user && user->is_bot()) continue;
+                        std::string name;
+                        if (!gm.get_nickname().empty()) name = gm.get_nickname();
+                        else if (user) name = user->global_name.empty() ? user->username : user->global_name;
+                        else name = "<@" + std::to_string((uint64_t)muid) + ">";
+                        g_signin.not_signed[muid] = name;
+                        added++;
+                    }
+                }
+                save_signin();
+                grant_unsigned_role_to_all(bot, gid, [ev, added](int granted) {
+                    std::string note = granted < 0
+                        ? "\n⚠️ 「未簽到人員」身分組建立/發放失敗，請確認機器人有「管理身分組」權限。"
+                        : "，並補發「未簽到人員」身分組給 " + std::to_string(granted) + " 人。";
+                    ev.edit_original_response(cm(dpp::message(
+                        "✅ 已用目前伺服器成員名單重新比對，補回 **" + std::to_string(added) + "** 位未簽到成員" + note)));
+                });
+            });
+        }
         else if (cmd_name == "擊殺紀錄") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
@@ -4860,7 +5257,7 @@ int main(int argc, char* argv[]) {
                 dpp::slashcommand("shop",      "Open the shop",                 bot.me.id),
                 dpp::slashcommand("wallet",    "Check your chip balance",       bot.me.id),
                 dpp::slashcommand("leaderboard","View chip leaderboard",        bot.me.id),
-                dpp::slashcommand("股票房",    "65 隻當沖鼠模擬：狀態、策略與買賣明細", bot.me.id),
+                dpp::slashcommand("股票房",    "70 隻當沖鼠模擬：狀態、策略與買賣明細", bot.me.id),
                 dpp::slashcommand("stockroom", "60 day-trading hamsters: status, strategies, trades", bot.me.id),
                 dpp::slashcommand("lossboard", "View loss leaderboard",         bot.me.id),
                 dpp::slashcommand("claim",     "Claim hourly 500 chips",        bot.me.id),
@@ -5034,6 +5431,46 @@ int main(int argc, char* argv[]) {
         bot.start_timer([](dpp::timer)     { apply_daily_interest(); }, 300); // 每 5 分鐘檢查是否跨日
         start_stock_price_timer(); // 開機立即抓一次股價，之後每 5 分鐘更新
         fprintf(stderr, "[STARTUP] after start_stock_price_timer\n"); fflush(stderr);
+
+        // ── 重啟後恢復簽到截止 timer ──────────────────────────────────────────
+        {
+            bool need_timer = false;
+            time_t dl = 0;
+            {
+                std::lock_guard<std::mutex> lk(data_mutex);
+                if (g_signin.active && g_signin.deadline > 0) {
+                    dl = g_signin.deadline;
+                    long long secs = (long long)dl - (long long)time(nullptr);
+                    if (secs <= 0) {
+                        // 停機期間截止時間已過 → 直接關閉
+                        g_signin.active = false;
+                    } else {
+                        need_timer = true;
+                    }
+                }
+            }
+            if (!need_timer && dl > 0) save_signin(); // 儲存 active=false
+            if (need_timer) {
+                long long secs = (long long)dl - (long long)time(nullptr);
+                dpp::timer tid = bot.start_timer([&bot](dpp::timer t) {
+                    dpp::snowflake m_id = 0, m_ch = 0;
+                    dpp::message closed;
+                    {
+                        std::lock_guard<std::mutex> lk(data_mutex);
+                        if (!g_signin.active) { bot.stop_timer(t); return; }
+                        g_signin.active = false;
+                        m_id = g_signin.message_id;
+                        m_ch = g_signin.channel_id;
+                        closed = make_si_closed_msg();
+                    }
+                    save_signin();
+                    if (m_id != 0) { closed.id = m_id; closed.channel_id = m_ch; bot.message_edit(cm(closed)); }
+                    bot.stop_timer(t);
+                }, (uint64_t)secs);
+                { std::lock_guard<std::mutex> lk(data_mutex); g_signin.timer_id = tid; }
+            }
+        }
+
 
         // ── 每小時自動備份所有 JSON 資料（覆蓋同一份，不累積） ──────────────
         bot.start_timer([](dpp::timer) {

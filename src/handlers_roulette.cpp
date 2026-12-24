@@ -353,11 +353,17 @@ void handle_roulette_button(const dpp::button_click_t& ev)
                 roulette_stats_data[winner_uid].profit += winner_net;
                 roulette_stats_data[loser_uid].losses++;
                 roulette_stats_data[loser_uid].profit -= r.stake;
-                // 邊注結算（不計入勝負統計）
+                // 邊注結算（不計入主賽勝負，另外記在邊注統計）
                 for (auto& b : r.side_bets) {
                     bool bet_won = rl_bet_wins(b.bet_type, r.bullet_chamber, r.loser);
-                    if (bet_won)
-                        chip_data[b.uid].chips += (int64_t)(b.amount * rl_multiplier(b.bet_type));
+                    auto& ss = roulette_stats_data[b.uid];
+                    if (bet_won) {
+                        int64_t payout = (int64_t)(b.amount * rl_multiplier(b.bet_type));
+                        chip_data[b.uid].chips += payout;
+                        ss.sb_wins++; ss.sb_profit += payout - b.amount;
+                    } else {
+                        ss.sb_losses++; ss.sb_profit -= b.amount;
+                    }
                 }
                 reply_msg = make_roulette_result_msg(r);
                 roulette_rooms.erase(it);

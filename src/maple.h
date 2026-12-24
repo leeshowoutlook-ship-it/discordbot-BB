@@ -2627,34 +2627,52 @@ static void maple_adv_progress(const MapleCharacter& c, int64_t& exp_out, int64_
     if (maple_exp_event.mult > 1.0 && maple_exp_event.start > 0)
         windows.push_back({maple_exp_event.mult, maple_exp_event.start, maple_exp_event.until, maple_exp_event.tiers});
 
-    double boosted_exp = 0.0;
-    int64_t boosted_kills_total = 0;
-    for (auto& w : windows) {
-        time_t win_start = std::max(c.adv_started_at, w.start);
-        time_t win_end   = std::min(now, w.until);
-        if (win_end <= win_start) continue;
-        int64_t kills_before = maple_adv_kills_done(c, *region, win_start - c.adv_started_at);
-        int64_t kills_upto   = maple_adv_kills_done(c, *region, win_end - c.adv_started_at);
-        int64_t win_kills = kills_upto - kills_before;
-        if (win_kills <= 0) continue;
-        double event_pct = (exp_tier_mult(w.tiers, w.mult, c.level) - 1.0) * 100.0;
-        boosted_exp += (double)win_kills * region->monster.exp * (1.0 + (fixed_pct + event_pct) / 100.0);
-        boosted_kills_total += win_kills;
-    }
-    int64_t normal_kills = std::max((int64_t)0, kills - boosted_kills_total);
-    double normal_exp = normal_kills * region->monster.exp * (1.0 + fixed_pct / 100.0);
-    double total_exp = normal_exp + boosted_exp;
-    // 個人經驗倍率：落在倍率期間內完成的擊殺，那部分經驗再 ×mult（依擊殺數比例換算，乘在所有加成之後）
+    // 個人經驗倍率（落在倍率期間內完成的擊殺，那部分經驗再 ×mult，乘在所有加成之後）
+    const MapleExpEventWindow* pw = nullptr;
     auto pit = maple_personal_exp.find((uint64_t)c.uid);
-    if (pit != maple_personal_exp.end() && pit->second.mult > 1.0 && kills > 0) {
-        const auto& w = pit->second;
-        time_t win_start = std::max(c.adv_started_at, w.start);
-        time_t win_end   = std::min(now, w.until);
-        if (win_end > win_start) {
-            int64_t k0 = maple_adv_kills_done(c, *region, win_start - c.adv_started_at);
-            int64_t k1 = maple_adv_kills_done(c, *region, win_end - c.adv_started_at);
-            int64_t pk = std::max((int64_t)0, k1 - k0);
-            total_exp += total_exp * ((double)pk / (double)kills) * (w.mult - 1.0);
+    if (pit != maple_personal_exp.end() && pit->second.mult > 1.0) pw = &pit->second;
+
+    // 依時間切段：每段內「哪些活動視窗、個人倍率有效」固定不變
+    std::vector<time_t> cuts = {c.adv_started_at, now};
+    auto add_cut = [&](time_t t) { if (t > c.adv_started_at && t < now) cuts.push_back(t); };
+    for (auto& w : windows) { add_cut(w.start); add_cut(w.until); }
+    if (pw) { add_cut(pw->start); add_cut(pw->until); }
+    std::sort(cuts.begin(), cuts.end());
+    cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
+
+    // 冒險中雖然還沒真的升等，但分段倍率要照「一路升上去」算：
+    // 依擊殺順序累積經驗，夠升一級就把模擬等級 +1，之後的擊殺用新等級的倍率
+    // （不然 69 級出門一直不回來，整場活動都能吃 70 級以下的倍率）
+    int sim_lv = c.level;
+    double sim_exp = (double)c.exp;
+    double total_exp = 0.0;
+    const double base = (double)region->monster.exp;
+    for (size_t si = 0; si + 1 < cuts.size(); si++) {
+        time_t a = cuts[si], b = cuts[si + 1];
+        int64_t seg_kills = maple_adv_kills_done(c, *region, b - c.adv_started_at)
+                          - maple_adv_kills_done(c, *region, a - c.adv_started_at);
+        if (seg_kills <= 0) continue;
+        time_t mid = a + (b - a) / 2;
+        std::vector<const MapleExpEventWindow*> act;
+        for (auto& w : windows) if (w.start <= mid && mid < w.until) act.push_back(&w);
+        double pmult = (pw && pw->start <= mid && mid < pw->until) ? pw->mult : 1.0;
+        while (seg_kills > 0) {
+            double event_pct = 0.0;
+            for (auto* w : act) event_pct += (exp_tier_mult(w->tiers, w->mult, sim_lv) - 1.0) * 100.0;
+            double per_kill = base * (1.0 + (fixed_pct + event_pct) / 100.0) * pmult;
+            int64_t take = seg_kills;
+            if (sim_lv < MAPLE_LEVEL_CAP && per_kill > 0) {
+                double need = (double)maple_exp_to_next(sim_lv) - sim_exp;
+                int64_t to_lv = need <= 0 ? 1 : (int64_t)std::ceil(need / per_kill);
+                take = std::min(take, std::max((int64_t)1, to_lv));
+            }
+            total_exp += per_kill * take;
+            sim_exp   += per_kill * take;
+            seg_kills -= take;
+            while (sim_lv < MAPLE_LEVEL_CAP && sim_exp >= (double)maple_exp_to_next(sim_lv)) {
+                sim_exp -= (double)maple_exp_to_next(sim_lv);
+                sim_lv++;
+            }
         }
     }
     exp_out = (int64_t)llround(total_exp);

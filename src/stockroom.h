@@ -1,5 +1,5 @@
 #pragma once
-// 股票房：顯示 stocksim（51 隻當沖鼠模擬，Python 另一支程式）的狀態。
+// 股票房：顯示 stocksim（70 隻當沖鼠模擬，Python 另一支程式）的狀態。
 // 資料來源：<STOCKSIM_DIR>/data/rats/bot_view.json（摘要）、rats.json（策略說明）、data/rats/trades/<編號>.json（買賣明細）
 // STOCKSIM_DIR 預設 C:\Users\USER2021\stocksim，可用環境變數覆蓋。
 #include <dpp/dpp.h>

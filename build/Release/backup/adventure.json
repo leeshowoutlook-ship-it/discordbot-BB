@@ -19,7 +19,7 @@
     "ch": 1566329952767316121,
     "duration_hours": 6,
     "end_time": 1798128495,
-    "finish_notified": false,
+    "finish_notified": true,
     "funds": 0,
     "no_interest": false,
     "notify_on_finish": true,
@@ -81,8 +81,8 @@
   },
   "1370580104350138414": {
     "ch": 1573153612895363204,
-    "duration_hours": 2,
-    "end_time": 1798123693,
+    "duration_hours": 8,
+    "end_time": 1798157982,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -93,7 +93,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1798116493
+    "start_time": 1798129182
   },
   "1376834202275676170": {
     "ch": 1516831527156322427,
@@ -113,9 +113,9 @@
   },
   "1387417573100093493": {
     "ch": 1566131871551721604,
-    "duration_hours": 2,
-    "end_time": 1798107571,
-    "finish_notified": true,
+    "duration_hours": 8,
+    "end_time": 1798160263,
+    "finish_notified": false,
     "funds": 0,
     "no_interest": false,
     "notify_on_finish": true,
@@ -125,7 +125,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1798100371
+    "start_time": 1798131463
   },
   "1390285382381338627": {
     "ch": 1516835999290757312,
@@ -162,8 +162,8 @@
   "1408774946267729960": {
     "ch": 1568621531561599016,
     "duration_hours": 2,
-    "end_time": 1798105984,
-    "finish_notified": true,
+    "end_time": 1798137497,
+    "finish_notified": false,
     "funds": 0,
     "no_interest": false,
     "notify_on_finish": true,
@@ -173,12 +173,12 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1798099000
+    "start_time": 1798130513
   },
   "1500454493043822602": {
     "ch": 1521890393002872952,
     "duration_hours": 2,
-    "end_time": 1798130614,
+    "end_time": 1798139714,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -189,7 +189,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1798123414
+    "start_time": 1798132514
   },
   "1503509660311752714": {
     "ch": 1569335485677969529,
@@ -290,7 +290,7 @@
   "411917312078249986": {
     "ch": 1566121799329124542,
     "duration_hours": 2,
-    "end_time": 1798128358,
+    "end_time": 1798139804,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -301,7 +301,7 @@
     "pet_talent2": "",
     "region_key": "water_spirit_cave",
     "star_boost": false,
-    "start_time": 1798121158
+    "start_time": 1798132604
   },
   "414789398891069450": {
     "ch": 1566301839941439509,
@@ -322,7 +322,7 @@
   "416236509918789632": {
     "ch": 1566401208640344148,
     "duration_hours": 2,
-    "end_time": 1798129468,
+    "end_time": 1798137037,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -333,12 +333,12 @@
     "pet_talent2": "",
     "region_key": "ghost_graveyard",
     "star_boost": false,
-    "start_time": 1798122484
+    "start_time": 1798130053
   },
   "439624259589898250": {
     "ch": 1566604279396180048,
-    "duration_hours": 2,
-    "end_time": 1798129228,
+    "duration_hours": 8,
+    "end_time": 1798158122,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -349,7 +349,7 @@
     "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1798122028
+    "start_time": 1798129322
   },
   "457478323665240065": {
     "ch": 1521890393002872952,
@@ -626,7 +626,7 @@
   "723170866892111984": {
     "ch": 1566694838756315156,
     "duration_hours": 2,
-    "end_time": 1798129604,
+    "end_time": 1798136939,
     "finish_notified": false,
     "funds": 0,
     "no_interest": false,
@@ -637,7 +637,7 @@
     "pet_talent2": "迅捷",
     "region_key": "twisted_jungle",
     "star_boost": false,
-    "start_time": 1798122620
+    "start_time": 1798129955
   },
   "724983832788598805": {
     "ch": 1517517762833027072,
@@ -657,10 +657,10 @@
   },
   "741919638505652226": {
     "ch": 1566404873417785445,
-    "duration_hours": 3,
-    "end_time": 1798116092,
+    "duration_hours": 12,
+    "end_time": 1798172086,
     "finish_notified": false,
-    "funds": 0,
+    "funds": 2500,
     "no_interest": false,
     "notify_on_finish": false,
     "pet_along": true,
@@ -669,7 +669,7 @@
     "pet_talent2": "招人喜歡",
     "region_key": "twisted_jungle",
     "star_boost": true,
-    "start_time": 1798105616
+    "start_time": 1798130182
   },
   "811232678590152790": {
     "ch": 1516826576669507876,
@@ -735,21 +735,21 @@
     "star_boost": false,
     "start_time": 1793464068
   },
-  "850359830404661258": {
-    "ch": 1517890241673953511,
-    "duration_hours": 12,
-    "end_time": 1798083590,
-    "finish_notified": true,
-    "funds": 9000,
+  "854140533890744350": {
+    "ch": 1566709269758353460,
+    "duration_hours": 2,
+    "end_time": 1798131425,
+    "finish_notified": false,
+    "funds": 0,
     "no_interest": false,
-    "notify_on_finish": true,
-    "pet_along": true,
-    "pet_stage": 3,
-    "pet_talent1": "膽小鬼",
-    "pet_talent2": "尋寶專家",
+    "notify_on_finish": false,
+    "pet_along": false,
+    "pet_stage": 0,
+    "pet_talent1": "",
+    "pet_talent2": "",
     "region_key": "mushroom_kingdom",
     "star_boost": false,
-    "start_time": 1798039526
+    "start_time": 1798124225
   },
   "856481432581701643": {
     "ch": 1531291947040243773,
@@ -798,22 +798,6 @@
     "region_key": "red_dragon_range",
     "star_boost": true,
     "start_time": 1797825674
-  },
-  "959450115007975444": {
-    "ch": 1518445582488961034,
-    "duration_hours": 12,
-    "end_time": 1798124804,
-    "finish_notified": false,
-    "funds": 8000,
-    "no_interest": false,
-    "notify_on_finish": true,
-    "pet_along": true,
-    "pet_stage": 3,
-    "pet_talent1": "尋寶專家",
-    "pet_talent2": "膽小鬼",
-    "region_key": "twisted_jungle",
-    "star_boost": false,
-    "start_time": 1798080740
   },
   "988795213768171581": {
     "ch": 1566362764161843280,

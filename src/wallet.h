@@ -441,11 +441,13 @@ static dpp::message make_wallet_games_msg(dpp::snowflake uid) {
 
     // 俄羅斯輪盤
     int rl_w = 0, rl_l = 0; int64_t rl_profit = 0;
+    int rlsb_w = 0, rlsb_l = 0; int64_t rlsb_profit = 0;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
         auto it = roulette_stats_data.find(uid);
         if (it != roulette_stats_data.end()) {
             rl_w = it->second.wins; rl_l = it->second.losses; rl_profit = it->second.profit;
+            rlsb_w = it->second.sb_wins; rlsb_l = it->second.sb_losses; rlsb_profit = it->second.sb_profit;
         }
     }
     int rl_total = rl_w + rl_l;
@@ -454,6 +456,13 @@ static dpp::message make_wallet_games_msg(dpp::snowflake uid) {
             + "　勝率 **" + fmt_rate(rl_w, rl_total) + "**　盈虧 **" + fmt_profit(rl_profit) + "**\n";
     } else {
         content += "**🎲 俄羅斯輪盤** 尚無紀錄\n";
+    }
+    int rlsb_total = rlsb_w + rlsb_l;
+    if (rlsb_total > 0) {
+        content += "**🎲 輪盤（邊注）** 押中/押錯 **" + std::to_string(rlsb_w) + "/" + std::to_string(rlsb_l) + "**"
+            + "　勝率 **" + fmt_rate(rlsb_w, rlsb_total) + "**　盈虧 **" + fmt_profit(rlsb_profit) + "**\n";
+    } else {
+        content += "**🎲 輪盤（邊注）** 尚無紀錄\n";
     }
 
     // 猜拳
