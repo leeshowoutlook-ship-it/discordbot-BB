@@ -1,14 +1,16 @@
 [
   {
-    "accum_dmg": 217476.0,
-    "accum_secs": 600,
-    "boss_key": "ice_wolf_king",
-    "channel_id": 1566109875971432482,
+    "accum_dmg": 14105652.5493,
+    "accum_secs": 3300,
+    "boss_key": "flame_demon",
+    "channel_id": 1516833771041722439,
     "checkin_pending": [],
     "checkin_turn": 0,
-    "created_at": 1797821919,
-    "dmg_disabled_uids": [],
-    "dmg_disabled_until_secs": -1,
+    "created_at": 1798119173,
+    "dmg_disabled_uids": [
+      876757185152028692
+    ],
+    "dmg_disabled_until_secs": 3480,
     "dmg_mult_until_secs": -1,
     "dmg_mult_x10": 10,
     "dmg_winner_uid": 0,
@@ -19,36 +21,126 @@
     "guess_secret": "",
     "guess_uid": 0,
     "has_companion": true,
-    "id": "r9",
-    "leader_uid": 335959081984720896,
+    "id": "r6",
+    "leader_uid": 876757185152028692,
     "members": [
       {
         "claim": true,
-        "display_name": "xiaxia__",
-        "uid": 335959081984720896
+        "display_name": "tixi0220",
+        "uid": 876757185152028692
       }
     ],
     "next_guess_secs": 0,
     "rd_active": false,
-    "rd_bullet_chamber": 0,
+    "rd_bullet_chamber": 3,
     "rd_call_uid": 0,
     "rd_chamber5_by_computer": false,
     "rd_chamber5_shooter": 0,
-    "rd_cheat_used": false,
-    "rd_current_chamber": 1,
-    "rd_first_uid": 0,
+    "rd_cheat_used": true,
+    "rd_current_chamber": 3,
+    "rd_first_uid": 876757185152028692,
     "rd_is_retry": false,
-    "rd_log": [],
+    "rd_log": [
+      "✅ 你開了第 1 發，安全",
+      "🃏 你忽然對炎魔射了一槍！（這槍換炎魔吃）第 2 發是空的，可以選擇過或繼續開",
+      "💥 你開了第 3 發，中彈了！",
+      "💀 炎魔贏了！<@876757185152028692> 中彈倒下，接下來 8 分鐘無法輸出"
+    ],
     "rd_player_turn": true,
-    "rd_shots_this_turn": 0,
-    "rd_uid": 0,
-    "resume_at": 1797823322,
+    "rd_shots_this_turn": 3,
+    "rd_uid": 876757185152028692,
+    "resume_at": 1798123317,
     "revive_used": false,
-    "roulette_note": "",
+    "roulette_note": "💀 炎魔贏了！<@876757185152028692> 中彈，沒有其他隊友可以重試，接下來 8 分鐘無法輸出",
     "shield_buff_active": false,
     "shield_skips_used": 0,
     "state": "fighting",
-    "team_dps_x100": 36246,
+    "team_dps_x100": 271563,
+    "trio_mode": false
+  },
+  {
+    "accum_dmg": 14576817.77142857,
+    "accum_secs": 720,
+    "boss_key": "flame_demon",
+    "channel_id": 1547797982651490405,
+    "checkin_pending": [],
+    "checkin_turn": 0,
+    "created_at": 1798122242,
+    "dmg_disabled_uids": [],
+    "dmg_disabled_until_secs": -1,
+    "dmg_mult_until_secs": 900,
+    "dmg_mult_x10": 20,
+    "dmg_winner_uid": 1367598479110836335,
+    "fullcheckin_pending": [],
+    "guess_active": false,
+    "guess_history": [],
+    "guess_note": "",
+    "guess_secret": "",
+    "guess_uid": 0,
+    "has_companion": false,
+    "id": "r7",
+    "leader_uid": 1367598479110836335,
+    "members": [
+      {
+        "claim": true,
+        "display_name": "🐧xu",
+        "uid": 1367598479110836335
+      },
+      {
+        "claim": true,
+        "display_name": "piibow0424",
+        "uid": 353567910285017090
+      },
+      {
+        "claim": true,
+        "display_name": "coffee_0116",
+        "uid": 832619316042137630
+      },
+      {
+        "claim": true,
+        "display_name": "⚡BarryAllen⚡",
+        "uid": 959450115007975444
+      },
+      {
+        "claim": true,
+        "display_name": "sian5151",
+        "uid": 978574913306755084
+      },
+      {
+        "claim": true,
+        "display_name": "penguin_77777",
+        "uid": 1393804953516118066
+      }
+    ],
+    "next_guess_secs": 0,
+    "rd_active": false,
+    "rd_bullet_chamber": 6,
+    "rd_call_uid": 0,
+    "rd_chamber5_by_computer": false,
+    "rd_chamber5_shooter": 1367598479110836335,
+    "rd_cheat_used": true,
+    "rd_current_chamber": 6,
+    "rd_first_uid": 1367598479110836335,
+    "rd_is_retry": false,
+    "rd_log": [
+      "✅ 你開了第 1 發，安全",
+      "✅ 炎魔開了第 2 發，安全，換你",
+      "✅ 你開了第 3 發，安全",
+      "✅ 炎魔開了第 4 發，安全，換你",
+      "🃏 你忽然對炎魔射了一槍！（這槍換炎魔吃）第 5 發是空的，可以選擇過或繼續開",
+      "💥 炎魔開了第 6 發，中彈了！",
+      "🏆 <@1367598479110836335> 贏了！炎魔被自己的子彈打中，炎魔受到 1350000 傷害（最大血量 3%）"
+    ],
+    "rd_player_turn": false,
+    "rd_shots_this_turn": 1,
+    "rd_uid": 1367598479110836335,
+    "resume_at": 1798123475,
+    "revive_used": false,
+    "roulette_note": "🔫 <@1367598479110836335> 跟炎魔對決獲勝！炎魔被自己的子彈打中，炎魔受到 **1350000** 傷害（3%），接下來 5 分鐘全隊傷害 ×2、<@1367598479110836335> 本人傷害 ×5",
+    "shield_buff_active": false,
+    "shield_skips_used": 0,
+    "state": "fighting",
+    "team_dps_x100": 1485429,
     "trio_mode": false
   }
 ]

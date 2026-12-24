@@ -1382,26 +1382,26 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
     { std::lock_guard<std::mutex> lk(data_mutex); pet_resolve_onsen_locked(uid); }
 
     if (cid == "adv_main_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_adv_main_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_main_msg(uid, dn, av))); return;
     }
     if (cid == "adv_collection_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_collection_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_collection_msg(uid, dn, av))); return;
     }
     // 一般收藏翻頁: adv_col_normal_<uid>_<page>
     if (cid.rfind("adv_col_normal_" + uid_s + "_", 0) == 0) {
         int page = 1;
         try { page = std::stoi(cid.substr(16 + uid_s.size())); } catch (...) {}
-        ev.reply(dpp::ir_update_message, make_normal_col_msg(uid, dn, av, page)); return;
+        ev.reply(dpp::ir_update_message, cm(make_normal_col_msg(uid, dn, av, page))); return;
     }
     // 收藏品售出頁: adv_col_sell_<uid>
     if (cid == "adv_col_sell_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_col_sell_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_col_sell_msg(uid, dn, av))); return;
     }
     // 收藏品售出頁翻頁: adv_col_sell_page_<uid>_<page>
     if (cid.rfind("adv_col_sell_page_" + uid_s + "_", 0) == 0) {
         int page = 1;
         try { page = std::stoi(cid.substr(std::string("adv_col_sell_page_" + uid_s + "_").size())); } catch (...) {}
-        ev.reply(dpp::ir_update_message, make_col_sell_msg(uid, dn, av, page)); return;
+        ev.reply(dpp::ir_update_message, cm(make_col_sell_msg(uid, dn, av, page))); return;
     }
     // 售出單一收藏品: adv_col_sellitem_<uid>_<key>
     if (cid.rfind("adv_col_sellitem_" + uid_s + "_", 0) == 0) {
@@ -1417,7 +1417,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
         }
         save_inventory(); save_chips();
-        ev.reply(dpp::ir_update_message, make_col_sell_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_col_sell_msg(uid, dn, av))); return;
     }
     // 售出多餘（保留每種1件）: adv_col_sellexcess_<uid>_<tier>（low/mid/high）— 不會打破套組，不需確認
     if (cid.rfind("adv_col_sellexcess_" + uid_s + "_", 0) == 0) {
@@ -1439,7 +1439,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             chip_data[uid].chips += total;
         }
         save_inventory(); save_chips();
-        ev.reply(dpp::ir_update_message, make_col_sell_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_col_sell_msg(uid, dn, av))); return;
     }
     // 园园的風險骰子：一天限用 2 次
     if (cid == "adv_risk_dice_" + uid_s) {
@@ -1472,7 +1472,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
         }
         save_chips();
-        ev.reply(dpp::ir_update_message, make_bag_special_msg(uid, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_bag_special_msg(uid, dn, av, notice))); return;
     }
     // 貓哥的戀愛教典：付 2000 碼解鎖一次性可交易
     if (cid == "adv_lovebook_unlock_" + uid_s) {
@@ -1494,7 +1494,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
         }
         save_chips(); save_inventory();
-        ev.reply(dpp::ir_update_message, make_bag_special_msg(uid, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_bag_special_msg(uid, dn, av, notice))); return;
     }
     // 天元的舔狗密笈：每日領取一杯高級強效咖啡（被詛咒版，本人無法使用/售出）
     if (cid == "adv_simpmanual_claim_" + uid_s) {
@@ -1520,7 +1520,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
         }
         save_inventory();
-        ev.reply(dpp::ir_update_message, make_bag_special_msg(uid, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_bag_special_msg(uid, dn, av, notice))); return;
     }
     // 左邊畫個龍的柴犬百科全書：每週4次隨機抽取虛擬商店 <3000 道具（25%失敗），全域計次
     if (cid == "adv_dogbook_draw_" + uid_s) {
@@ -1559,13 +1559,13 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
         }
         save_inventory(); save_dogbook();
-        ev.reply(dpp::ir_update_message, make_bag_special_msg(uid, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_bag_special_msg(uid, dn, av, notice))); return;
     }
     if (cid == "adv_set_region_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_adv_region_select_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_region_select_msg(uid, dn, av))); return;
     }
     if (cid == "adv_set_duration_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_adv_duration_select_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_duration_select_msg(uid, dn, av))); return;
     }
     if (cid == "adv_set_funds_" + uid_s) {
         {
@@ -1585,41 +1585,41 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         return;
     }
     if (cid == "adv_set_partner_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_adv_partner_select_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_partner_select_msg(uid, dn, av))); return;
     }
 
     // 選擇地區
     if (cid.rfind("adv_region_" + uid_s + "_", 0) == 0) {
         std::string key = cid.substr(12 + uid_s.size());
-        if (!find_adv_region(key)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 無效地區！").set_flags(dpp::m_ephemeral)); return; }
+        if (!find_adv_region(key)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 無效地區！").set_flags(dpp::m_ephemeral))); return; }
         { std::lock_guard<std::mutex> lk(data_mutex); adv_setups[uid].region_key = key; }
-        ev.reply(dpp::ir_update_message, make_adv_setup_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_setup_msg(uid, dn, av))); return;
     }
 
     // 選擇時長
     if (cid.rfind("adv_dur_" + uid_s + "_", 0) == 0) {
         int h = 0;
         try { h = std::stoi(cid.substr(9 + uid_s.size())); } catch (...) {}
-        if (h < 2 || h > 12) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 時長須為 2~12 小時！").set_flags(dpp::m_ephemeral)); return; }
+        if (h < 2 || h > 12) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 時長須為 2~12 小時！").set_flags(dpp::m_ephemeral))); return; }
         bool too_short = false;
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             too_short = (h < 6 && adv_region_requires_pet6h(adv_setups[uid].region_key));
             if (!too_short) adv_setups[uid].duration_hours = h;
         }
-        if (too_short) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此地區最少需要 6 小時！").set_flags(dpp::m_ephemeral)); return; }
-        ev.reply(dpp::ir_update_message, make_adv_setup_msg(uid, dn, av)); return;
+        if (too_short) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此地區最少需要 6 小時！").set_flags(dpp::m_ephemeral))); return; }
+        ev.reply(dpp::ir_update_message, cm(make_adv_setup_msg(uid, dn, av))); return;
     }
 
     // 選擇資金
     if (cid.rfind("adv_funds_" + uid_s + "_", 0) == 0) {
         int64_t amt = 0;
         try { amt = std::stoll(cid.substr(11 + uid_s.size())); } catch (...) {}
-        if (amt < 0 || amt > 10000) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 資金須為 0~10000 碼！").set_flags(dpp::m_ephemeral)); return; }
+        if (amt < 0 || amt > 10000) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 資金須為 0~10000 碼！").set_flags(dpp::m_ephemeral))); return; }
         int64_t bal = get_chips(uid);
         if (amt > bal) amt = std::max((int64_t)0, bal);
         { std::lock_guard<std::mutex> lk(data_mutex); adv_setups[uid].funds = amt; }
-        ev.reply(dpp::ir_update_message, make_adv_setup_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_setup_msg(uid, dn, av))); return;
     }
 
     // 選擇夥伴
@@ -1635,15 +1635,15 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
                   ok = (p.work_task == 0 && p.onsen_end == 0 && !homesick);
               }
             }
-            if (homesick) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 寵物得了思鄉病，無法帶去探險！請先用「溫馨家書」或泡溫泉治好牠。").set_flags(dpp::m_ephemeral)); return; }
-            if (!ok) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 寵物必須空閒才能帶去探險！\n（打工中、有未領取的打工、泡溫泉中皆無法出發）").set_flags(dpp::m_ephemeral)); return; }
+            if (homesick) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 寵物得了思鄉病，無法帶去探險！請先用「溫馨家書」或泡溫泉治好牠。").set_flags(dpp::m_ephemeral))); return; }
+            if (!ok) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 寵物必須空閒才能帶去探險！\n（打工中、有未領取的打工、泡溫泉中皆無法出發）").set_flags(dpp::m_ephemeral))); return; }
         } else {
             bool require_pet = false;
             { std::lock_guard<std::mutex> lk(data_mutex); require_pet = adv_region_requires_pet(adv_setups[uid].region_key); }
-            if (require_pet) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此地區必須攜帶寵物！").set_flags(dpp::m_ephemeral)); return; }
+            if (require_pet) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此地區必須攜帶寵物！").set_flags(dpp::m_ephemeral))); return; }
         }
         { std::lock_guard<std::mutex> lk(data_mutex); adv_setups[uid].partner = with_pet ? 1 : 0; }
-        ev.reply(dpp::ir_update_message, make_adv_setup_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_setup_msg(uid, dn, av))); return;
     }
 
     // 開始探索
@@ -1669,29 +1669,29 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         }
         if (!changed) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 沒有未知的星星！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 沒有未知的星星！").set_flags(dpp::m_ephemeral))); return;
         }
         save_inventory();
-        ev.reply(dpp::ir_update_message, make_adv_setup_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_setup_msg(uid, dn, av))); return;
     }
 
     if (cid == "adv_start_" + uid_s) {
         AdventureSetup setup;
         { std::lock_guard<std::mutex> lk(data_mutex); auto it = adv_setups.find(uid); if (it != adv_setups.end()) setup = it->second; }
         if (setup.region_key.empty() || setup.duration_hours <= 0 || setup.funds < 0 || setup.partner < 0) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 請先完成所有設定！").set_flags(dpp::m_ephemeral)); return;
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 請先完成所有設定！").set_flags(dpp::m_ephemeral))); return;
         }
         if (adv_region_requires_pet6h(setup.region_key) && (setup.duration_hours < 6 || setup.partner != 1)) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此地區必須攜帶寵物且時長至少 6 小時！").set_flags(dpp::m_ephemeral)); return;
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此地區必須攜帶寵物且時長至少 6 小時！").set_flags(dpp::m_ephemeral))); return;
         }
         if (adv_region_requires_pet(setup.region_key) && setup.partner != 1) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此地區必須攜帶寵物！").set_flags(dpp::m_ephemeral)); return;
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此地區必須攜帶寵物！").set_flags(dpp::m_ephemeral))); return;
         }
         { std::lock_guard<std::mutex> lk(data_mutex);
-          if (adv_games.count(uid)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你已有進行中的探險！").set_flags(dpp::m_ephemeral)); return; }
+          if (adv_games.count(uid)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你已有進行中的探險！").set_flags(dpp::m_ephemeral))); return; }
         }
         if (setup.funds > 0 && get_chips(uid) < setup.funds) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 籌碼不足！需要 **" + std::to_string(setup.funds) + "** 碼。").set_flags(dpp::m_ephemeral)); return;
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 籌碼不足！需要 **" + std::to_string(setup.funds) + "** 碼。").set_flags(dpp::m_ephemeral))); return;
         }
         int pet_stage = 0;
         std::string pet_talent1, pet_talent2;
@@ -1712,12 +1712,12 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
             if (homesick) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 寵物得了思鄉病，無法帶去探險！請先用「溫馨家書」或泡溫泉治好牠。").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 寵物得了思鄉病，無法帶去探險！請先用「溫馨家書」或泡溫泉治好牠。").set_flags(dpp::m_ephemeral)));
                 return;
             }
             if (!ok) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 寵物必須空閒才能帶去探險！\n（打工中、有未領取的打工、泡溫泉中皆無法出發）").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 寵物必須空閒才能帶去探險！\n（打工中、有未領取的打工、泡溫泉中皆無法出發）").set_flags(dpp::m_ephemeral)));
                 return;
             }
         }
@@ -1745,12 +1745,12 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
           adv_games[uid] = g; adv_setups.erase(uid);
         }
         save_adv_games();
-        ev.reply(dpp::ir_update_message, make_adv_active_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_active_msg(uid, dn, av))); return;
     }
 
     // 重整：刷新目前進度（同一則訊息，不另開新視窗）
     if (cid == "adv_refresh_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_adv_active_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_active_msg(uid, dn, av))); return;
     }
 
     // 通知開關：探險完成時私訊通知
@@ -1764,7 +1764,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             }
         }
         save_adv_games();
-        ev.reply(dpp::ir_update_message, make_adv_active_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_active_msg(uid, dn, av))); return;
     }
 
     // 取消探索：已投入的資金退還 60%
@@ -1782,7 +1782,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         std::string notice = refund > 0
             ? "❌ 已取消探索，退還 **" + std::to_string(refund) + "** 碼（投入資金的 60%）。"
             : "";
-        ev.reply(dpp::ir_update_message, make_adv_setup_msg(uid, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_adv_setup_msg(uid, dn, av, notice))); return;
     }
 
     // 收取結果
@@ -1790,7 +1790,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         AdventureGame g; bool found = false;
         { std::lock_guard<std::mutex> lk(data_mutex); auto it = adv_games.find(uid); if (it != adv_games.end()) { g = it->second; found = true; } }
         if (!found || g.end_time > time(nullptr)) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 探險尚未結束！").set_flags(dpp::m_ephemeral)); return;
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 探險尚未結束！").set_flags(dpp::m_ephemeral))); return;
         }
         int progress = calc_adv_progress(g.duration_hours, g.funds, g.pet_stage, g.no_interest);
         if (g.star_boost) progress += 10;
@@ -1804,7 +1804,11 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         bool treasure_rerolled = false;
         bool homesick_triggered = false;
         bool potion_granted_this_round = false;
+        bool item_new = false, item2_new = false;   // 這次拿到之前身上是 0 個＝新收藏
+        int  item_cnt = 0, item2_cnt = 0;           // 拿到之後身上的數量
         std::vector<std::string> status_hits;
+        std::vector<std::string> status_new;      // 這次真的新加上的負面狀態（原本就有的不算）
+        int compass_blocks = 0;                   // 荊棘羅盤擋掉幾次負面效果
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto& inv = inventory_data[uid];
@@ -1856,7 +1860,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
                 for (int _sr = 0; _sr < 20; _sr++) {
                     auto sit = ADV_STATUS_ROLL_MAP.find(key);
                     if (sit == ADV_STATUS_ROLL_MAP.end()) break;
-                    if (!has_compass) status_hits.push_back(sit->second);
+                    if (!has_compass) status_hits.push_back(sit->second); else compass_blocks++;
                     key = roll_adv_loot(g.region_key, progress, claimed_limited);
                 }
                 return key;
@@ -1877,10 +1881,14 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
                 for (auto& st : status_hits) {
                     bool already = false;
                     for (auto& s : p.statuses) if (s == st) { already = true; break; }
-                    if (!already) p.statuses.push_back(st);
+                    if (!already) {
+                        p.statuses.push_back(st);
+                        if (std::find(status_new.begin(), status_new.end(), st) == status_new.end()) status_new.push_back(st);
+                    }
                 }
             }
             if (!item_key.empty()) {
+                item_new = owned(item_key) <= 0;
                 inv[item_key]++; item_added = true;
                 if (item_key == "col_tj_transform_potion") { g_tj_potion_granted++; potion_granted_this_round = true; }
                 // 這次拿到的若是限定／限量道具，下面的額外骰（假髮效果）不能再骰到超過上限
@@ -1905,6 +1913,7 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             if (double_pct > 0 && std::uniform_int_distribution<int>(1, 100)(bb_effect_rng) <= double_pct) {
                 item_key2 = roll_adv_loot(g.region_key, progress, claimed_limited);
                 if (!item_key2.empty()) {
+                    item2_new = owned(item_key2) <= 0;
                     inv[item_key2]++; item_added = true;
                     if (item_key2 == "col_tj_transform_potion") { g_tj_potion_granted++; potion_granted_this_round = true; }
                 }
@@ -1924,6 +1933,8 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
                     if (!already) { p.statuses.push_back("思鄉病"); homesick_triggered = true; }
                 }
             }
+            if (!item_key.empty())  item_cnt  = owned(item_key);
+            if (!item_key2.empty()) item2_cnt = owned(item_key2);
             adv_games.erase(uid);
             // 恢復上次設定，讓玩家可以馬上再出發（資金不足時出發時才會拒絕）
             AdventureSetup& ns  = adv_setups[uid];
@@ -1951,6 +1962,18 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         desc_r += "▸ 時長：" + std::to_string(g.duration_hours) + " 小時\n";
         desc_r += "▸ 資金：" + std::to_string(g.funds) + " 碼\n";
         desc_r += "▸ 夥伴：" + (g.pet_along ? std::string("🐾 寵物同行") : std::string("無")) + "\n";
+        {   // 探索度：最終數值＋所有提升／降低的來源
+            std::vector<std::string> mods;
+            if (g.pet_along && g.pet_stage >= 1 && g.pet_stage <= 3)
+                mods.push_back("🐾 寵物同行 +" + std::to_string(g.pet_stage == 1 ? 10 : g.pet_stage == 2 ? 15 : 20));
+            if (g.no_interest) mods.push_back("😑 毫無興致 **-15**");
+            if (g.star_boost) mods.push_back("⭐ 星星 +10");
+            if (has_survival_expert) mods.push_back("🧭 求生專家 +10");
+            desc_r += "▸ 探索度：**" + std::to_string(progress) + "**";
+            for (size_t i = 0; i < mods.size(); i++) desc_r += (i ? "、" : "（") + mods[i];
+            if (!mods.empty()) desc_r += "）";
+            desc_r += "\n";
+        }
         if (g.star_boost) desc_r += "▸ 星星加成：✅ 探索度+10" + std::string(star_rerolled ? "、空包彈重骰一次" : "") + "\n";
         if (has_survival_expert) desc_r += "▸ 🧭 求生專家：探索度+10\n";
         if (g.pet_talent1 == "膽小鬼" || g.pet_talent2 == "膽小鬼") desc_r += "▸ 😱 膽小鬼：探索時長-15%\n";
@@ -1961,15 +1984,36 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
         else if (gi_snake) // 靈魂寶珠等裝備不算收藏品，純粹探索到直接拿去用
             desc_r += "⚔️ 探索發現裝備：**" + item_name + "**！可以到 `!裝備` 使用。";
         else {
-            desc_r += "🎁 獲得蒐藏品：**" + item_name + "** ×1！";
+            desc_r += "🎁 獲得蒐藏品：**" + item_name + "** ×1！"
+                    + (item_new ? std::string("🆕") : "（目前持有 " + std::to_string(item_cnt) + " 個）");
             if (vi && !vi->desc.empty()) desc_r += "\n　*" + vi->desc + "*";
         }
         if (!item_key2.empty()) {
             auto* vi2 = find_virtual_item(item_key2);
-            desc_r += "\n✨ 假髮加成觸發，額外骰到：**" + (vi2 ? vi2->name : item_key2) + "** ×1！";
+            desc_r += "\n✨ 假髮加成觸發，額外骰到：**" + (vi2 ? vi2->name : item_key2) + "** ×1！"
+                    + (item2_new ? std::string("🆕") : "（目前持有 " + std::to_string(item2_cnt) + " 個）");
         }
         if (refund_triggered)
             desc_r += "\n💰 內衣加成觸發，返還本次探索資金 **" + std::to_string(g.funds) + "** 碼！";
+        if (!status_hits.empty()) {
+            static const std::map<std::string, std::string> ST_EFFECT = {
+                {"憂鬱", "打工報酬 -20%，有機率隨機花錢"}, {"受傷", "無法狩獵，打工報酬 -10%"},
+                {"毫無興致", "下次帶去探險探索度 -15"},
+            };
+            desc_r += "\n⚠️ 探險途中遇到負面效果：";
+            std::vector<std::string> seen;
+            for (auto& st : status_hits) {
+                if (std::find(seen.begin(), seen.end(), st) != seen.end()) continue;
+                seen.push_back(st);
+                bool is_new = std::find(status_new.begin(), status_new.end(), st) != status_new.end();
+                auto eit = ST_EFFECT.find(st);
+                desc_r += "\n　▸ 寵物" + std::string(is_new ? "得到" : "又遇到") + "「**" + st + "**」"
+                        + (eit != ST_EFFECT.end() ? "（" + eit->second + "）" : "")
+                        + (is_new ? "" : "，原本就有，不會重複疊加");
+            }
+        }
+        if (compass_blocks > 0)
+            desc_r += "\n🧭 荊棘羅盤擋下了 " + std::to_string(compass_blocks) + " 次負面效果！";
         if (homesick_triggered)
             desc_r += "\n🏠 寵物在外面想家了，得了「**思鄉病**」，在治好之前無法再帶牠去探險！";
         desc_r += "\n\n-# 👤 " + user_tag_r;
@@ -1986,6 +2030,6 @@ static void handle_adv_button(const dpp::button_click_t& ev) {
             .set_label("🏠 大廳").set_id("lobby_main_" + uid_s).set_style(dpp::cos_secondary));
         dpp::message msg; msg.set_flags(dpp::m_using_components_v2);
         msg.add_component_v2(ct_r); msg.add_component_v2(row);
-        ev.reply(dpp::ir_update_message, msg); return;
+        ev.reply(dpp::ir_update_message, cm(msg)); return;
     }
 }

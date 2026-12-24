@@ -19,25 +19,25 @@ void handle_raid_button(const dpp::button_click_t& ev)
         dpp::snowflake bu(std::stoull(cid.substr(10)));
         if (uid != bu) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)));
             return;
         }
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto pit = pet_data.find(uid);
-          if (pit == pet_data.end() || pit->second.stage == 0) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 需要已孵化的寵物才能組隊遠征！").set_flags(dpp::m_ephemeral)); return; } }
-        ev.reply(dpp::ir_update_message, make_raid_boss_select_msg(uid, dn, av));
+          if (pit == pet_data.end() || pit->second.stage == 0) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 需要已孵化的寵物才能組隊遠征！").set_flags(dpp::m_ephemeral))); return; } }
+        ev.reply(dpp::ir_update_message, cm(make_raid_boss_select_msg(uid, dn, av)));
         return;
     }
 
     // ── hunt_boss_latus_p_{uid}: practice Rathalos ──────────────────────────
     if (cid.rfind("hunt_boss_latus_p_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(18)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         dpp::snowflake ch = ev.command.channel_id;
         RaidRoom new_room;
         { std::lock_guard<std::mutex> lk(data_mutex);
-          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral)); return; }
-          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral))); return; }
+          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral))); return; }
           new_room.channel_id = ch; new_room.host_uid = uid;
           new_room.boss_key = "latus"; new_room.practice_mode = true;
           new_room.created_at = time(nullptr);
@@ -46,8 +46,8 @@ void handle_raid_button(const dpp::button_click_t& ev)
           raid_rooms[ch] = new_room;
         }
         dpp::message rmsg = make_raid_room_msg(new_room); rmsg.channel_id = ch;
-        ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ **拉圖斯**練習房間已開啟！").set_flags(dpp::m_ephemeral));
-        g_bot->message_create(rmsg, [ch](const dpp::confirmation_callback_t& cb){
+        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ **拉圖斯**練習房間已開啟！").set_flags(dpp::m_ephemeral)));
+        g_bot->message_create(cm(rmsg), [ch](const dpp::confirmation_callback_t& cb){
             if (cb.is_error()) return;
             auto mid = std::get<dpp::message>(cb.value).id;
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -57,7 +57,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_rooms.find(ch); if (it == raid_rooms.end()) return;
             auto mid = it->second.msg_id; raid_rooms.erase(it);
-            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(m); }
+            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(cm(m)); }
             g_bot->stop_timer(t);
           }, 600);
           std::lock_guard<std::mutex> lk(data_mutex);
@@ -69,12 +69,12 @@ void handle_raid_button(const dpp::button_click_t& ev)
     // ── hunt_boss_dark_p_{uid}: open room for DarkDragon (practice) ──────────
     if (cid.rfind("hunt_boss_dark_p_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(17)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         dpp::snowflake ch = ev.command.channel_id;
         RaidRoom new_room;
         { std::lock_guard<std::mutex> lk(data_mutex);
-          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral)); return; }
-          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral))); return; }
+          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral))); return; }
           new_room.channel_id = ch; new_room.host_uid = uid;
           new_room.boss_key = "dark_dragon"; new_room.practice_mode = true;
           new_room.created_at = time(nullptr);
@@ -83,8 +83,8 @@ void handle_raid_button(const dpp::button_click_t& ev)
           raid_rooms[ch] = new_room;
         }
         dpp::message rmsg = make_raid_room_msg(new_room); rmsg.channel_id = ch;
-        ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ **暗黑龍王**練習房間已開啟！").set_flags(dpp::m_ephemeral));
-        g_bot->message_create(rmsg, [ch](const dpp::confirmation_callback_t& cb){
+        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ **暗黑龍王**練習房間已開啟！").set_flags(dpp::m_ephemeral)));
+        g_bot->message_create(cm(rmsg), [ch](const dpp::confirmation_callback_t& cb){
             if (cb.is_error()) return;
             auto mid = std::get<dpp::message>(cb.value).id;
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -94,7 +94,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_rooms.find(ch); if (it == raid_rooms.end()) return;
             auto mid = it->second.msg_id; raid_rooms.erase(it);
-            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(m); }
+            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(cm(m)); }
             g_bot->stop_timer(t);
           }, 600);
           std::lock_guard<std::mutex> lk(data_mutex);
@@ -106,12 +106,12 @@ void handle_raid_button(const dpp::button_click_t& ev)
     // ── hunt_boss_latus_{uid}: open raid room for Rathalos ───────────────────
     if (cid.rfind("hunt_boss_latus_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(16)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         dpp::snowflake ch = ev.command.channel_id;
         RaidRoom new_room;
         { std::lock_guard<std::mutex> lk(data_mutex);
-          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral)); return; }
-          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral))); return; }
+          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral))); return; }
           new_room.channel_id = ch; new_room.host_uid = uid;
           new_room.boss_key = "latus"; new_room.created_at = time(nullptr);
           new_room.member_uids.push_back(uid);
@@ -119,8 +119,8 @@ void handle_raid_button(const dpp::button_click_t& ev)
           raid_rooms[ch] = new_room;
         }
         dpp::message rmsg = make_raid_room_msg(new_room); rmsg.channel_id = ch;
-        ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ **拉圖斯**組隊房間已開啟！").set_flags(dpp::m_ephemeral));
-        g_bot->message_create(rmsg, [ch](const dpp::confirmation_callback_t& cb){
+        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ **拉圖斯**組隊房間已開啟！").set_flags(dpp::m_ephemeral)));
+        g_bot->message_create(cm(rmsg), [ch](const dpp::confirmation_callback_t& cb){
             if (cb.is_error()) return;
             auto mid = std::get<dpp::message>(cb.value).id;
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -130,7 +130,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_rooms.find(ch); if (it == raid_rooms.end()) return;
             auto mid = it->second.msg_id; raid_rooms.erase(it);
-            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(m); }
+            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(cm(m)); }
             g_bot->stop_timer(t);
           }, 600);
           std::lock_guard<std::mutex> lk(data_mutex);
@@ -142,12 +142,12 @@ void handle_raid_button(const dpp::button_click_t& ev)
     // ── hunt_boss_dark_{uid}: open room for DarkDragon (normal) ─────────────
     if (cid.rfind("hunt_boss_dark_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(15)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         dpp::snowflake ch = ev.command.channel_id;
         RaidRoom new_room;
         { std::lock_guard<std::mutex> lk(data_mutex);
-          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral)); return; }
-          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+          if (raid_games.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有進行中的組隊戰鬥！").set_flags(dpp::m_ephemeral))); return; }
+          if (raid_rooms.count(ch)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 此頻道已有等待中的組隊房間！").set_flags(dpp::m_ephemeral))); return; }
           new_room.channel_id = ch; new_room.host_uid = uid;
           new_room.boss_key = "dark_dragon"; new_room.created_at = time(nullptr);
           new_room.member_uids.push_back(uid);
@@ -155,8 +155,8 @@ void handle_raid_button(const dpp::button_click_t& ev)
           raid_rooms[ch] = new_room;
         }
         dpp::message rmsg = make_raid_room_msg(new_room); rmsg.channel_id = ch;
-        ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ **暗黑龍王**組隊房間已開啟！").set_flags(dpp::m_ephemeral));
-        g_bot->message_create(rmsg, [ch](const dpp::confirmation_callback_t& cb){
+        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ **暗黑龍王**組隊房間已開啟！").set_flags(dpp::m_ephemeral)));
+        g_bot->message_create(cm(rmsg), [ch](const dpp::confirmation_callback_t& cb){
             if (cb.is_error()) return;
             auto mid = std::get<dpp::message>(cb.value).id;
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -166,7 +166,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_rooms.find(ch); if (it == raid_rooms.end()) return;
             auto mid = it->second.msg_id; raid_rooms.erase(it);
-            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(m); }
+            if (mid) { dpp::message m; m.id = mid; m.channel_id = ch; m.set_content("⌛ 組隊房間因逾時（10 分鐘）自動解散。"); g_bot->message_edit(cm(m)); }
             g_bot->stop_timer(t);
           }, 600);
           std::lock_guard<std::mutex> lk(data_mutex);
@@ -180,16 +180,16 @@ void handle_raid_button(const dpp::button_click_t& ev)
         dpp::snowflake ch(std::stoull(cid.substr(11)));
         std::lock_guard<std::mutex> lk(data_mutex);
         auto it = raid_rooms.find(ch);
-        if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+        if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral))); return; }
         auto& room = it->second;
         if (room.msg_id == 0) room.msg_id = ev.command.message_id;
-        if (room.member_uids.size() >= 4) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 房間已滿（4 人）！").set_flags(dpp::m_ephemeral)); return; }
-        for (auto& m : room.member_uids) if (m == uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你已在房間內！").set_flags(dpp::m_ephemeral)); return; }
+        if (room.member_uids.size() >= 4) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 房間已滿（4 人）！").set_flags(dpp::m_ephemeral))); return; }
+        for (auto& m : room.member_uids) if (m == uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你已在房間內！").set_flags(dpp::m_ephemeral))); return; }
         { auto pit = pet_data.find(uid);
-          if (pit == pet_data.end() || pit->second.stage == 0) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 需要已孵化的寵物才能加入組隊！").set_flags(dpp::m_ephemeral)); return; } }
+          if (pit == pet_data.end() || pit->second.stage == 0) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 需要已孵化的寵物才能加入組隊！").set_flags(dpp::m_ephemeral))); return; } }
         room.member_uids.push_back(uid);
         room.member_names[uid] = dn; room.member_avatars[uid] = av;
-        ev.reply(dpp::ir_update_message, make_raid_room_msg(room));
+        ev.reply(dpp::ir_update_message, cm(make_raid_room_msg(room)));
         return;
     }
 
@@ -202,10 +202,10 @@ void handle_raid_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_rooms.find(ch);
-            if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral))); return; }
             auto& room = it->second;
             auto mit = std::find(room.member_uids.begin(), room.member_uids.end(), uid);
-            if (mit == room.member_uids.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在這個房間裡！").set_flags(dpp::m_ephemeral)); return; }
+            if (mit == room.member_uids.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在這個房間裡！").set_flags(dpp::m_ephemeral))); return; }
             if (uid == room.host_uid) {
                 tid = room.timer_id;
                 raid_rooms.erase(it);
@@ -219,9 +219,9 @@ void handle_raid_button(const dpp::button_click_t& ev)
         }
         if (dissolved) {
             if (tid) g_bot->stop_timer(tid);
-            ev.reply(dpp::ir_update_message, dpp::message("🗑️ 開房者 **" + dn + "** 離開，組隊房間已解散。"));
+            ev.reply(dpp::ir_update_message, cm(dpp::message("🗑️ 開房者 **" + dn + "** 離開，組隊房間已解散。")));
         } else {
-            ev.reply(dpp::ir_update_message, upd);
+            ev.reply(dpp::ir_update_message, cm(upd));
         }
         return;
     }
@@ -233,14 +233,14 @@ void handle_raid_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_rooms.find(ch);
-            if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral)); return; }
-            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以解散！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral))); return; }
+            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開房者可以解散！").set_flags(dpp::m_ephemeral))); return; }
             tid = it->second.timer_id;
             raid_rooms.erase(it);
         }
         // 停掉房間的 10 分鐘逾時計時器，不然之後同頻道開新房間會被這個殘留的計時器誤殺
         if (tid) g_bot->stop_timer(tid);
-        ev.reply(dpp::ir_update_message, dpp::message("🗑️ **" + dn + "** 解散了組隊房間。"));
+        ev.reply(dpp::ir_update_message, cm(dpp::message("🗑️ **" + dn + "** 解散了組隊房間。")));
         return;
     }
 
@@ -251,10 +251,10 @@ void handle_raid_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_rooms.find(ch);
-            if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == raid_rooms.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral))); return; }
             room = it->second;
-            if (uid != room.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以開始戰鬥！").set_flags(dpp::m_ephemeral)); return; }
-            if ((int)room.member_uids.size() < 2) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 需要至少 2 名成員才可開始！").set_flags(dpp::m_ephemeral)); return; }
+            if (uid != room.host_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開房者可以開始戰鬥！").set_flags(dpp::m_ephemeral))); return; }
+            if ((int)room.member_uids.size() < 2) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 需要至少 2 名成員才可開始！").set_flags(dpp::m_ephemeral))); return; }
             if (!room.practice_mode) {
                 for (auto& muid : room.member_uids) {
                     int cnt = 0;
@@ -263,7 +263,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
                         cnt = iit->second.at("weekly_hunt_scroll");
                     if (cnt <= 0) {
                         std::string nm = room.member_names.count(muid) ? room.member_names.at(muid) : "某成員";
-                        ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ **" + nm + "** 沒有每週怪物狩獵卷，無法開始！").set_flags(dpp::m_ephemeral));
+                        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ **" + nm + "** 沒有每週怪物狩獵卷，無法開始！").set_flags(dpp::m_ephemeral)));
                         return;
                     }
                 }
@@ -310,7 +310,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
         g.practice_mode = room.practice_mode;
         { std::lock_guard<std::mutex> lk(data_mutex); raid_games[ch] = g; }
         dpp::message gmsg = make_raid_combat_msg(g);
-        ev.reply(dpp::ir_update_message, gmsg);
+        ev.reply(dpp::ir_update_message, cm(gmsg));
         { std::lock_guard<std::mutex> lk(data_mutex); if (raid_games.count(ch)) raid_games[ch].msg_id = ev.command.message_id; }
         dpp::timer raid_tid = g_bot->start_timer([ch](dpp::timer t){
             dpp::snowflake mid = 0; std::string boss_name;
@@ -338,8 +338,8 @@ void handle_raid_button(const dpp::button_click_t& ev)
             if (mid) {
                 dpp::embed e; e.set_title("⌛ 討伐失敗").set_color(0x808080).set_description("戰鬥逾時（20 分鐘），討伐失敗，無獎勵。");
                 dpp::message edit_m; edit_m.id = mid; edit_m.channel_id = ch; edit_m.add_embed(e);
-                g_bot->message_edit(edit_m);
-                g_bot->message_create(dpp::message(ch, "⌛ **討伐逾時！** 20 分鐘內未能擊敗 **" + boss_name + "**，討伐失敗，本次無獎勵。"));
+                g_bot->message_edit(cm(edit_m));
+                g_bot->message_create(cm(dpp::message(ch, "⌛ **討伐逾時！** 20 分鐘內未能擊敗 **" + boss_name + "**，討伐失敗，本次無獎勵。")));
             }
             g_bot->stop_timer(t);
         }, 1200);
@@ -353,11 +353,11 @@ void handle_raid_button(const dpp::button_click_t& ev)
         dpp::message new_msg; dpp::snowflake old_mid = 0;
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = raid_games.find(game_ch);
-          if (it == raid_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
+          if (it == raid_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral))); return; }
           new_msg = make_raid_combat_msg(it->second); old_mid = it->second.msg_id;
         }
         new_msg.channel_id = game_ch;
-        ev.reply(dpp::ir_channel_message_with_source, new_msg,
+        ev.reply(dpp::ir_channel_message_with_source, cm(new_msg),
             [game_ch, old_mid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     dpp::snowflake new_mid = std::get<dpp::message>(cb.value).id;
@@ -368,7 +368,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 if (old_mid) {
                     dpp::message old_edit; old_edit.id = old_mid; old_edit.channel_id = game_ch;
                     old_edit.set_content("↩️ 已刷新，請看新訊息。");
-                    g_bot->message_edit(old_edit);
+                    g_bot->message_edit(cm(old_edit));
                 }
             });
         return;
@@ -382,8 +382,8 @@ void handle_raid_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_games.find(ch);
-            if (it == raid_games.end()) { ev.reply(dpp::ir_update_message, dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
-            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == raid_games.end()) { ev.reply(dpp::ir_update_message, cm(dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral))); return; }
+            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral))); return; }
             if (it->second.timer_id) g_bot->stop_timer(it->second.timer_id);
             mid = it->second.msg_id; boss_name = it->second.boss_name; practice = it->second.practice_mode;
             for (auto& p : it->second.players) player_uids.push_back(p.uid);
@@ -404,14 +404,14 @@ void handle_raid_button(const dpp::button_click_t& ev)
         if (mid) {
             dpp::embed e; e.set_title("🏳️ 放棄討伐").set_color(0x808080).set_description("房長放棄了這場討伐，討伐失敗，無獎勵。");
             dpp::message edit_m; edit_m.id = mid; edit_m.channel_id = ch; edit_m.add_embed(e);
-            g_bot->message_edit(edit_m);
+            g_bot->message_edit(cm(edit_m));
         }
-        g_bot->message_create(dpp::message(ch, "🏳️ **" + dn + "** 放棄了討伐 **" + boss_name + "**，討伐失敗。"));
-        ev.reply(dpp::ir_update_message, dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral));
+        g_bot->message_create(cm(dpp::message(ch, "🏳️ **" + dn + "** 放棄了討伐 **" + boss_name + "**，討伐失敗。")));
+        ev.reply(dpp::ir_update_message, cm(dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral)));
         return;
     }
     if (cid.rfind("raid_quit_cancel_", 0) == 0) {
-        ev.reply(dpp::ir_update_message, dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral));
+        ev.reply(dpp::ir_update_message, cm(dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral)));
         return;
     }
 
@@ -421,10 +421,10 @@ void handle_raid_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_games.find(ch);
-            if (it == raid_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
-            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == raid_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral))); return; }
+            if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral))); return; }
         }
-        ev.reply(dpp::ir_channel_message_with_source, make_raid_quit_confirm_msg(ch));
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_raid_quit_confirm_msg(ch)));
         return;
     }
 
@@ -437,7 +437,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
         size_t s2 = rest2.find('_'); if (s2 == std::string::npos) return;
         dpp::snowflake src_uid(std::stoull(rest2.substr(0, s2)));
         int tidx = std::stoi(rest2.substr(s2+1));
-        if (uid != src_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的戰吼！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != src_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的戰吼！").set_flags(dpp::m_ephemeral))); return; }
         bool cryt_over = false; RaidGame cryt_snap;
         std::vector<std::pair<std::string,std::string>> reward_lines; dpp::message cryt_combat;
         { std::lock_guard<std::mutex> lk(data_mutex);
@@ -472,9 +472,9 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 }
                 save_pet_data();
             }
-            ev.reply(dpp::ir_update_message, make_raid_end_msg(cryt_snap, reward_lines)); return;
+            ev.reply(dpp::ir_update_message, cm(make_raid_end_msg(cryt_snap, reward_lines))); return;
         }
-        ev.reply(dpp::ir_update_message, cryt_combat); return;
+        ev.reply(dpp::ir_update_message, cm(cryt_combat)); return;
     }
 
     // ── Raid combat attack helper ─────────────────────────────────────────────
@@ -498,7 +498,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
         else                      { pfx = "raid_atk_";    plen = 9;  }
         dpp::snowflake ch, actor;
         if (!parse_raid_btn(pfx, plen, ch, actor)) return;
-        if (uid != actor) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != actor) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral))); return; }
         bool game_over = false, victory = false;
         RaidGame g_snap;
         std::vector<std::pair<std::string,std::string>> reward_lines;
@@ -506,14 +506,14 @@ void handle_raid_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = raid_games.find(ch);
-            if (it == raid_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 戰鬥不存在！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == raid_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 戰鬥不存在！").set_flags(dpp::m_ephemeral))); return; }
             auto& g = it->second;
-            if (g.game_over) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
+            if (g.game_over) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 戰鬥已結束！").set_flags(dpp::m_ephemeral))); return; }
             if (g.boss_turn || g.current_player < 0 || g.players[g.current_player].uid != uid) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral)); return;
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral))); return;
             }
-            if (g.cry_pending_uid != 0) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 請先選擇戰吼目標！").set_flags(dpp::m_ephemeral)); return; }
-            if (is_cry) { g.log_line = ""; g.cry_pending_uid = uid; ev.reply(dpp::ir_update_message, make_raid_combat_msg(g)); return; }
+            if (g.cry_pending_uid != 0) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 請先選擇戰吼目標！").set_flags(dpp::m_ephemeral))); return; }
+            if (is_cry) { g.log_line = ""; g.cry_pending_uid = uid; ev.reply(dpp::ir_update_message, cm(make_raid_combat_msg(g))); return; }
             std::string heal_log = raid_athena_heal(g);
             std::string log;
             if (is_block) {
@@ -521,7 +521,7 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 g.block_is_true = (g.players[g.current_player].orb_key == "EQ_K_BEAR_TRUE");
                 log = "🛡️ **" + g.players[g.current_player].display_name + "** 進入防禦姿態！";
             } else if (is_heal) {
-                if (g.lifegoddess_used_by.count(uid)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你這場已使用過生命女神的祝福！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.lifegoddess_used_by.count(uid)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你這場已使用過生命女神的祝福！").set_flags(dpp::m_ephemeral))); return; }
                 g.lifegoddess_used_by.insert(uid);
                 double heal_pct = (g.players[g.current_player].orb_key == "EQ_K_LIFEGODDESS_TRUE") ? 0.25 : 0.2;
                 std::string healed;
@@ -567,9 +567,9 @@ void handle_raid_button(const dpp::button_click_t& ev)
                 }
                 save_pet_data();
             }
-            ev.reply(dpp::ir_update_message, make_raid_end_msg(g_snap, reward_lines));
+            ev.reply(dpp::ir_update_message, cm(make_raid_end_msg(g_snap, reward_lines)));
         } else {
-            ev.reply(dpp::ir_update_message, combat_msg_out);
+            ev.reply(dpp::ir_update_message, cm(combat_msg_out));
         }
     };
 

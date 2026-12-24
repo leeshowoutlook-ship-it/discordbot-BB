@@ -175,9 +175,9 @@ static void end_red_packet(dpp::cluster& bot, uint64_t rid) {
     if (r.msg_id) {
         dpp::message m = make_red_packet_msg(r, true);
         m.id = r.msg_id; m.channel_id = r.channel_id;
-        bot.message_edit(m);
+        bot.message_edit(cm(m));
     } else {
-        bot.message_create(make_red_packet_msg(r, true));
+        bot.message_create(cm(make_red_packet_msg(r, true)));
     }
 }
 

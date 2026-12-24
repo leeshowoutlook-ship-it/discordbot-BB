@@ -45,10 +45,10 @@ void handle_dd_button(const dpp::button_click_t& ev)
             }
         }
         // reply（網路呼叫）全部移到鎖外，避免持有 data_mutex 期間卡住其他人的操作
-        if (check == 1) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral)); return; }
-        if (check == 2) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以開始戰鬥！").set_flags(dpp::m_ephemeral)); return; }
-        if (check == 3) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 需要至少 2 名成員才可開始！").set_flags(dpp::m_ephemeral)); return; }
-        if (check == 4) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ **" + missing_name + "** 沒有每週怪物狩獵卷，無法開始！").set_flags(dpp::m_ephemeral)); return; }
+        if (check == 1) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到組隊房間！").set_flags(dpp::m_ephemeral))); return; }
+        if (check == 2) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開房者可以開始戰鬥！").set_flags(dpp::m_ephemeral))); return; }
+        if (check == 3) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 需要至少 2 名成員才可開始！").set_flags(dpp::m_ephemeral))); return; }
+        if (check == 4) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ **" + missing_name + "** 沒有每週怪物狩獵卷，無法開始！").set_flags(dpp::m_ephemeral))); return; }
         // 停掉房間的 10 分鐘逾時計時器，不然之後同頻道開新房間會被這個殘留的計時器誤殺
         if (room.timer_id) g_bot->stop_timer(room.timer_id);
 
@@ -88,13 +88,13 @@ void handle_dd_button(const dpp::button_click_t& ev)
         dg.practice_mode = room.practice_mode;
         { std::lock_guard<std::mutex> lk(data_mutex); dd_games[rch] = dg; }
         auto ddmsg = make_dd_combat_msg(dg); ddmsg.channel_id = rch;
-        g_bot->message_create(ddmsg, [rch](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(ddmsg), [rch](const dpp::confirmation_callback_t& cb) {
             if (cb.is_error()) return;
             auto mid = std::get<dpp::message>(cb.value).id;
             std::lock_guard<std::mutex> lk(data_mutex);
             if (dd_games.count(rch)) dd_games[rch].msg_id = mid;
         });
-        ev.reply(dpp::ir_update_message, dpp::message("⚔️ **暗黑龍王**挑戰已開始！"));
+        ev.reply(dpp::ir_update_message, cm(dpp::message("⚔️ **暗黑龍王**挑戰已開始！")));
         dpp::timer dd_tid = g_bot->start_timer([rch](dpp::timer t) {
             std::vector<dpp::snowflake> player_uids; bool is_practice = false;
             { std::lock_guard<std::mutex> lk(data_mutex);
@@ -118,7 +118,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
             g_bot->stop_timer(t);
             dpp::message tm; tm.channel_id = rch;
             tm.set_content("⏱️ **暗黑龍王挑戰** 已超時，遠征失敗！");
-            g_bot->message_create(tm);
+            g_bot->message_create(cm(tm));
         }, 1800);
         { std::lock_guard<std::mutex> lk(data_mutex);
           if (dd_games.count(rch)) dd_games[rch].timer_id = dd_tid;
@@ -135,7 +135,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
             if (!dg.game_over) return false;
             g_bot->stop_timer(dg.timer_id);
             // 先 ack，避免 Discord 3 秒 timeout（save_chips/save_inventory 爭 io_mutex 可能耗時）
-            ev.reply(dpp::ir_deferred_update_message, dpp::message());
+            ev.reply(dpp::ir_deferred_update_message, cm(dpp::message()));
             if (dg.victory) {
                 std::vector<std::pair<std::string,std::string>> rewards;
                 if (!dg.practice_mode) {
@@ -151,7 +151,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                     dd_need_reward_save = true; // 鎖釋放後由 caller 呼叫 save_chips/save_inventory
                 }
                 auto emsg = make_dd_end_msg(dg, rewards);
-                dd_games.erase(ch); ev.edit_original_response(emsg); return true;
+                dd_games.erase(ch); ev.edit_original_response(cm(emsg)); return true;
             }
             if (!dg.practice_mode) {
                 for (auto& p : dg.players) {
@@ -162,7 +162,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 dd_need_pet_save = true; // 鎖釋放後由 caller save
             }
             auto emsg = make_dd_end_msg(dg, {});
-            dd_games.erase(ch); ev.edit_original_response(emsg); return true;
+            dd_games.erase(ch); ev.edit_original_response(cm(emsg)); return true;
         };
 
         if (cid.rfind("dd_refresh_", 0) == 0) {
@@ -174,13 +174,13 @@ void handle_dd_button(const dpp::button_click_t& ev)
             }
             if (!found) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這場戰鬥已經結束了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這場戰鬥已經結束了！").set_flags(dpp::m_ephemeral))); return;
             }
             // 不是原地編輯：刪掉舊訊息，在頻道底部重新發一則新的戰鬥狀態，避免被洗上去看不到
-            ev.reply(dpp::ir_deferred_update_message, dpp::message());
+            ev.reply(dpp::ir_deferred_update_message, cm(dpp::message()));
             g_bot->message_delete(ev.command.message_id, ev.command.channel_id);
             auto newmsg = make_dd_combat_msg(g); newmsg.channel_id = dch;
-            g_bot->message_create(newmsg, [dch](const dpp::confirmation_callback_t& cb) {
+            g_bot->message_create(cm(newmsg), [dch](const dpp::confirmation_callback_t& cb) {
                 if (cb.is_error()) return;
                 auto mid = std::get<dpp::message>(cb.value).id;
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -197,8 +197,8 @@ void handle_dd_button(const dpp::button_click_t& ev)
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = dd_games.find(dch);
-                if (it == dd_games.end()) { ev.reply(dpp::ir_update_message, dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
-                if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral)); return; }
+                if (it == dd_games.end()) { ev.reply(dpp::ir_update_message, cm(dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral))); return; }
+                if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral))); return; }
                 if (it->second.timer_id) g_bot->stop_timer(it->second.timer_id);
                 mid = it->second.msg_id; practice = it->second.practice_mode;
                 for (auto& p : it->second.players) player_uids.push_back(p.uid);
@@ -219,14 +219,14 @@ void handle_dd_button(const dpp::button_click_t& ev)
             if (mid) {
                 dpp::message edit_m; edit_m.id = mid; edit_m.channel_id = dch;
                 edit_m.set_content("🏳️ 房長放棄了**暗黑龍王**討伐，討伐失敗，無獎勵。");
-                g_bot->message_edit(edit_m);
+                g_bot->message_edit(cm(edit_m));
             }
-            g_bot->message_create(dpp::message(dch, "🏳️ **" + dn + "** 放棄了**暗黑龍王**討伐，討伐失敗。"));
-            ev.reply(dpp::ir_update_message, dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral));
+            g_bot->message_create(cm(dpp::message(dch, "🏳️ **" + dn + "** 放棄了**暗黑龍王**討伐，討伐失敗。")));
+            ev.reply(dpp::ir_update_message, cm(dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral)));
             return;
         }
         if (cid.rfind("dd_quit_cancel_", 0) == 0) {
-            ev.reply(dpp::ir_update_message, dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_update_message, cm(dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral)));
             return;
         }
         // ── dd_quit_{ch}：房長請求放棄討伐 → 顯示確認視窗 ─────────────────────────
@@ -235,35 +235,35 @@ void handle_dd_button(const dpp::button_click_t& ev)
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = dd_games.find(dch);
-                if (it == dd_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral)); return; }
-                if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral)); return; }
+                if (it == dd_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 戰鬥已結束！").set_flags(dpp::m_ephemeral))); return; }
+                if (uid != it->second.host_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開房者可以放棄討伐！").set_flags(dpp::m_ephemeral))); return; }
             }
-            ev.reply(dpp::ir_channel_message_with_source, make_dd_quit_confirm_msg(dch));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_dd_quit_confirm_msg(dch)));
             return;
         }
 
         if (cid.rfind("dd_target_", 0) == 0) {
             std::string rest = cid.substr(10); size_t us = rest.rfind('_'); if (us == std::string::npos) return;
             dpp::snowflake bu(std::stoull(rest.substr(0, us))); int head_idx = std::stoi(rest.substr(us+1));
-            if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral)); return; }
+            if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral))); return; }
             std::lock_guard<std::mutex> lk(data_mutex);
             auto git = dd_games.find(ch); if (git == dd_games.end()) return;
             auto& dg = git->second;
             if (dg.game_over || dg.boss_turn || dg.players[dg.current_player].uid != uid) return;
             if (head_idx < 0 || head_idx >= 3 || !dg.heads[head_idx].alive) return;
             dg.selected_head = head_idx;
-            ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg)); return;
+            ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg))); return;
         }
         if (cid.rfind("dd_back_", 0) == 0) {
             dpp::snowflake bu(std::stoull(cid.substr(8))); if (uid != bu) return;
             std::lock_guard<std::mutex> lk(data_mutex);
             auto git = dd_games.find(ch); if (git == dd_games.end()) return;
             git->second.selected_head = -1;
-            ev.reply(dpp::ir_update_message, make_dd_combat_msg(git->second)); return;
+            ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(git->second))); return;
         }
         if (cid.rfind("dd_atk_", 0) == 0 || cid.rfind("dd_gamble_", 0) == 0 || cid.rfind("dd_pow_", 0) == 0) {
             std::string pfx = (cid.rfind("dd_atk_",0)==0) ? "dd_atk_" : (cid.rfind("dd_gamble_",0)==0) ? "dd_gamble_" : "dd_pow_";
-            dpp::snowflake bu(std::stoull(cid.substr(pfx.size()))); if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral)); return; }
+            dpp::snowflake bu(std::stoull(cid.substr(pfx.size()))); if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 不是你的回合！").set_flags(dpp::m_ephemeral))); return; }
             int atype = (pfx == "dd_atk_") ? 0 : (pfx == "dd_gamble_") ? 1 : 2;
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -274,7 +274,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 if (!dd_try_end(dg, false)) {
                     dd_finish_turn(dg);
                     if (!dd_try_end(dg, false))
-                        ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg));
+                        ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg)));
                 }
             }
             if (dd_need_pet_save) save_pet_data();
@@ -293,7 +293,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 dg.log_line = "🛡️ **" + dg.players[dg.current_player].display_name + "** 進入防禦姿態！";
                 dd_finish_turn(dg);
                 if (!dd_try_end(dg, false))
-                    ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg));
+                    ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg)));
             }
             if (dd_need_pet_save) save_pet_data();
             if (dd_need_reward_save) { save_chips(); save_inventory(); }
@@ -306,7 +306,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 auto git = dd_games.find(ch); if (git == dd_games.end()) return;
                 auto& dg = git->second;
                 if (dg.game_over || dg.boss_turn || dg.players[dg.current_player].uid != uid) return;
-                if (dg.lifegoddess_used_by.count(uid)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你這場已使用過生命女神的祝福！").set_flags(dpp::m_ephemeral)); return; }
+                if (dg.lifegoddess_used_by.count(uid)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你這場已使用過生命女神的祝福！").set_flags(dpp::m_ephemeral))); return; }
                 dg.lifegoddess_used_by.insert(uid); dg.selected_head = -1;
                 double heal_pct = (dg.players[dg.current_player].orb_key == "EQ_K_LIFEGODDESS_TRUE") ? 0.25 : 0.2;
                 std::string healed;
@@ -323,7 +323,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 dg.log_line += healed.empty() ? "\n  → 全體HP已滿，未回復。" : ("\n  → " + healed + " 恢復 HP！");
                 dd_finish_turn(dg);
                 if (!dd_try_end(dg, false))
-                    ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg));
+                    ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg)));
             }
             if (dd_need_pet_save) save_pet_data();
             if (dd_need_reward_save) { save_chips(); save_inventory(); }
@@ -336,13 +336,13 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 auto git = dd_games.find(ch); if (git == dd_games.end()) return;
                 auto& dg = git->second;
                 if (dg.game_over || dg.boss_turn || dg.players[dg.current_player].uid != uid) return;
-                if (dg.atk_triple) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 祭壇已毀滅！").set_flags(dpp::m_ephemeral)); return; }
+                if (dg.atk_triple) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 祭壇已毀滅！").set_flags(dpp::m_ephemeral))); return; }
                 auto& cp = dg.players[dg.current_player];
                 cp.at_altar = true; dg.selected_head = -1;
                 dg.log_line = "🏛️ **" + cp.display_name + "** 移動至祭壇。";
                 dd_finish_turn(dg);
                 if (!dd_try_end(dg, false))
-                    ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg));
+                    ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg)));
             }
             if (dd_need_pet_save) save_pet_data();
             if (dd_need_reward_save) { save_chips(); save_inventory(); }
@@ -359,7 +359,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 cp.at_altar = false; dg.log_line = "🏊 **" + cp.display_name + "** 回到龍池。";
                 dd_finish_turn(dg);
                 if (!dd_try_end(dg, false))
-                    ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg));
+                    ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg)));
             }
             if (dd_need_pet_save) save_pet_data();
             if (dd_need_reward_save) { save_chips(); save_inventory(); }
@@ -382,7 +382,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 }
                 dd_finish_turn(dg);
                 if (!dd_try_end(dg, false))
-                    ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg));
+                    ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg)));
             }
             if (dd_need_pet_save) save_pet_data();
             if (dd_need_reward_save) { save_chips(); save_inventory(); }
@@ -423,7 +423,7 @@ void handle_dd_button(const dpp::button_click_t& ev)
                 }
                 dd_finish_turn(dg);
                 if (!dd_try_end(dg, false))
-                    ev.reply(dpp::ir_update_message, make_dd_combat_msg(dg));
+                    ev.reply(dpp::ir_update_message, cm(make_dd_combat_msg(dg)));
             }
             if (dd_need_pet_save) save_pet_data();
             if (dd_need_reward_save) { save_chips(); save_inventory(); }

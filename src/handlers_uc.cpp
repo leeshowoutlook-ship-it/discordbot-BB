@@ -32,12 +32,12 @@ void handle_uc_message(const dpp::message_create_t& ev, const std::string& conte
     }
     if (already) {
         dpp::message m; m.set_content("❌ 此頻道已有進行中的誰是臥底遊戲！");
-        m.channel_id = ch; g_bot->message_create(m); return;
+        m.channel_id = ch; g_bot->message_create(cm(m)); return;
     }
     dpp::message m;
     { std::lock_guard<std::mutex> lk(data_mutex); m = uc_lobby_msg(uc_games[gid]); }
     m.channel_id = ch;
-    g_bot->message_create(m, [gid](const dpp::confirmation_callback_t& cb) {
+    g_bot->message_create(cm(m), [gid](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = uc_games.find(gid);
@@ -83,13 +83,13 @@ void handle_uc_button(const dpp::button_click_t& ev)
         }
         if (already) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 此頻道已有進行中的誰是臥底遊戲！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 此頻道已有進行中的誰是臥底遊戲！").set_flags(dpp::m_ephemeral)));
             return;
         }
         dpp::message lobby_m;
         { std::lock_guard<std::mutex> lk(data_mutex); lobby_m = uc_lobby_msg(uc_games[new_gid]); }
         lobby_m.channel_id = target_ch;
-        ev.reply(dpp::ir_channel_message_with_source, lobby_m, [new_gid](const dpp::confirmation_callback_t& cb) {
+        ev.reply(dpp::ir_channel_message_with_source, cm(lobby_m), [new_gid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = uc_games.find(new_gid);
@@ -124,9 +124,9 @@ void handle_uc_button(const dpp::button_click_t& ev)
                 }
             }
         }
-        if (ok) ev.reply(dpp::ir_update_message, new_msg);
+        if (ok) ev.reply(dpp::ir_update_message, cm(new_msg));
         else    ev.reply(dpp::ir_channel_message_with_source,
-                         dpp::message(err).set_flags(dpp::m_ephemeral));
+                         cm(dpp::message(err).set_flags(dpp::m_ephemeral)));
     }
     else if (cid.rfind("uc_leave_", 0) == 0) {
         uint64_t gid = std::stoull(cid.substr(9));
@@ -148,9 +148,9 @@ void handle_uc_button(const dpp::button_click_t& ev)
                 }
             }
         }
-        if (ok) ev.reply(dpp::ir_update_message, new_msg);
+        if (ok) ev.reply(dpp::ir_update_message, cm(new_msg));
         else    ev.reply(dpp::ir_channel_message_with_source,
-                         dpp::message(err).set_flags(dpp::m_ephemeral));
+                         cm(dpp::message(err).set_flags(dpp::m_ephemeral)));
     }
     else if (cid.rfind("uc_dissolve_", 0) == 0) {
         uint64_t gid = std::stoull(cid.substr(12));
@@ -167,9 +167,9 @@ void handle_uc_button(const dpp::button_click_t& ev)
         }
         if (ok) {
             dpp::embed e; e.set_title("🗑️ 誰是臥底 — 遊戲已解散").set_color(0x95A5A6);
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
         } else ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message(err).set_flags(dpp::m_ephemeral));
+                        cm(dpp::message(err).set_flags(dpp::m_ephemeral)));
     }
     else if (cid.rfind("uc_mode_", 0) == 0) {
         uint64_t gid = std::stoull(cid.substr(8));
@@ -185,9 +185,9 @@ void handle_uc_button(const dpp::button_click_t& ev)
                 new_msg = uc_lobby_msg(it->second); ok = true;
             }
         }
-        if (ok) ev.reply(dpp::ir_update_message, new_msg);
+        if (ok) ev.reply(dpp::ir_update_message, cm(new_msg));
         else    ev.reply(dpp::ir_channel_message_with_source,
-                         dpp::message(err).set_flags(dpp::m_ephemeral));
+                         cm(dpp::message(err).set_flags(dpp::m_ephemeral)));
     }
     else if (cid.rfind("uc_start_", 0) == 0) {
         uint64_t gid = std::stoull(cid.substr(9));
@@ -217,10 +217,10 @@ void handle_uc_button(const dpp::button_click_t& ev)
             }
         }
         if (ok) {
-            ev.reply(dpp::ir_update_message, started_msg);
+            ev.reply(dpp::ir_update_message, cm(started_msg));
             uc_begin_game(gid);
         } else ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message(err).set_flags(dpp::m_ephemeral));
+                        cm(dpp::message(err).set_flags(dpp::m_ephemeral)));
     }
     else if (cid.rfind("uc_spoke_", 0) == 0) {
         uint64_t gid = std::stoull(cid.substr(9));
@@ -231,12 +231,12 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto it = uc_games.find(gid);
             if (it == uc_games.end() || it->second.phase != UCPhase::DESCRIBING) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 不是發言時間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 不是發言時間！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& g = it->second;
             if (uid != g.host_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有主持人可以跳過！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 只有主持人可以跳過！").set_flags(dpp::m_ephemeral))); return;
             }
             g.speak_pos++;
             all_done = (g.speak_pos >= (int)g.speak_order.size());
@@ -244,15 +244,15 @@ void handle_uc_button(const dpp::button_click_t& ev)
             snap = g;
         }
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("⏭️ 已跳過！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("⏭️ 已跳過！").set_flags(dpp::m_ephemeral)));
         if (all_done) {
             g_bot->message_delete(snap.describe_msg_id, snap.channel_id);
             auto ans_msg = uc_all_answers_msg(snap);
             ans_msg.channel_id = snap.channel_id;
-            g_bot->message_create(ans_msg);
+            g_bot->message_create(cm(ans_msg));
             auto vmsg = uc_vote_msg(snap);
             vmsg.channel_id = snap.channel_id;
-            g_bot->message_create(vmsg, [gid](const dpp::confirmation_callback_t& cb) {
+            g_bot->message_create(cm(vmsg), [gid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     if (uc_games.count(gid))
@@ -263,7 +263,7 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto edit_msg = uc_describe_msg(snap);
             edit_msg.id = snap.describe_msg_id;
             edit_msg.channel_id = snap.channel_id;
-            g_bot->message_edit(edit_msg);
+            g_bot->message_edit(cm(edit_msg));
         }
     }
     else if (cid.rfind("uc_answer_", 0) == 0) {
@@ -273,14 +273,14 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto it = uc_games.find(gid);
             if (it == uc_games.end() || it->second.phase != UCPhase::DESCRIBING) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 不是發言時間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 不是發言時間！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& g = it->second;
             bool is_speaker = (g.speak_pos < (int)g.speak_order.size()
                                && g.speak_order[g.speak_pos] == uid);
             if (!is_speaker) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 還沒輪到你！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 還沒輪到你！").set_flags(dpp::m_ephemeral))); return;
             }
         }
         dpp::interaction_modal_response modal(
@@ -309,21 +309,21 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto it = uc_games.find(gid);
             if (it == uc_games.end() || it->second.phase != UCPhase::VOTING) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& g = it->second;
             auto* vp = uc_find(g, uid);
             if (!vp || !vp->alive) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你不在遊戲中或已淘汰！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你不在遊戲中或已淘汰！").set_flags(dpp::m_ephemeral))); return;
             }
             if (g.votes.count(uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 你已投過票了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 你已投過票了！").set_flags(dpp::m_ephemeral))); return;
             }
             if (uid == target) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 不能投自己！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 不能投自己！").set_flags(dpp::m_ephemeral))); return;
             }
             g.votes[uid] = target;
             int alive_cnt = 0, voted_cnt = 0;
@@ -331,7 +331,7 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto_resolve = (alive_cnt > 0 && voted_cnt == alive_cnt);
             new_vote = uc_vote_msg(g);
         }
-        ev.reply(dpp::ir_update_message, new_vote);
+        ev.reply(dpp::ir_update_message, cm(new_vote));
         if (auto_resolve) uc_resolve_vote(gid);
     }
     else if (cid.rfind("uc_vskip_", 0) == 0) {
@@ -342,17 +342,17 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto it = uc_games.find(gid);
             if (it == uc_games.end() || it->second.phase != UCPhase::VOTING) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& g = it->second;
             auto* vp = uc_find(g, uid);
             if (!vp || !vp->alive) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你不在遊戲中或已淘汰！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你不在遊戲中或已淘汰！").set_flags(dpp::m_ephemeral))); return;
             }
             if (g.votes.count(uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 你已投過票了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 你已投過票了！").set_flags(dpp::m_ephemeral))); return;
             }
             g.votes[uid] = dpp::snowflake(0);
             int alive_cnt = 0, voted_cnt = 0;
@@ -360,7 +360,7 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto_resolve = (alive_cnt > 0 && voted_cnt == alive_cnt);
             new_vote = uc_vote_msg(g);
         }
-        ev.reply(dpp::ir_update_message, new_vote);
+        ev.reply(dpp::ir_update_message, cm(new_vote));
         if (auto_resolve) uc_resolve_vote(gid);
     }
     else if (cid.rfind("uc_vforce_", 0) == 0) {
@@ -368,12 +368,12 @@ void handle_uc_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = uc_games.find(gid);
-            if (it == uc_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 遊戲不存在！").set_flags(dpp::m_ephemeral)); return; }
-            if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以強制結算！").set_flags(dpp::m_ephemeral)); return; }
-            if (it->second.phase != UCPhase::VOTING) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是投票階段！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == uc_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 遊戲不存在！").set_flags(dpp::m_ephemeral))); return; }
+            if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以強制結算！").set_flags(dpp::m_ephemeral))); return; }
+            if (it->second.phase != UCPhase::VOTING) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是投票階段！").set_flags(dpp::m_ephemeral))); return; }
         }
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("⚡ 強制結算中...").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("⚡ 強制結算中...").set_flags(dpp::m_ephemeral)));
         uc_resolve_vote(gid);
     }
     else if (cid.rfind("uc_guess_", 0) == 0) {
@@ -384,7 +384,7 @@ void handle_uc_button(const dpp::button_click_t& ev)
         dpp::snowflake elim_uid(std::stoull(rest.substr(sep+1)));
         if (uid != elim_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 只有被淘汰的玩家可以猜詞！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 只有被淘汰的玩家可以猜詞！").set_flags(dpp::m_ephemeral)));
             return;
         }
         bool still_pending = false;
@@ -396,7 +396,7 @@ void handle_uc_button(const dpp::button_click_t& ev)
         }
         if (!still_pending) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("⏰ 猜詞時間已過！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("⏰ 猜詞時間已過！").set_flags(dpp::m_ephemeral)));
             return;
         }
         dpp::interaction_modal_response modal(
@@ -416,12 +416,12 @@ void handle_uc_button(const dpp::button_click_t& ev)
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = uc_games.find(gid);
-            if (it == uc_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 遊戲不存在！").set_flags(dpp::m_ephemeral)); return; }
-            if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以強制結算！").set_flags(dpp::m_ephemeral)); return; }
-            if (it->second.phase != UCPhase::VOTE_PK) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是 PK 階段！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == uc_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 遊戲不存在！").set_flags(dpp::m_ephemeral))); return; }
+            if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以強制結算！").set_flags(dpp::m_ephemeral))); return; }
+            if (it->second.phase != UCPhase::VOTE_PK) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是 PK 階段！").set_flags(dpp::m_ephemeral))); return; }
         }
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("⚡ PK 結算中...").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("⚡ PK 結算中...").set_flags(dpp::m_ephemeral)));
         uc_resolve_pk(gid);
     }
     else if (cid.rfind("uc_pk_", 0) == 0) {
@@ -436,23 +436,23 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto it = uc_games.find(gid);
             if (it == uc_games.end() || it->second.phase != UCPhase::VOTE_PK) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 不是 PK 時間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 不是 PK 時間！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& g = it->second;
             bool is_cand = std::find(g.pk_candidates.begin(), g.pk_candidates.end(), uid)
                            != g.pk_candidates.end();
             if (is_cand) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ PK 玩家不能投票！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ PK 玩家不能投票！").set_flags(dpp::m_ephemeral))); return;
             }
             auto* vp = uc_find(g, uid);
             if (!vp || !vp->alive) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你不在遊戲或已淘汰！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你不在遊戲或已淘汰！").set_flags(dpp::m_ephemeral))); return;
             }
             if (g.pk_votes.count(uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 你已投過了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 你已投過了！").set_flags(dpp::m_ephemeral))); return;
             }
             g.pk_votes[uid] = cand;
             int eligible = 0, voted2 = 0;
@@ -465,7 +465,7 @@ void handle_uc_button(const dpp::button_click_t& ev)
             auto_resolve = (eligible > 0 && voted2 == eligible);
             new_pk = uc_pk_msg(g);
         }
-        ev.reply(dpp::ir_update_message, new_pk);
+        ev.reply(dpp::ir_update_message, cm(new_pk));
         if (auto_resolve) uc_resolve_pk(gid);
     }
 }
@@ -498,12 +498,12 @@ void handle_uc_modal(const dpp::form_submit_t& ev)
             auto it = uc_games.find(gid);
             if (it == uc_games.end() || it->second.phase != UCPhase::DESCRIBING) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⚠️ 不是發言時間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("⚠️ 不是發言時間！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& g = it->second;
             if (g.speak_pos >= (int)g.speak_order.size() || g.speak_order[g.speak_pos] != issuer) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 不是你的發言時間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 不是你的發言時間！").set_flags(dpp::m_ephemeral))); return;
             }
             for (auto& p : g.players)
                 if (p.uid == issuer) { speaker_name = p.display_name; break; }
@@ -516,15 +516,15 @@ void handle_uc_modal(const dpp::form_submit_t& ev)
         }
         (void)ok;
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("✅ 回答已送出！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("✅ 回答已送出！").set_flags(dpp::m_ephemeral)));
         g_bot->message_delete(snap.describe_msg_id, snap.channel_id);
         if (all_done) {
             auto ans_msg = uc_all_answers_msg(snap);
             ans_msg.channel_id = snap.channel_id;
-            g_bot->message_create(ans_msg);
+            g_bot->message_create(cm(ans_msg));
             auto vmsg = uc_vote_msg(snap);
             vmsg.channel_id = snap.channel_id;
-            g_bot->message_create(vmsg, [gid](const dpp::confirmation_callback_t& cb) {
+            g_bot->message_create(cm(vmsg), [gid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     if (uc_games.count(gid))
@@ -534,7 +534,7 @@ void handle_uc_modal(const dpp::form_submit_t& ev)
         } else {
             auto new_desc = uc_describe_msg(snap);
             new_desc.channel_id = snap.channel_id;
-            g_bot->message_create(new_desc, [gid](const dpp::confirmation_callback_t& cb) {
+            g_bot->message_create(cm(new_desc), [gid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     if (uc_games.count(gid))
@@ -581,21 +581,21 @@ void handle_uc_modal(const dpp::form_submit_t& ev)
         }
         if (!found) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("⏰ 猜詞時間已過！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("⏰ 猜詞時間已過！").set_flags(dpp::m_ephemeral)));
             return;
         }
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("✅ 猜詞已送出！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("✅ 猜詞已送出！").set_flags(dpp::m_ephemeral)));
         bool correct = (guess == civ_word);
         dpp::message result_m;
         result_m.channel_id = ch_id;
         if (correct) {
             result_m.set_content("💥 **" + elim_name + "** 猜對了！詞是「**" + civ_word + "**」！翻盤勝利！");
-            g_bot->message_create(result_m);
+            g_bot->message_create(cm(result_m));
             uc_end_game(gid, false, true);
         } else {
             result_m.set_content("❌ **" + elim_name + "** 猜錯了！「" + guess + "」不對，正式淘汰！");
-            g_bot->message_create(result_m);
+            g_bot->message_create(cm(result_m));
             uc_do_eliminate_confirmed(gid, elim_uid);
         }
         return;
@@ -618,25 +618,25 @@ void handle_uc_select(const dpp::select_click_t& ev, dpp::snowflake uid)
             auto it = uc_games.find(gid);
             if (it == uc_games.end() || it->second.phase != UCPhase::WAITING) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 遊戲不存在或已開始！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 遊戲不存在或已開始！").set_flags(dpp::m_ephemeral)));
                 return;
             }
             host_id = it->second.host_id;
             if (uid != host_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有主持人可以切換題庫！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 只有主持人可以切換題庫！").set_flags(dpp::m_ephemeral)));
                 return;
             }
             if (new_pool == "adult" && !it->second.adult_allowed) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("🔞 你還想玩成人內容阿 小色鬼").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("🔞 你還想玩成人內容阿 小色鬼").set_flags(dpp::m_ephemeral)));
                 return;
             }
             it->second.word_pool = new_pool;
         }
         UCGame snap;
         { std::lock_guard<std::mutex> lk(data_mutex); auto it = uc_games.find(gid); if (it != uc_games.end()) snap = it->second; }
-        ev.reply(dpp::ir_update_message, uc_lobby_msg(snap));
+        ev.reply(dpp::ir_update_message, cm(uc_lobby_msg(snap)));
     }
 }
 
@@ -667,12 +667,12 @@ void handle_uc_slash(const dpp::slashcommand_t& ev, const std::string& cmd_name,
     }
     if (already) {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 此頻道已有進行中的誰是臥底遊戲！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("❌ 此頻道已有進行中的誰是臥底遊戲！").set_flags(dpp::m_ephemeral)));
         return;
     }
     dpp::message m;
     { std::lock_guard<std::mutex> lk(data_mutex); m = uc_lobby_msg(uc_games[gid]); }
-    ev.reply(dpp::ir_channel_message_with_source, m);
+    ev.reply(dpp::ir_channel_message_with_source, cm(m));
     ev.get_original_response([gid](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);

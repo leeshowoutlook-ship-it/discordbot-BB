@@ -607,7 +607,7 @@ void handle_maple_message(const dpp::message_create_t& ev, const std::string& co
         std::string av = ev.msg.author.get_avatar_url();
         dpp::message m = make_maple_home_msg(uid, dn, av);
         m.channel_id = ch;
-        g_bot->message_create(m);
+        g_bot->message_create(cm(m));
         return;
     }
 }
@@ -619,7 +619,7 @@ void handle_maple_slash(const dpp::slashcommand_t& ev, const std::string& cmd_na
     dpp::user user = ev.command.get_issuing_user();
     std::string dn = maple_display_name(user, ev.command.member.get_nickname());
     std::string av = user.get_avatar_url();
-    ev.reply(dpp::ir_channel_message_with_source, make_maple_home_msg(uid, dn, av));
+    ev.reply(dpp::ir_channel_message_with_source, cm(make_maple_home_msg(uid, dn, av)));
 }
 
 // ─── Buttons ─────────────────────────────────────────────────────────────────
@@ -688,7 +688,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
     // 擊殺紀錄翻頁（只有 bot 擁有者能按）：maple_wbklog_<page>_<keyword>
     if (cid.rfind("maple_wbklog_", 0) == 0) {
         if (cfg.notify_user_id.empty() || std::to_string((uint64_t)uid) != cfg.notify_user_id) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)));
             return;
         }
         std::string rest = cid.substr(std::string("maple_wbklog_").size());
@@ -696,7 +696,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         int page = 0;
         try { page = std::stoi(rest.substr(0, sep)); } catch (...) {}
         std::string kw = sep == std::string::npos ? std::string() : rest.substr(sep + 1);
-        ev.reply(dpp::ir_update_message, maple_wb_kill_log_msg(kw, page));
+        ev.reply(dpp::ir_update_message, cm(maple_wb_kill_log_msg(kw, page)));
         return;
     }
 
@@ -704,7 +704,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::snowflake owner(std::stoull(cid.substr(prefix.size())));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)));
             return false;
         }
         return true;
@@ -716,7 +716,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             std::lock_guard<std::mutex> lk(g_maple_adv_endfor_mtx);
             g_maple_adv_endfor[(uint64_t)uid] = cid;
         }
-        ev.reply(dpp::ir_update_message, make_maple_adv_endfor_msg(uid, c, action));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_endfor_msg(uid, c, action)));
     };
 
     if (cid.rfind("maple_advendfor_", 0) == 0) {
@@ -729,7 +729,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (next.empty() || next.rfind("maple_", 0) != 0 || next.rfind("maple_advendfor_", 0) == 0) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這個詢問已經過期了，請重新操作一次。").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這個詢問已經過期了，請重新操作一次。").set_flags(dpp::m_ephemeral))); return;
         }
         bool settled = false;
         MapleAdvSettleResult r;
@@ -748,13 +748,13 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
 
     if (cid.rfind("maple_home_", 0) == 0) {
         if (!check_owner("maple_home_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_home_msg(uid, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_maple_home_msg(uid, dn, av)));
         return;
     }
 
     if (cid.rfind("maple_calc_", 0) == 0) {
         if (!check_owner("maple_calc_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_calc_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_calc_msg(uid)));
         return;
     }
 
@@ -764,9 +764,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (maple_is_adventuring(c0)) { ask_end_adv(c0, "調整能力值"); return; }
         if (!maple_ap_unlocked(c0)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 尚未點滿「能力值自由」，還不能使用！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 尚未點滿「能力值自由」，還不能使用！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_ap_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ap_msg(uid)));
         return;
     }
 
@@ -776,15 +776,15 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (maple_is_adventuring(c0)) { ask_end_adv(c0, "調整裝備"); return; }
         if (!maple_equip_unlocked(c0)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 尚未點滿「換裝自由」，還不能使用！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 尚未點滿「換裝自由」，還不能使用！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_equip_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_equip_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_adv_", 0) == 0) {
         if (!check_owner("maple_adv_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_adventure_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adventure_msg(uid)));
         return;
     }
 
@@ -796,9 +796,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string region_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_adv_preview_msg(uid, region_key));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_preview_msg(uid, region_key)));
         return;
     }
 
@@ -810,7 +810,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string region_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleAdvRegionDef* region = maple_find_adv_region(region_key);
         if (!region || !region->open) return;
@@ -820,26 +820,26 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (maple_is_adventuring(c)) { ask_end_adv(c, "前往新地區冒險"); return; }
             if (maple_is_wb_fighting(c)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 正在挑戰野外首領，無法同時出發冒險！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 正在挑戰野外首領，無法同時出發冒險！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!c.raid_room_id.empty() && maple_find_raid_room(c.raid_room_id)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 正在突襲首領房間裡，無法同時出發冒險！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 正在突襲首領房間裡，無法同時出發冒險！").set_flags(dpp::m_ephemeral))); return;
             }
             c.adv_region = region_key;
             c.adv_started_at = time(nullptr);
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_adv_status_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_status_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_advstatus_", 0) == 0) {
         if (!check_owner("maple_advstatus_")) return;
         if (!maple_is_adventuring(maple_get_or_create(uid))) {
-            ev.reply(dpp::ir_update_message, make_maple_adv_region_list_msg(uid)); return;
+            ev.reply(dpp::ir_update_message, cm(make_maple_adv_region_list_msg(uid))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_adv_status_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_status_msg(uid)));
         return;
     }
 
@@ -851,14 +851,14 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             auto& c = maple_data[uid];
             if (!maple_is_adventuring(c)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 目前沒有進行中的冒險！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 目前沒有進行中的冒險！").set_flags(dpp::m_ephemeral))); return;
             }
             r = maple_adv_settle_locked(c);
         }
         save_maple_data();
         if (r.level_ups > 0) save_maple_faction_state();
-        ev.reply(dpp::ir_update_message, make_maple_adv_settle_msg(uid, r.region_name, r.exp_gain, r.coin_gain, r.secs,
-                                                                    r.level_ups, r.faction_name, r.faction_exp_gained, r.bonus_drop));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_settle_msg(uid, r.region_name, r.exp_gain, r.coin_gain, r.secs,
+                                                                    r.level_ups, r.faction_name, r.faction_exp_gained, r.bonus_drop)));
         return;
     }
 
@@ -866,9 +866,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (!check_owner("maple_advcancel_")) return;
         if (!maple_is_adventuring(maple_get_or_create(uid))) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 目前沒有進行中的冒險！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 目前沒有進行中的冒險！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_adv_cancel_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_cancel_confirm_msg(uid)));
         return;
     }
 
@@ -879,20 +879,20 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             auto& c = maple_data[uid];
             if (!maple_is_adventuring(c)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 目前沒有進行中的冒險！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 目前沒有進行中的冒險！").set_flags(dpp::m_ephemeral))); return;
             }
             c.adv_region.clear();
             c.adv_started_at = 0;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_adv_region_list_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_region_list_msg(uid)));
         return;
     }
 
     // ── 野外首領 ─────────────────────────────────────────────────────────
     if (cid.rfind("maple_wb_", 0) == 0) {
         if (!check_owner("maple_wb_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_wb_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_msg(uid)));
         return;
     }
 
@@ -903,7 +903,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string rest = cid.substr(std::string("maple_wbrefresh_").size());
         size_t psep = rest.find('_');
         if (psep != std::string::npos) { try { page = std::stoi(rest.substr(psep + 1)); } catch (...) {} }
-        ev.reply(dpp::ir_update_message, make_maple_wb_region_list_msg(uid, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_region_list_msg(uid, page)));
         return;
     }
 
@@ -914,7 +914,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string rest = cid.substr(std::string("maple_wbdex_").size());
         size_t psep = rest.find('_');
         if (psep != std::string::npos) { try { page = std::stoi(rest.substr(psep + 1)); } catch (...) {} }
-        ev.reply(dpp::ir_update_message, make_maple_wb_dex_msg(uid, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_dex_msg(uid, page)));
         return;
     }
 
@@ -924,19 +924,19 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         uint64_t gid = (uint64_t)ev.command.guild_id;
         if (!gid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 本伺服器首領只能在伺服器頻道裡使用。").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 本伺服器首領只能在伺服器頻道裡使用。").set_flags(dpp::m_ephemeral))); return;
         }
         int page = 0;
         std::string rest = cid.substr(std::string("maple_wbsrv_").size());
         size_t psep = rest.find('_');
         if (psep != std::string::npos) { try { page = std::stoi(rest.substr(psep + 1)); } catch (...) {} }
-        ev.reply(dpp::ir_update_message, make_maple_wb_region_list_msg(uid, page, gid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_region_list_msg(uid, page, gid)));
         return;
     }
 
     if (cid.rfind("maple_ambush_", 0) == 0) {
         if (!check_owner("maple_ambush_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_ambush_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ambush_msg(uid)));
         return;
     }
 
@@ -949,9 +949,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string boss_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_raid_room_list_msg(uid, boss_key));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_room_list_msg(uid, boss_key)));
         return;
     }
 
@@ -965,7 +965,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string boss_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleRaidBossDef* boss = maple_find_raid_boss(boss_key);
         if (!boss || !maple_raid_boss_open(*boss)) return;
@@ -976,25 +976,25 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             auto& c = maple_data[uid];
             if (!c.raid_room_id.empty() && maple_find_raid_room(c.raid_room_id)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你已經在一個房間裡了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你已經在一個房間裡了！").set_flags(dpp::m_ephemeral))); return;
             }
             if (maple_is_adventuring(c)) { ask_end_adv(c, "開突襲房間"); return; }
             if (maple_is_wb_fighting(c)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 挑戰野外首領中無法開房間！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 挑戰野外首領中無法開房間！").set_flags(dpp::m_ephemeral))); return;
             }
             if (c.level < boss->min_level) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 挑戰 " + boss->name + " 需要等級 " + std::to_string(boss->min_level) + " 以上！")
-                        .set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 挑戰 " + boss->name + " 需要等級 " + std::to_string(boss->min_level) + " 以上！")
+                        .set_flags(dpp::m_ephemeral))); return;
             }
             maple_raid_week_reset_if_needed(c);
             const bool unlimited = maple_raid_unlimited(uid);
             if (!unlimited && !maple_raid_week_has_attempt(c)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 本週的突襲首領次數已經用完了！（" + std::to_string(maple_raid_week_used(c))
+                    cm(dpp::message("❌ 本週的突襲首領次數已經用完了！（" + std::to_string(maple_raid_week_used(c))
                         + "/" + std::to_string(maple_raid_week_allowed(c)) + "，可以去特殊商店花瘋幣買額外次數）")
-                        .set_flags(dpp::m_ephemeral)); return;
+                        .set_flags(dpp::m_ephemeral))); return;
             }
             room_id = "r" + std::to_string(maple_raid_room_seq++);
             MapleRaidRoom room;
@@ -1010,7 +1010,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         save_maple_raid_rooms();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_raid_lobby_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_lobby_msg(uid, room_id)));
         return;
     }
 
@@ -1022,7 +1022,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -1048,11 +1048,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_raid_rooms();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_raid_lobby_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_lobby_msg(uid, room_id)));
         return;
     }
 
@@ -1064,9 +1064,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_raid_lobby_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_lobby_msg(uid, room_id)));
         return;
     }
 
@@ -1079,7 +1079,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         bool changed = false;
@@ -1098,10 +1098,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         if (changed) save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_lobby_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_lobby_msg(uid, room_id)));
         return;
     }
 
@@ -1113,7 +1113,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1126,7 +1126,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         save_maple_raid_rooms();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_raid_boss_list_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_boss_list_msg(uid)));
         return;
     }
 
@@ -1138,7 +1138,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1150,7 +1150,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         save_maple_raid_rooms();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_raid_boss_list_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_boss_list_msg(uid)));
         return;
     }
 
@@ -1163,7 +1163,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         bool ok = false;
         {
@@ -1176,15 +1176,15 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (!ok) {
-            ev.reply(dpp::ir_update_message, dpp::message("❌ 這場討伐已經結束了！").set_flags(dpp::m_ephemeral)); return;
+            ev.reply(dpp::ir_update_message, cm(dpp::message("❌ 這場討伐已經結束了！").set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_raid_rooms();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral));
+        ev.reply(dpp::ir_update_message, cm(dpp::message("✅ 已放棄討伐。").set_flags(dpp::m_ephemeral)));
         return;
     }
     if (cid.rfind("maple_raidquitcancel_", 0) == 0) {
-        ev.reply(dpp::ir_update_message, dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral));
+        ev.reply(dpp::ir_update_message, cm(dpp::message("❌ 已取消。").set_flags(dpp::m_ephemeral)));
         return;
     }
 
@@ -1197,19 +1197,19 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             MapleRaidRoom* room = maple_find_raid_room(room_id);
             if (!room || room->state != "fighting") {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到這場討伐！").set_flags(dpp::m_ephemeral)); return;
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到這場討伐！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!maple_raid_room_is_leader(*room, uid)) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有隊長可以放棄討伐！").set_flags(dpp::m_ephemeral)); return;
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有隊長可以放棄討伐！").set_flags(dpp::m_ephemeral))); return;
             }
         }
-        ev.reply(dpp::ir_channel_message_with_source, make_maple_raid_quit_confirm_msg(uid, room_id));
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_maple_raid_quit_confirm_msg(uid, room_id)));
         return;
     }
 
@@ -1221,9 +1221,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_raid_kick_pick_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_kick_pick_msg(uid, room_id)));
         return;
     }
 
@@ -1239,7 +1239,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::snowflake target(std::stoull(rest2.substr(sep2 + 1)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1252,7 +1252,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         save_maple_raid_rooms();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_raid_kick_pick_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_kick_pick_msg(uid, room_id)));
         return;
     }
 
@@ -1264,7 +1264,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -1290,10 +1290,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_status_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_status_msg(uid, room_id)));
         return;
     }
 
@@ -1305,11 +1305,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         dpp::message m = make_maple_raid_status_msg(uid, room_id);
         save_maple_raid_rooms(); // 上面那次呼叫可能觸發了自動暫停或擊敗判定，存一下
-        ev.reply(dpp::ir_update_message, m);
+        ev.reply(dpp::ir_update_message, cm(m));
         return;
     }
 
@@ -1321,9 +1321,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_raid_roulette_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_roulette_msg(uid, room_id)));
         return;
     }
 
@@ -1335,7 +1335,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1353,7 +1353,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_roulette_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_roulette_msg(uid, room_id)));
         return;
     }
 
@@ -1365,7 +1365,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1375,7 +1375,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (room && member) maple_raid_rd_call_next_locked(*room);
         }
         save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_roulette_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_roulette_msg(uid, room_id)));
         return;
     }
 
@@ -1387,7 +1387,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1399,11 +1399,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_roulette_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_roulette_msg(uid, room_id)));
         return;
     }
 
-    // 輪盤對決「作弊！」：這回合不開槍直接換炎魔開，每場對決一次
+    // 輪盤對決「作弊！」：這一發改打炎魔（有子彈直接獲勝），每場對決一次，用完可以正常過
     if (cid.rfind("maple_raidrlcheat_", 0) == 0) {
         std::string rest = cid.substr(std::string("maple_raidrlcheat_").size());
         size_t sep = rest.find('_');
@@ -1412,7 +1412,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1423,7 +1423,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_roulette_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_roulette_msg(uid, room_id)));
         return;
     }
 
@@ -1435,7 +1435,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -1446,31 +1446,15 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             } else if (!maple_raid_can_checkin(*room, maple_find_raid_boss(room->boss_key), uid)) {
                 err = "現在還沒輪到你簽到，換其他隊員試試。";
             } else {
-                const MapleRaidBossDef* boss = maple_find_raid_boss(room->boss_key);
-                bool pool_mode = boss && (boss->checkin_count >= 2 || (boss->checkin_count == 1 && boss->checkin_random));
-                bool checkin_done = true; // 輪流制：這個人簽到了這關就過了
-                if (pool_mode) {
-                    auto& pend = room->checkin_pending;
-                    pend.erase(std::remove(pend.begin(), pend.end(), uid), pend.end());
-                    checkin_done = pend.empty();
-                } else if (boss && boss->checkin_count == 1) {
-                    room->checkin_turn = (room->checkin_turn + 1) % (int)room->members.size(); // 輪到下一位
-                }
-                // 12分鐘全員點名：如果這個人也在待簽到名單裡，一併簽掉（跟5分鐘那關各自獨立）
-                auto& fpend = room->fullcheckin_pending;
-                fpend.erase(std::remove(fpend.begin(), fpend.end(), uid), fpend.end());
-                if (checkin_done && fpend.empty() && !room->guess_active && !room->rd_active) {
-                    room->resume_at = time(nullptr);
-                    room->shield_buff_active = false; // 聖盾護鎧：真正簽到完成，收回跳過期間的+10%
-                }
+                maple_raid_do_checkin_locked(*room, uid, time(nullptr));
             }
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_status_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_status_msg(uid, room_id)));
         return;
     }
 
@@ -1483,7 +1467,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         int tries = 0;
         bool ok = false;
@@ -1495,7 +1479,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (!ok) {
-            ev.reply(dpp::ir_update_message, make_maple_raid_status_msg(uid, room_id)); return;
+            ev.reply(dpp::ir_update_message, cm(make_maple_raid_status_msg(uid, room_id))); return;
         }
         dpp::interaction_modal_response modal("maple_raidguessm_" + std::to_string((uint64_t)uid) + "_" + room_id, "猜數字（幾A幾B）");
         modal.add_component(dpp::component().set_type(dpp::cot_text)
@@ -1515,7 +1499,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err, summary, boss_name;
         dpp::snowflake announce_ch = 0;
@@ -1585,7 +1569,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_raid_rooms();
         save_maple_data();
@@ -1593,9 +1577,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::message result;
         result.set_content(summary);
         if (announce_ch) result.channel_id = announce_ch;
-        ev.reply(dpp::ir_update_message, make_maple_ambush_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ambush_msg(uid)));
         if (announce_ch) {
-            g_bot->message_create(result, [announce_ch, summary, member_uids](const dpp::confirmation_callback_t& cb) {
+            g_bot->message_create(cm(result), [announce_ch, summary, member_uids](const dpp::confirmation_callback_t& cb) {
                 if (cb.is_error()) {
                     auto err = cb.get_error();
                     fprintf(stderr, "[突襲結算] 公告發送失敗 ch=%llu http=%d code=%d msg=%s，改私訊每位隊員\n",
@@ -1604,7 +1588,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                     // 頻道發送失敗（權限／討論串被封存等），改私訊每個隊員，確保獎勵結果不會完全沒人看到
                     for (auto mu : member_uids) {
                         dpp::message dm(summary);
-                        g_bot->direct_message_create(mu, dm);
+                        g_bot->direct_message_create(cm(mu), cm(dm));
                     }
                 }
             });
@@ -1614,13 +1598,13 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
 
     if (cid.rfind("maple_faction_", 0) == 0) {
         if (!check_owner("maple_faction_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_faction_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_factionpick_", 0) == 0) {
         if (!check_owner("maple_factionpick_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_faction_pick_msg(uid, (uint64_t)ev.command.guild_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_pick_msg(uid, (uint64_t)ev.command.guild_id)));
         return;
     }
 
@@ -1632,12 +1616,12 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string fkey = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         if (!maple_find_faction(fkey)) return;
         if (!maple_faction_allowed_in_guild(fkey, (uint64_t)ev.command.guild_id)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這個伺服器不能加入這個陣營。").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這個伺服器不能加入這個陣營。").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -1656,10 +1640,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_faction_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_msg(uid)));
         return;
     }
 
@@ -1668,9 +1652,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         MapleCharacter c = maple_get_or_create(uid);
         if (c.faction_key.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 你目前沒有加入任何陣營！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 你目前沒有加入任何陣營！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_faction_leave_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_leave_confirm_msg(uid)));
         return;
     }
 
@@ -1689,10 +1673,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_faction_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_msg(uid)));
         return;
     }
 
@@ -1702,19 +1686,19 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         size_t sep = rest.find('_');
         int page = 0;
         if (sep != std::string::npos) { try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {} }
-        ev.reply(dpp::ir_update_message, make_maple_faction_members_msg(uid, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_members_msg(uid, page)));
         return;
     }
 
     if (cid.rfind("maple_factionbuff_", 0) == 0) {
         if (!check_owner("maple_factionbuff_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_faction_buff_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_buff_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_factiondonate_", 0) == 0) {
         if (!check_owner("maple_factiondonate_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_faction_donate_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_donate_msg(uid)));
         return;
     }
 
@@ -1735,18 +1719,18 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (!err.empty()) {
-            ev.reply(dpp::ir_update_message, make_maple_faction_donate_msg(uid, "❌ " + err));
+            ev.reply(dpp::ir_update_message, cm(make_maple_faction_donate_msg(uid, "❌ " + err)));
             return;
         }
         save_maple_data();
         save_maple_faction_state();
-        ev.reply(dpp::ir_update_message, make_maple_faction_donate_msg(uid, "✅ 捐贈成功！陣營 +" + std::to_string(MAPLE_FACTION_DONATE_EXP) + " 經驗"));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_donate_msg(uid, "✅ 捐贈成功！陣營 +" + std::to_string(MAPLE_FACTION_DONATE_EXP) + " 經驗")));
         return;
     }
 
     if (cid.rfind("maple_factionoverview_", 0) == 0) {
         if (!check_owner("maple_factionoverview_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_faction_overview_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_overview_msg(uid)));
         return;
     }
 
@@ -1756,7 +1740,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         size_t sep = rest.find('_');
         int page = 0;
         if (sep != std::string::npos) { try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {} }
-        ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, page)));
         return;
     }
 
@@ -1768,7 +1752,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::snowflake target(std::stoull(rest.substr(sep + 1)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -1780,11 +1764,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             else c.faction_vote_for = target;
         }
         if (!err.empty()) {
-            ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "❌ " + err));
+            ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "❌ " + err)));
             return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "✅ 已投票"));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "✅ 已投票")));
         return;
     }
 
@@ -1796,7 +1780,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string type = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -1814,11 +1798,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (!err.empty()) {
-            ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "❌ " + err));
+            ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "❌ " + err)));
             return;
         }
         save_maple_faction_state();
-        ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "✅ 已分配 1 點"));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "✅ 已分配 1 點")));
         return;
     }
 
@@ -1830,7 +1814,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string type = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -1847,11 +1831,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (!err.empty()) {
-            ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "❌ " + err));
+            ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "❌ " + err)));
             return;
         }
         save_maple_faction_state();
-        ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "✅ 已收回 1 點"));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "✅ 已收回 1 點")));
         return;
     }
 
@@ -1867,7 +1851,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (!ok) {
-            ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "❌ 只有統帥可以分配陣營技能點。"));
+            ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "❌ 只有統帥可以分配陣營技能點。")));
             return;
         }
         dpp::interaction_modal_response modal("maple_factionptsm_" + std::to_string((uint64_t)uid),
@@ -1901,11 +1885,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (!err.empty()) {
-            ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "❌ " + err));
+            ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "❌ " + err)));
             return;
         }
         save_maple_faction_state();
-        ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "✅ 已重置陣營技能點"));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "✅ 已重置陣營技能點")));
         return;
     }
 
@@ -1922,7 +1906,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (!group || group->region_keys.empty()) return;
         if (scope_gid && scope_gid != (uint64_t)ev.command.guild_id) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這是別的伺服器的首領，只有在那個伺服器裡才能挑戰。").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這是別的伺服器的首領，只有在那個伺服器裡才能挑戰。").set_flags(dpp::m_ephemeral))); return;
         }
         time_t now = time(nullptr);
         std::string err;
@@ -1945,17 +1929,17 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         if (!already) save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_nm_status_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_nm_status_msg(uid)));
         return;
     }
 
     // maple_nmcheck_<uid>：查看夜市探索結果（還沒到時間就只是重新顯示倒數）
     if (cid.rfind("maple_nmcheck_", 0) == 0) {
         if (!check_owner("maple_nmcheck_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_nm_status_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_nm_status_msg(uid)));
         return;
     }
 
@@ -1971,7 +1955,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             c.nm_explore_region.clear();
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_wb_region_list_msg(uid, 0, scope_gid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_region_list_msg(uid, 0, scope_gid)));
         return;
     }
 
@@ -1983,14 +1967,14 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string region_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleWbRegionDef* region = maple_find_wb_region(region_key);
         if (!region || !region->open) return;
         uint64_t scope_gid = maple_wb_scope_guild(region_key);
         if (scope_gid && scope_gid != (uint64_t)ev.command.guild_id) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這是別的伺服器的首領，只有在那個伺服器裡才能挑戰。").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這是別的伺服器的首領，只有在那個伺服器裡才能挑戰。").set_flags(dpp::m_ephemeral))); return;
         }
         time_t now = time(nullptr);
         {
@@ -1998,24 +1982,24 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             bool up_now = maple_wb_is_up_locked(region_key, now);
             if (!up_now) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 首領已經被討伐，還沒重生！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 首領已經被討伐，還沒重生！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& c = maple_data[uid];
             if (maple_is_adventuring(c)) { ask_end_adv(c, "挑戰野外首領"); return; }
             if (maple_is_wb_fighting(c)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 已經在挑戰野外首領了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 已經在挑戰野外首領了！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!c.raid_room_id.empty() && maple_find_raid_room(c.raid_room_id)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 正在突襲首領房間裡，無法挑戰野外首領！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 正在突襲首領房間裡，無法挑戰野外首領！").set_flags(dpp::m_ephemeral))); return;
             }
             // 隱藏王（夜市／克雷塞爾莊園）：必須是這次探索抽到的那一邊、而且1分鐘探索已經結束，
             // 不能拿以前探索結果訊息上的舊「戰鬥」按鈕直接開打
             if (region->hidden_in_list
                 && (c.nm_explore_until <= 0 || now < c.nm_explore_until || c.nm_explore_region != region_key)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 要先探索並抽到這裡才能挑戰！請從野外首領列表重新探索。").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 要先探索並抽到這裡才能挑戰！請從野外首領列表重新探索。").set_flags(dpp::m_ephemeral))); return;
             }
             c.wb_region        = region_key;
             c.wb_started_at    = now;
@@ -2025,7 +2009,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             c.nm_explore_region.clear();
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_wb_status_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_status_msg(uid)));
         return;
     }
 
@@ -2033,7 +2017,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (!check_owner("maple_wbcheck_")) return;
         MapleCharacter snap = maple_get_or_create(uid);
         if (!maple_is_wb_fighting(snap)) {
-            ev.reply(dpp::ir_update_message, make_maple_wb_region_list_msg(uid)); return;
+            ev.reply(dpp::ir_update_message, cm(make_maple_wb_region_list_msg(uid))); return;
         }
         time_t now = time(nullptr);
         if (now - snap.wb_started_at < snap.wb_required_secs) {
@@ -2050,11 +2034,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                     c.wb_epoch = 0;
                 }
             }
-            if (!round_closed) { ev.reply(dpp::ir_update_message, make_maple_wb_status_msg(uid)); return; }
+            if (!round_closed) { ev.reply(dpp::ir_update_message, cm(make_maple_wb_status_msg(uid))); return; }
             save_maple_data();
             const MapleWbRegionDef* rg = maple_find_wb_region(snap.wb_region);
-            ev.reply(dpp::ir_update_message, make_maple_wb_result_msg(uid, false, rg ? rg->boss.name : "野外首領",
-                0, 0, 0, {}, 0, maple_wb_max_winners(snap.wb_region), maple_wb_scope_guild(snap.wb_region)));
+            ev.reply(dpp::ir_update_message, cm(make_maple_wb_result_msg(uid, false, rg ? rg->boss.name : "野外首領",
+                0, 0, 0, {}, 0, maple_wb_max_winners(snap.wb_region), maple_wb_scope_guild(snap.wb_region))));
             return;
         }
         const MapleWbRegionDef* region = maple_find_wb_region(snap.wb_region);
@@ -2069,7 +2053,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto& c = maple_data[uid];
-            if (!maple_is_wb_fighting(c)) { ev.reply(dpp::ir_update_message, make_maple_wb_region_list_msg(uid)); return; }
+            if (!maple_is_wb_fighting(c)) { ev.reply(dpp::ir_update_message, cm(make_maple_wb_region_list_msg(uid))); return; }
             auto& st = maple_wb_state[c.wb_region];
             // 這段期間本輪還沒關閉（沒人搶先湊滿名額）、而且本輪名額還沒滿，才算擊殺成功
             win = (st.dead_since == c.wb_epoch) && (st.round_kills < max_winners);
@@ -2130,7 +2114,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (win) { save_maple_wb_state(); save_wb_kill_log(); if (!drops.empty()) save_wb_seen_drops(); }
         save_maple_data();
         if (level_ups > 0) save_maple_faction_state();
-        ev.reply(dpp::ir_update_message, make_maple_wb_result_msg(uid, win, boss_name, exp_gain, coin_gain, level_ups, drops, place, max_winners, scope_gid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_result_msg(uid, win, boss_name, exp_gain, coin_gain, level_ups, drops, place, max_winners, scope_gid)));
         return;
     }
 
@@ -2140,7 +2124,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto& c = maple_data[uid];
-            if (!maple_is_wb_fighting(c)) { ev.reply(dpp::ir_update_message, make_maple_wb_region_list_msg(uid)); return; }
+            if (!maple_is_wb_fighting(c)) { ev.reply(dpp::ir_update_message, cm(make_maple_wb_region_list_msg(uid))); return; }
             scope_gid = maple_wb_scope_guild(c.wb_region);
             // 中斷不會結算戰果（沒有獎勵、不會標記王死亡），王會繼續開放給其他人挑戰
             c.wb_region.clear();
@@ -2149,7 +2133,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             c.wb_epoch = 0;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_wb_region_list_msg(uid, 0, scope_gid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_wb_region_list_msg(uid, 0, scope_gid)));
         return;
     }
 
@@ -2161,10 +2145,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::snowflake owner(std::stoull(rest.substr(0, sep)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         int page = 0; try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {}
-        ev.reply(dpp::ir_update_message, make_maple_box_msg(uid, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_box_msg(uid, page)));
         return;
     }
     if (cid.rfind("maple_boxopen_", 0) == 0) {
@@ -2176,7 +2160,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::snowflake owner(std::stoull(rest.substr(0, s1)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         int page = 0; try { page = std::stoi(rest.substr(s1 + 1, s2 - s1 - 1)); } catch (...) {}
         std::string box_key = rest.substr(s2 + 1);
@@ -2187,7 +2171,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             result = maple_box_open_locked(maple_data[uid], box_key, ok);
         }
         if (ok) save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_box_msg(uid, page, result));
+        ev.reply(dpp::ir_update_message, cm(make_maple_box_msg(uid, page, result)));
         return;
     }
 
@@ -2200,9 +2184,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string tab = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, tab));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, tab)));
         return;
     }
 
@@ -2222,9 +2206,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, "other", page, subcat));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, "other", page, subcat)));
         return;
     }
 
@@ -2244,9 +2228,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, "scroll", page, subcat));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, "scroll", page, subcat)));
         return;
     }
 
@@ -2263,9 +2247,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string subcat = rem.substr(sep2 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, tab, 0, subcat));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, tab, 0, subcat)));
         return;
     }
 
@@ -2291,9 +2275,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string ref = rem2.substr(p2 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_sell_confirm_msg(uid, kind, page, subcat, ref));
+        ev.reply(dpp::ir_update_message, cm(make_maple_sell_confirm_msg(uid, kind, page, subcat, ref)));
         return;
     }
     if (cid.rfind("maple_sellok_", 0) == 0) {
@@ -2316,7 +2300,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string ref = rem2.substr(p2 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err, scroll_subcat;
         {
@@ -2326,10 +2310,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, kind == "scroll" ? "scroll" : "other", page, subcat));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, kind == "scroll" ? "scroll" : "other", page, subcat)));
         return;
     }
 
@@ -2358,7 +2342,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string ref = r2.substr(q3 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err, scroll_subcat;
         {
@@ -2368,10 +2352,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, kind == "scroll" ? "scroll" : "other", page, subcat));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, kind == "scroll" ? "scroll" : "other", page, subcat)));
         return;
     }
 
@@ -2396,7 +2380,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string ref = rem2.substr(p2 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err, scroll_subcat;
         {
@@ -2406,29 +2390,29 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, kind == "scroll" ? "scroll" : "other", page, subcat));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, kind == "scroll" ? "scroll" : "other", page, subcat)));
         return;
     }
 
     // ── 商店 ─────────────────────────────────────────────────────────────
     if (cid.rfind("maple_shop_", 0) == 0) {
         if (!check_owner("maple_shop_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_shop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_shop_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_tokenshop_", 0) == 0) {
         if (!check_owner("maple_tokenshop_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_tokenshop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_tokenshop_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_cubeexpage_", 0) == 0) {
         if (!check_owner("maple_cubeexpage_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_cubeex_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_cubeex_msg(uid)));
         return;
     }
 
@@ -2437,9 +2421,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::snowflake owner(std::stoull(cid.substr(17)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_tokenexmax_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_tokenexmax_confirm_msg(uid)));
         return;
     }
 
@@ -2459,7 +2443,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -2481,11 +2465,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_chips();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_tokenshop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_tokenshop_msg(uid)));
         return;
     }
 
@@ -2494,9 +2478,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         dpp::snowflake owner(std::stoull(cid.substr(16)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_coinexmax_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_coinexmax_confirm_msg(uid)));
         return;
     }
 
@@ -2516,7 +2500,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -2533,11 +2517,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_chips();
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_tokenshop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_tokenshop_msg(uid)));
         return;
     }
 
@@ -2554,9 +2538,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         int page = std::atoi(rest.substr(s4 + 1).c_str());
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_eqshop_msg(uid, mode, cat, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_eqshop_msg(uid, mode, cat, page)));
         return;
     }
 
@@ -2569,9 +2553,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string item_key = rest.substr(s1 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_eqbuymax_confirm_msg(uid, item_key));
+        ev.reply(dpp::ir_update_message, cm(make_maple_eqbuymax_confirm_msg(uid, item_key)));
         return;
     }
 
@@ -2595,7 +2579,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleItemDef* it = maple_find_item(item_key);
         if (!it || it->price <= 0 || !it->shop) return;
@@ -2615,11 +2599,11 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
         ev.reply(dpp::ir_update_message,
-            make_maple_eqshop_msg(uid, maple_eqshop_mode_of_item(*it), maple_cat_of_item(*it), 0));
+            cm(make_maple_eqshop_msg(uid, maple_eqshop_mode_of_item(*it), maple_cat_of_item(*it), 0)));
         return;
     }
 
@@ -2631,9 +2615,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string item_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_eqbuy_confirm_msg(uid, item_key));
+        ev.reply(dpp::ir_update_message, cm(make_maple_eqbuy_confirm_msg(uid, item_key)));
         return;
     }
 
@@ -2645,9 +2629,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         int page = std::atoi(rest.substr(sep + 1).c_str());
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_scshop_msg(uid, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_scshop_msg(uid, page)));
         return;
     }
 
@@ -2660,9 +2644,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string scroll_key = rest.substr(s1 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_scbuymax_confirm_msg(uid, scroll_key));
+        ev.reply(dpp::ir_update_message, cm(make_maple_scbuymax_confirm_msg(uid, scroll_key)));
         return;
     }
 
@@ -2689,7 +2673,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleScrollDef* s = maple_find_scroll(scroll_key);
         if (!s || s->price <= 0) return;
@@ -2708,10 +2692,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_scshop_msg(uid, 0));
+        ev.reply(dpp::ir_update_message, cm(make_maple_scshop_msg(uid, 0)));
         return;
     }
 
@@ -2723,15 +2707,15 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string scroll_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_scbuy_confirm_msg(uid, scroll_key));
+        ev.reply(dpp::ir_update_message, cm(make_maple_scbuy_confirm_msg(uid, scroll_key)));
         return;
     }
 
     if (cid.rfind("maple_skill_", 0) == 0) {
         if (!check_owner("maple_skill_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid)));
         return;
     }
 
@@ -2752,9 +2736,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string filter = rest2.substr(sep1 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_rank_msg(uid, page, filter, subfilter));
+        ev.reply(dpp::ir_update_message, cm(make_maple_rank_msg(uid, page, filter, subfilter)));
         return;
     }
 
@@ -2762,7 +2746,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (!check_owner("maple_atktype_")) return;
         MapleCharacter c0 = maple_get_or_create(uid);
         if (maple_is_adventuring(c0)) { ask_end_adv(c0, "調整攻擊方式"); return; }
-        ev.reply(dpp::ir_update_message, make_maple_atktype_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_atktype_msg(uid)));
         return;
     }
 
@@ -2774,7 +2758,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string skill_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -2788,13 +2772,13 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                     || maple_skill_level(c, skill_key) <= 0) return;
                 if (!maple_skill_weapon_ok(c, *sd)) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 武器不符，無法選用這個攻擊技能！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 武器不符，無法選用這個攻擊技能！").set_flags(dpp::m_ephemeral))); return;
                 }
                 c.adv_atk_skill = skill_key;
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_atktype_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_atktype_msg(uid)));
         return;
     }
 
@@ -2806,7 +2790,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string choice_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -2822,7 +2806,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_atktype_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_atktype_msg(uid)));
         return;
     }
 
@@ -2831,9 +2815,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         MapleCharacter c = maple_get_or_create(uid);
         if (c.skill_reset_used) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 你已經使用過重製技能點數了！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 你已經使用過重製技能點數了！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_skill_reset_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_reset_confirm_msg(uid)));
         return;
     }
 
@@ -2844,19 +2828,19 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             auto& c = maple_data[uid];
             if (c.skill_reset_used) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你已經使用過重製技能點數了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你已經使用過重製技能點數了！").set_flags(dpp::m_ephemeral))); return;
             }
             c.skill_levels.clear();
             c.skill_reset_used = true;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_skresetno_", 0) == 0) {
         if (!check_owner("maple_skresetno_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid)));
         return;
     }
 
@@ -2875,19 +2859,19 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_tokenshop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_tokenshop_msg(uid)));
         return;
     }
     if (cid.rfind("maple_spbuyreset_", 0) == 0) {
         if (!check_owner("maple_spbuyreset_")) return;
         if (maple_get_or_create(uid).coins < MAPLE_SP_BUYRESET_COST) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 瘋幣不足！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 瘋幣不足！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_spbuyreset_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_spbuyreset_confirm_msg(uid)));
         return;
     }
 
@@ -2899,7 +2883,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string skill_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleSkillDef* sd = maple_find_skill(skill_key);
         if (!sd) return;
@@ -2912,7 +2896,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                 c.skill_levels[skill_key] = lvl + 1;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd))));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd)))));
         return;
     }
 
@@ -2924,7 +2908,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string skill_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleSkillDef* sd = maple_find_skill(skill_key);
         if (!sd) return;
@@ -2937,7 +2921,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd))));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd)))));
         return;
     }
 
@@ -2950,7 +2934,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string item_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         if (maple_skill_book_item_target(item_key).first.empty()) return;
         std::string skill_key; int tier = 0;
@@ -2966,7 +2950,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             bool ok = is_tier_up ? maple_skill_book_tier_up_locked(c, skill_key, tier, success, err)
                                   : maple_skill_book_unlock_locked(c, skill_key, err);
             if (!ok) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ " + err).set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)));
                 return;
             }
         }
@@ -2975,8 +2959,8 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             ? (success ? ("✅ 使用成功！「" + sd->name + "」上限提升到 " + std::to_string(tier) + " 級！")
                        : "💨 使用失敗，沒有任何損失（除了那本書），可以再找下一本試試。")
             : ("✅ 「" + sd->name + "」已解鎖，可以投入技能點數了！");
-        ev.reply(dpp::ir_update_message, make_maple_bag_msg(uid, "other", 0, "etc"));
-        g_bot->direct_message_create(uid, dpp::message(result));
+        ev.reply(dpp::ir_update_message, cm(make_maple_bag_msg(uid, "other", 0, "etc")));
+        g_bot->direct_message_create(cm(uid), cm(dpp::message(result)));
         return;
     }
 
@@ -2988,7 +2972,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string skill_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleSkillDef* sd = maple_find_skill(skill_key);
         if (!sd) return;
@@ -2997,12 +2981,12 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             std::lock_guard<std::mutex> lk(data_mutex);
             auto& c = maple_data[uid];
             if (!maple_skill_book_unlock_locked(c, skill_key, err)) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ " + err).set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)));
                 return;
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd))));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd)))));
         return;
     }
 
@@ -3018,7 +3002,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         try { target_tier = std::stoi(rest.substr(sep2 + 1)); } catch (...) { return; }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleSkillDef* sd = maple_find_skill(skill_key);
         if (!sd) return;
@@ -3027,16 +3011,16 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             std::lock_guard<std::mutex> lk(data_mutex);
             auto& c = maple_data[uid];
             if (!maple_skill_book_tier_up_locked(c, skill_key, target_tier, success, err)) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ " + err).set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)));
                 return;
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd))));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid, std::to_string(maple_skill_tab_of(*sd)))));
         if (success)
-            g_bot->direct_message_create(uid, dpp::message("✅ 技能書使用成功！「" + sd->name + "」上限提升到 " + std::to_string(target_tier) + " 級！"));
+            g_bot->direct_message_create(cm(uid), cm(dpp::message("✅ 技能書使用成功！「" + sd->name + "」上限提升到 " + std::to_string(target_tier) + " 級！")));
         else
-            g_bot->direct_message_create(uid, dpp::message("💨 技能書使用失敗，沒有任何損失（除了那本書），可以再找下一本試試。"));
+            g_bot->direct_message_create(cm(uid), cm(dpp::message("💨 技能書使用失敗，沒有任何損失（除了那本書），可以再找下一本試試。")));
         return;
     }
 
@@ -3054,9 +3038,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_equip_slot_msg(uid, slot, page));
+        ev.reply(dpp::ir_update_message, cm(make_maple_equip_slot_msg(uid, slot, page)));
         return;
     }
 
@@ -3073,7 +3057,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string item_key = rest2.substr(sep2 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleItemDef* item = maple_find_item(item_key);
         if (!item || item->slot != maple_slot_item_kind(slot)) return;
@@ -3085,15 +3069,15 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             int qty = c.equipment.count(item_key) ? c.equipment.at(item_key) : 0;
             if (worn_is_raw) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 已經裝備這個了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 已經裝備這個了！").set_flags(dpp::m_ephemeral))); return;
             }
             if (qty <= 0) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你沒有這件裝備的庫存！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你沒有這件裝備的庫存！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!maple_meets_requirement(c, *item, slot)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 條件不符，無法裝備！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 條件不符，無法裝備！").set_flags(dpp::m_ephemeral))); return;
             }
             // 把目前這個部位的裝備放回去（純裝備回背包；強化實例不用處理，脫下來自動變成備用）
             std::string old_raw = maple_equipped_raw(c, slot);
@@ -3108,7 +3092,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (slot == "weapon") maple_auto_unequip_invalid_offhand_locked(c);
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_equip_slot_msg(uid, slot));
+        ev.reply(dpp::ir_update_message, cm(make_maple_equip_slot_msg(uid, slot)));
         return;
     }
 
@@ -3126,7 +3110,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         try { enh_id = std::stoi(rest2.substr(sep2 + 1)); } catch (...) { return; }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -3136,17 +3120,17 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
                                     [&](const MapleEnhItem& e){ return e.id == enh_id; });
             if (eit == c.enh_items.end()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 找不到這件強化裝備，可能已經賣掉了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 找不到這件強化裝備，可能已經賣掉了！").set_flags(dpp::m_ephemeral))); return;
             }
             const MapleItemDef* item = maple_find_item(eit->base_key);
             if (!item || item->slot != maple_slot_item_kind(slot)) return;
             if (maple_enh_is_equipped(c, enh_id)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 已經裝備這個了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 已經裝備這個了！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!maple_meets_requirement(c, *item, slot)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 條件不符，無法裝備！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 條件不符，無法裝備！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string old_raw = maple_equipped_raw(c, slot);
             if (!maple_eq_is_enh(old_raw) && !old_raw.empty() && old_raw != "wooden_sword")
@@ -3155,7 +3139,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (slot == "weapon") maple_auto_unequip_invalid_offhand_locked(c);
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_equip_slot_msg(uid, slot));
+        ev.reply(dpp::ir_update_message, cm(make_maple_equip_slot_msg(uid, slot)));
         return;
     }
 
@@ -3167,7 +3151,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string slot = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -3180,7 +3164,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (slot == "weapon") maple_auto_unequip_invalid_offhand_locked(c);
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_equip_slot_msg(uid, slot));
+        ev.reply(dpp::ir_update_message, cm(make_maple_equip_slot_msg(uid, slot)));
         return;
     }
 
@@ -3188,7 +3172,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (!check_owner("maple_potential_")) return;
         MapleCharacter c0 = maple_get_or_create(uid);
         if (maple_is_adventuring(c0)) { ask_end_adv(c0, "洗潛能"); return; }
-        ev.reply(dpp::ir_update_message, make_maple_potential_pick_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_potential_pick_msg(uid)));
         return;
     }
 
@@ -3200,9 +3184,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string slot = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_potential_confirm_msg(uid, slot));
+        ev.reply(dpp::ir_update_message, cm(make_maple_potential_confirm_msg(uid, slot)));
         return;
     }
 
@@ -3216,7 +3200,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string slot = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string result;
         bool ok = false;
@@ -3231,7 +3215,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (ok) save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_potential_confirm_msg(uid, slot, result));
+        ev.reply(dpp::ir_update_message, cm(make_maple_potential_confirm_msg(uid, slot, result)));
         return;
     }
 
@@ -3248,7 +3232,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         int line = std::atoi(after_uid.substr(sep2 + 1).c_str());
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -3267,13 +3251,13 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_potential_confirm_msg(uid, slot));
+        ev.reply(dpp::ir_update_message, cm(make_maple_potential_confirm_msg(uid, slot)));
         return;
     }
 
     if (cid.rfind("maple_companion_", 0) == 0) {
         if (!check_owner("maple_companion_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_companion_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_companion_msg(uid)));
         return;
     }
 
@@ -3287,7 +3271,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string result;
         {
@@ -3314,7 +3298,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_companion_msg(uid, result));
+        ev.reply(dpp::ir_update_message, cm(make_maple_companion_msg(uid, result)));
         return;
     }
 
@@ -3325,7 +3309,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             maple_data[uid].companion_buff.clear(); // 只是不使用，已購買的buff跟到期時間都保留
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_companion_msg(uid, "✅ 已暫停使用假人（已購買的buff還在，期限內隨時可以再切換回來）。"));
+        ev.reply(dpp::ir_update_message, cm(make_maple_companion_msg(uid, "✅ 已暫停使用假人（已購買的buff還在，期限內隨時可以再切換回來）。")));
         return;
     }
 
@@ -3338,7 +3322,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string room_id = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -3358,10 +3342,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_raid_rooms();
-        ev.reply(dpp::ir_update_message, make_maple_raid_lobby_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_lobby_msg(uid, room_id)));
         return;
     }
 
@@ -3369,7 +3353,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (!check_owner("maple_enhpick_")) return;
         MapleCharacter c0 = maple_get_or_create(uid);
         if (maple_is_adventuring(c0)) { ask_end_adv(c0, "強化裝備"); return; }
-        ev.reply(dpp::ir_update_message, make_maple_enh_pick_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_enh_pick_msg(uid)));
         return;
     }
 
@@ -3387,9 +3371,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_enh_msg(uid, slot, "", from_equip));
+        ev.reply(dpp::ir_update_message, cm(make_maple_enh_msg(uid, slot, "", from_equip)));
         return;
     }
 
@@ -3408,7 +3392,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string scroll_key = tail;
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string result;
         {
@@ -3419,7 +3403,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             result = maple_enh_apply(c, slot, scroll_key, ok);
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_enh_msg(uid, slot, result, from_equip));
+        ev.reply(dpp::ir_update_message, cm(make_maple_enh_msg(uid, slot, result, from_equip)));
         return;
     }
 
@@ -3435,7 +3419,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         int amount = std::stoi(rest2.substr(sep2 + 1));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -3450,7 +3434,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_ap_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ap_msg(uid)));
         return;
     }
 
@@ -3460,9 +3444,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (maple_is_adventuring(c)) { ask_end_adv(c, "調整能力值"); return; }
         if (c.ap_reset_used) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 你已經使用過重新配點了！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 你已經使用過重新配點了！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_ap_reset_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ap_reset_confirm_msg(uid)));
         return;
     }
 
@@ -3474,19 +3458,19 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             if (maple_is_adventuring(c)) { ask_end_adv(c, "調整能力值"); return; }
             if (c.ap_reset_used) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你已經使用過重新配點了！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你已經使用過重新配點了！").set_flags(dpp::m_ephemeral))); return;
             }
             c.str_stat = 4; c.dex_stat = 4; c.int_stat = 4; c.luk_stat = 4;
             c.ap_reset_used = true;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_ap_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ap_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_apresetno_", 0) == 0) {
         if (!check_owner("maple_apresetno_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_ap_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ap_msg(uid)));
         return;
     }
 
@@ -3506,10 +3490,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_tokenshop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_tokenshop_msg(uid)));
         return;
     }
     if (cid.rfind("maple_raidbuyattempt_", 0) == 0) {
@@ -3529,16 +3513,16 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_tokenshop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_tokenshop_msg(uid)));
         return;
     }
 
     if (cid.rfind("maple_npcshop_", 0) == 0) {
         if (!check_owner("maple_npcshop_")) return;
-        ev.reply(dpp::ir_update_message, make_maple_npcshop_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_npcshop_msg(uid)));
         return;
     }
 
@@ -3565,10 +3549,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_npcshop_msg(uid, ok_text));
+        ev.reply(dpp::ir_update_message, cm(make_maple_npcshop_msg(uid, ok_text)));
         return;
     }
 
@@ -3588,10 +3572,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_cubeex_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_cubeex_msg(uid)));
         return;
     }
 
@@ -3611,10 +3595,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_cubeex_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_cubeex_msg(uid)));
         return;
     }
 
@@ -3634,10 +3618,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_cubeex_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_cubeex_msg(uid)));
         return;
     }
 
@@ -3648,7 +3632,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         size_t sep = rest.find('_');
         if (sep == std::string::npos) return;
         int enh_id = std::atoi(rest.c_str() + sep + 1);
-        ev.reply(dpp::ir_update_message, make_maple_ohenhcube_confirm_msg(uid, enh_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_ohenhcube_confirm_msg(uid, enh_id)));
         return;
     }
     // maple_ohenhcubeok_<uid>_<enh_id>：確認後才真的換（重新檢查還在、沒穿在身上）
@@ -3678,7 +3662,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             }
         }
         if (ok) save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_cubeex_msg(uid, result));
+        ev.reply(dpp::ir_update_message, cm(make_maple_cubeex_msg(uid, result)));
         return;
     }
 
@@ -3691,7 +3675,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -3709,10 +3693,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_cubeex_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_cubeex_msg(uid)));
         return;
     }
 
@@ -3722,9 +3706,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (maple_is_adventuring(c)) { ask_end_adv(c, "調整能力值"); return; }
         if (c.coins < MAPLE_AP_BUYRESET_COST) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 瘋幣不足！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 瘋幣不足！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_apbuyreset_confirm_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_apbuyreset_confirm_msg(uid)));
         return;
     }
 
@@ -3733,9 +3717,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         MapleCharacter c = maple_get_or_create(uid);
         if (!maple_can_first_job(c)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 還不能轉職！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 還不能轉職！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_job1_select_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_job1_select_msg(uid)));
         return;
     }
 
@@ -3747,7 +3731,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string job_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         if (!maple_find_job(job_key) || maple_find_job(job_key)->tier != 1) return;
         {
@@ -3755,12 +3739,12 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             auto& c = maple_data[uid];
             if (!maple_can_first_job(c)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 還不能轉職！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 還不能轉職！").set_flags(dpp::m_ephemeral))); return;
             }
             c.job = job_key;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_home_msg(uid, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_maple_home_msg(uid, dn, av)));
         return;
     }
 
@@ -3769,9 +3753,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         MapleCharacter c = maple_get_or_create(uid);
         if (!maple_can_second_job(c)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 還不能二轉！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 還不能二轉！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_job2_select_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_job2_select_msg(uid)));
         return;
     }
 
@@ -3783,7 +3767,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string job_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleJobDef* jd = maple_find_job(job_key);
         if (!jd || jd->tier != 2) return;
@@ -3792,12 +3776,12 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             auto& c = maple_data[uid];
             if (!maple_can_second_job(c) || jd->parent != c.job) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 還不能二轉！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 還不能二轉！").set_flags(dpp::m_ephemeral))); return;
             }
             c.job = job_key;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_home_msg(uid, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_maple_home_msg(uid, dn, av)));
         return;
     }
 
@@ -3806,9 +3790,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         MapleCharacter c = maple_get_or_create(uid);
         if (!maple_can_third_job(c)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 還不能三轉！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 還不能三轉！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_job3_select_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_job3_select_msg(uid)));
         return;
     }
 
@@ -3817,9 +3801,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         MapleCharacter c = maple_get_or_create(uid);
         if (!maple_can_fourth_job(c)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 還不能四轉！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 還不能四轉！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_job4_quest_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_job4_quest_msg(uid)));
         return;
     }
 
@@ -3827,9 +3811,9 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         if (!check_owner("maple_j4visit_")) return;
         MapleCharacter c = maple_get_or_create(uid);
         if (!maple_can_fourth_job(c) || c.job4_stage != 2) {
-            ev.reply(dpp::ir_update_message, make_maple_job4_quest_msg(uid)); return;
+            ev.reply(dpp::ir_update_message, cm(make_maple_job4_quest_msg(uid))); return;
         }
-        ev.reply(dpp::ir_update_message, make_maple_job4_quest_msg(uid, true));
+        ev.reply(dpp::ir_update_message, cm(make_maple_job4_quest_msg(uid, true)));
         return;
     }
 
@@ -3843,7 +3827,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         try { stage = std::stoi(rest.substr(s1 + 1)); } catch (...) { return; }
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -3856,10 +3840,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_job4_quest_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_job4_quest_msg(uid)));
         return;
     }
 
@@ -3876,7 +3860,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string key = rest.substr(s2 + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string err;
         {
@@ -3908,10 +3892,10 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_job4_quest_msg(uid));
+        ev.reply(dpp::ir_update_message, cm(make_maple_job4_quest_msg(uid)));
         return;
     }
 
@@ -3923,7 +3907,7 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         std::string job_key = rest.substr(sep + 1);
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         const MapleJobDef* jd = maple_find_job(job_key);
         if (!jd || jd->tier != 3) return;
@@ -3932,12 +3916,12 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
             auto& c = maple_data[uid];
             if (!maple_can_third_job(c) || jd->parent != c.job) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 還不能三轉！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 還不能三轉！").set_flags(dpp::m_ephemeral))); return;
             }
             c.job = job_key;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_home_msg(uid, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_maple_home_msg(uid, dn, av)));
         return;
     }
 }
@@ -3954,7 +3938,7 @@ void handle_maple_button(const dpp::button_click_t& ev) {
         }
         try {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("⚠️ 這個操作發生錯誤，請稍後再試。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("⚠️ 這個操作發生錯誤，請稍後再試。").set_flags(dpp::m_ephemeral)));
         } catch (...) {}
     }
 }
@@ -3969,10 +3953,10 @@ void handle_maple_select(const dpp::select_click_t& ev, dpp::snowflake uid) {
         dpp::snowflake owner(std::stoull(cid.substr(std::string("maple_ranksel_").size())));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string filter = ev.values.empty() ? std::string("all") : ev.values[0];
-        ev.reply(dpp::ir_update_message, make_maple_rank_msg(uid, 0, filter));
+        ev.reply(dpp::ir_update_message, cm(make_maple_rank_msg(uid, 0, filter)));
         return;
     }
 
@@ -3981,10 +3965,10 @@ void handle_maple_select(const dpp::select_click_t& ev, dpp::snowflake uid) {
         dpp::snowflake owner(std::stoull(cid.substr(std::string("maple_skillsel_").size())));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string tab = ev.values.empty() ? std::string() : ev.values[0];
-        ev.reply(dpp::ir_update_message, make_maple_skill_msg(uid, tab));
+        ev.reply(dpp::ir_update_message, cm(make_maple_skill_msg(uid, tab)));
         return;
     }
 
@@ -3996,11 +3980,11 @@ void handle_maple_select(const dpp::select_click_t& ev, dpp::snowflake uid) {
         dpp::snowflake owner(std::stoull(rest.substr(0, s1)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string mode = rest.substr(s1 + 1);
         std::string cat  = ev.values.empty() ? std::string() : ev.values[0];
-        ev.reply(dpp::ir_update_message, make_maple_eqshop_msg(uid, mode, cat, 0));
+        ev.reply(dpp::ir_update_message, cm(make_maple_eqshop_msg(uid, mode, cat, 0)));
         return;
     }
 
@@ -4009,7 +3993,7 @@ void handle_maple_select(const dpp::select_click_t& ev, dpp::snowflake uid) {
         dpp::snowflake owner(std::stoull(cid.substr(17)));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         int bracket = 0;
         try { if (!ev.values.empty()) bracket = std::stoi(ev.values[0]); } catch (...) {}
@@ -4018,7 +4002,7 @@ void handle_maple_select(const dpp::select_click_t& ev, dpp::snowflake uid) {
             maple_data[uid].adv_last_bracket = bracket;
         }
         save_maple_data();
-        ev.reply(dpp::ir_update_message, make_maple_adv_region_list_msg(uid, bracket));
+        ev.reply(dpp::ir_update_message, cm(make_maple_adv_region_list_msg(uid, bracket)));
         return;
     }
 }
@@ -4034,7 +4018,7 @@ void handle_maple_modal(const dpp::form_submit_t& ev)
         dpp::snowflake owner(std::stoull(cid.substr(std::string("maple_factionptsm_").size())));
         if (owner != uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
         }
         std::map<std::string, std::string> vals;
         for (auto& row : ev.components) {
@@ -4066,11 +4050,11 @@ void handle_maple_modal(const dpp::form_submit_t& ev)
             }
         }
         if (!err.empty()) {
-            ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "❌ " + err));
+            ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "❌ " + err)));
             return;
         }
         save_maple_faction_state();
-        ev.reply(dpp::ir_update_message, make_maple_faction_commander_msg(uid, 0, "✅ 已更新陣營技能點分配"));
+        ev.reply(dpp::ir_update_message, cm(make_maple_faction_commander_msg(uid, 0, "✅ 已更新陣營技能點分配")));
         return;
     }
 
@@ -4082,7 +4066,7 @@ void handle_maple_modal(const dpp::form_submit_t& ev)
     std::string room_id = rest.substr(sep + 1);
     if (owner != uid) {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral)); return;
+            cm(dpp::message("❌ 這不是你的角色！").set_flags(dpp::m_ephemeral))); return;
     }
     std::string input;
     for (auto& row : ev.components) {
@@ -4093,7 +4077,7 @@ void handle_maple_modal(const dpp::form_submit_t& ev)
     input.erase(std::remove_if(input.begin(), input.end(), [](unsigned char ch){ return std::isspace(ch); }), input.end());
     if (!guess_valid(input)) {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 請輸入 4 個不重複的數字，例如 `0123`（這次不算次數）").set_flags(dpp::m_ephemeral)); return;
+            cm(dpp::message("❌ 請輸入 4 個不重複的數字，例如 `0123`（這次不算次數）").set_flags(dpp::m_ephemeral))); return;
     }
 
     bool failed = false;
@@ -4122,15 +4106,67 @@ void handle_maple_modal(const dpp::form_submit_t& ev)
     }
     save_maple_raid_rooms();
     if (!failed) {
-        ev.reply(dpp::ir_update_message, make_maple_raid_status_msg(uid, room_id));
+        ev.reply(dpp::ir_update_message, cm(make_maple_raid_status_msg(uid, room_id)));
         return;
     }
     save_maple_data();
-    ev.reply(dpp::ir_update_message, make_maple_ambush_msg(uid));
+    ev.reply(dpp::ir_update_message, cm(make_maple_ambush_msg(uid)));
     auto dm_all = [fail_text, member_uids]() {
-        for (auto mu : member_uids) g_bot->direct_message_create(mu, dpp::message(fail_text));
+        for (auto mu : member_uids) g_bot->direct_message_create(cm(mu), cm(dpp::message(fail_text)));
     };
     if (!announce_ch) { dm_all(); return; }
     dpp::message msg(announce_ch, fail_text);
-    g_bot->message_create(msg, [dm_all](const dpp::confirmation_callback_t& cb) { if (cb.is_error()) dm_all(); });
+    g_bot->message_create(cm(msg), [dm_all](const dpp::confirmation_callback_t& cb) { if (cb.is_error()) dm_all(); });
+}
+
+// ─── 擁有者專用「123」：自己參加的突襲，輪到自己簽到時 5~20 秒內自動簽到；其他機制（猜數字、輪盤）私訊提醒 ───
+// 由 main.cpp 每 3 秒呼叫一次（只有 g_owner_raid_auto 開著才會叫）。自動簽到排程只放記憶體，重開後重新排即可。
+void maple_owner_raid_auto_tick(dpp::snowflake owner) {
+    static std::map<std::string, time_t> checkin_due;   // room_id → 預定自動簽到的時間
+    static std::set<std::string> reminded;             // 已私訊過的「房間＋機制＋時間點」
+    time_t now = time(nullptr);
+    std::vector<std::string> dms;
+    bool changed = false;
+    {
+        std::lock_guard<std::mutex> lk(data_mutex);
+        std::set<std::string> alive;
+        for (auto& [id, room] : maple_raid_rooms) {
+            if (room.state != "fighting" || !maple_raid_room_has_member(room, owner)) continue;
+            { int64_t a0 = room.accum_secs; time_t r0 = room.resume_at;
+              maple_raid_progress_secs_locked(room, now); // 先把時鐘推到現在，才知道有沒有開新的關卡
+              if (room.accum_secs != a0 || room.resume_at != r0) changed = true; }
+            const MapleRaidBossDef* boss = maple_find_raid_boss(room.boss_key);
+            std::string where = (boss ? boss->name : room.boss_key) + "（<#" + std::to_string((uint64_t)room.channel_id) + ">）";
+            std::string stamp = id + "|" + std::to_string(room.accum_secs);
+
+            // 簽到：輪到自己 → 隨機 5~20 秒後自動簽
+            if (room.resume_at <= 0 && maple_raid_can_checkin(room, boss, owner)) {
+                alive.insert(id);
+                auto it = checkin_due.find(id);
+                if (it == checkin_due.end()) {
+                    checkin_due[id] = now + std::uniform_int_distribution<int>(5, 20)(maple_wb_rng());
+                } else if (now >= it->second) {
+                    if (maple_raid_do_checkin_locked(room, owner, now)) changed = true;
+                    checkin_due.erase(it);
+                    alive.erase(id);
+                }
+            }
+            if (room.resume_at > 0) continue;
+            // 猜數字輪到自己
+            if (room.guess_active && room.guess_uid == owner && reminded.insert(stamp + "|guess").second)
+                dms.push_back("🔢 " + where + " 輪到你**猜數字**了！");
+            // 輪盤對決輪到自己
+            if (room.rd_active && room.rd_call_uid == 0 && room.rd_uid == owner
+                && reminded.insert(stamp + "|rd|" + std::to_string(room.rd_is_retry ? 2 : 1)).second)
+                dms.push_back("🔫 " + where + " 輪到你**輪盤對決**了！");
+            // 輪盤等人按「呼叫隊友」
+            if (room.rd_active && room.rd_call_uid != 0 && reminded.insert(stamp + "|rdcall").second)
+                dms.push_back("📣 " + where + " 輪盤對決輸了，等人按**呼叫隊友**"
+                              + std::string(room.rd_call_uid == owner ? "（下一位是你）" : "") + "！");
+        }
+        for (auto it = checkin_due.begin(); it != checkin_due.end();) it = alive.count(it->first) ? std::next(it) : checkin_due.erase(it);
+        if (reminded.size() > 2000) reminded.clear();
+    }
+    if (changed) save_maple_raid_rooms();
+    for (auto& t : dms) g_bot->direct_message_create(cm(owner), cm(dpp::message(t)));
 }

@@ -290,7 +290,7 @@ static void invalidate_old_msg(dpp::cluster& bot, dpp::snowflake uid) {
         dpp::message expired = make_expired_msg();
         expired.id = old.msg_id;
         expired.channel_id = old.channel_id;
-        bot.message_edit(expired);
+        bot.message_edit(cm(expired));
         std::lock_guard<std::mutex> lk(data_mutex);
         msg_owner.erase(old.msg_id);
     }
@@ -305,7 +305,7 @@ static void start_cmd(dpp::cluster& bot, dpp::snowflake uid,
     invalidate_old_msg(bot, uid);
     if (reply_to) msg.set_reference(reply_to);
     msg.channel_id = channel_id;
-    bot.message_create(msg, [uid, channel_id, on_error](const dpp::confirmation_callback_t& cb) {
+    bot.message_create(cm(msg), [uid, channel_id, on_error](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             auto& m = std::get<dpp::message>(cb.value);
             std::lock_guard<std::mutex> lk(data_mutex);

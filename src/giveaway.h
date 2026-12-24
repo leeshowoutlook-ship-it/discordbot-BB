@@ -100,7 +100,7 @@ static void end_giveaway(dpp::cluster& bot, uint64_t gid) {
     if (gw.msg_id) {
         dpp::message ended = make_giveaway_ended_msg(gw, winners);
         ended.id = gw.msg_id; ended.channel_id = gw.channel_id;
-        bot.message_edit(ended);
+        bot.message_edit(cm(ended));
     }
 
     // Announce: ping mention + winners
@@ -112,7 +112,7 @@ static void end_giveaway(dpp::cluster& bot, uint64_t gid) {
     } else {
         ann << "😢 **" << gw.prize << "** 抽獎結束，但沒有人參與。";
     }
-    bot.message_create(dpp::message(gw.channel_id, ann.str()));
+    bot.message_create(cm(dpp::message(gw.channel_id, ann.str())));
 }
 
 // ─── Periodic check ───────────────────────────────────────────────────────────

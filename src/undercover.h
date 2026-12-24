@@ -958,7 +958,7 @@ static void uc_start_round(uint64_t gid) {
     }
     auto msg = uc_describe_msg(snap);
     msg.channel_id = snap.channel_id;
-    g_bot->message_create(msg, [gid](const dpp::confirmation_callback_t& cb) {
+    g_bot->message_create(cm(msg), [gid](const dpp::confirmation_callback_t& cb) {
         if (cb.is_error()) return;
         std::lock_guard<std::mutex> lk(data_mutex);
         if (uc_games.count(gid))
@@ -997,7 +997,7 @@ static void uc_end_game(uint64_t gid, bool civ_win, bool by_guess) {
 
     auto msg = uc_gameover_msg(snap, civ_win, by_guess);
     msg.channel_id = snap.channel_id;
-    g_bot->message_create(msg);
+    g_bot->message_create(cm(msg));
 }
 
 // ─── Actual elimination (after guess phase or for civilians) ─────────────────
@@ -1019,7 +1019,7 @@ static void uc_do_eliminate_confirmed(uint64_t gid, dpp::snowflake elim_uid) {
     }
     auto msg = uc_elim_msg(snap, elim_uid);
     msg.channel_id = snap.channel_id;
-    g_bot->message_create(msg);
+    g_bot->message_create(cm(msg));
 
     if (over) uc_end_game(gid, civ_win, false);
     else      uc_start_round(gid);
@@ -1060,7 +1060,7 @@ static void uc_start_guess_phase(uint64_t gid, dpp::snowflake elim_uid) {
             dpp::message m;
             m.set_content("⏰ 猜詞時間結束，正式淘汰！");
             m.channel_id = channel_id;
-            g_bot->message_create(m);
+            g_bot->message_create(cm(m));
             uc_do_eliminate_confirmed(gid, elim_uid);
         }
     }, 100);
@@ -1084,7 +1084,7 @@ static void uc_start_guess_phase(uint64_t gid, dpp::snowflake elim_uid) {
         .set_style(dpp::cos_primary));
     dpp::message m; m.add_embed(e); m.add_component(row);
     m.channel_id = channel_id;
-    g_bot->message_create(m);
+    g_bot->message_create(cm(m));
 }
 
 // ─── Eliminate one player: civilians go directly, spy/blank gets guess chance ─
@@ -1139,7 +1139,7 @@ static void uc_resolve_vote(uint64_t gid) {
     if (!pk_cands.empty()) {
         auto pmsg = uc_pk_msg(snap);
         pmsg.channel_id = snap.channel_id;
-        g_bot->message_create(pmsg, [gid](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(pmsg), [gid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 if (uc_games.count(gid))
@@ -1151,7 +1151,7 @@ static void uc_resolve_vote(uint64_t gid) {
     } else {
         dpp::message m; m.set_content("🚫 本輪無人獲得票數，進入下一輪！");
         m.channel_id = snap.channel_id;
-        g_bot->message_create(m);
+        g_bot->message_create(cm(m));
         { std::lock_guard<std::mutex> lk(data_mutex);
           if (uc_games.count(gid)) uc_games[gid].round++; }
         uc_start_round(gid);
@@ -1188,7 +1188,7 @@ static void uc_resolve_pk(uint64_t gid) {
     } else {
         dpp::message m; m.set_content("⚡ PK 仍然平票！**本輪無人淘汰**，進入下一輪！");
         m.channel_id = snap.channel_id;
-        g_bot->message_create(m);
+        g_bot->message_create(cm(m));
         { std::lock_guard<std::mutex> lk(data_mutex);
           if (uc_games.count(gid)) uc_games[gid].round++; }
         uc_start_round(gid);
@@ -1257,13 +1257,13 @@ static void uc_begin_game(uint64_t gid) {
                 .set_footer(dpp::embed_footer()
                     .set_text("⚠️ 不能直接說出詞本身！遊戲 #" + std::to_string(snap.id)));
         }
-        g_bot->direct_message_create(p.uid, dpp::message().add_embed(dm_e));
+        g_bot->direct_message_create(cm(p.uid), cm(dpp::message().add_embed(dm_e)));
     }
 
     dpp::message note;
     note.set_content("📨 詞已透過私訊發送給所有玩家！若未收到，請確認已開放伺服器成員私訊。");
     note.channel_id = snap.channel_id;
-    g_bot->message_create(note);
+    g_bot->message_create(cm(note));
 
     uc_start_round(gid);
 }

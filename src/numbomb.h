@@ -256,9 +256,9 @@ static int nb_random_pick(const NbGame& g) {
 
 // ─── 計時器 ───────────────────────────────────────────────────────────────────
 static void nb_edit_game_msg(dpp::message m, uint64_t ch, uint64_t msg_id) {
-    if (!g_bot || !msg_id) { if (g_bot) { m.channel_id = ch; g_bot->message_create(m); } return; }
+    if (!g_bot || !msg_id) { if (g_bot) { m.channel_id = ch; g_bot->message_create(cm(m)); } return; }
     m.id = msg_id; m.channel_id = ch;
-    g_bot->message_edit(m);
+    g_bot->message_edit(cm(m));
 }
 static void nb_arm_turn_timer(uint64_t ch, int seq, int secs);
 // 回合超時：幫目前的人亂猜
@@ -365,7 +365,7 @@ static bool nb_handle_button(const dpp::button_click_t& ev) {
     if (cid.rfind("nb_", 0) != 0) return false;
     const dpp::user& user = ev.command.get_issuing_user();
     uint64_t uid = (uint64_t)user.id;
-    auto eph = [&](const std::string& t) { ev.reply(dpp::ir_channel_message_with_source, dpp::message(t).set_flags(dpp::m_ephemeral)); };
+    auto eph = [&](const std::string& t) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(t).set_flags(dpp::m_ephemeral))); };
 
     if (cid.rfind("nb_again_", 0) == 0) { // nb_again_<ch>_<fee>
         std::string rest = cid.substr(9);
@@ -375,7 +375,7 @@ static bool nb_handle_button(const dpp::button_click_t& ev) {
         dpp::message m;
         if (!nb_create(ev.command.channel_id, user.id, fee, nb_display_name(ev.command), user.get_avatar_url(), m)) { eph(m.content); return true; }
         uint64_t ch = (uint64_t)ev.command.channel_id;
-        ev.reply(dpp::ir_channel_message_with_source, m);
+        ev.reply(dpp::ir_channel_message_with_source, cm(m));
         ev.get_original_response([ch](const dpp::confirmation_callback_t& c2) {
             if (!c2.is_error()) nb_set_msg_id(ch, std::get<dpp::message>(c2.value).id);
         });
@@ -466,7 +466,7 @@ static bool nb_handle_button(const dpp::button_click_t& ev) {
     if (!err.empty()) { eph("❌ " + err); return true; }
     if (chips_changed) save_chips();
     save_numbomb();
-    ev.reply(dpp::ir_update_message, out);
+    ev.reply(dpp::ir_update_message, cm(out));
     if (arm_seq >= 0) nb_arm_turn_timer(ch, arm_seq, NB_TURN_SECS);
     return true;
 }
@@ -485,7 +485,7 @@ static bool nb_handle_form(const dpp::form_submit_t& ev) {
         for (auto& sub : row.components) if (std::holds_alternative<std::string>(sub.value)) input = std::get<std::string>(sub.value);
     }
     uint64_t uid = (uint64_t)ev.command.get_issuing_user().id;
-    auto eph = [&](const std::string& t) { ev.reply(dpp::ir_channel_message_with_source, dpp::message(t).set_flags(dpp::m_ephemeral)); };
+    auto eph = [&](const std::string& t) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(t).set_flags(dpp::m_ephemeral))); };
     dpp::message out; std::string err; bool boom = false; int arm_seq = -1;
     {
         std::lock_guard<std::mutex> lk(data_mutex);
@@ -510,7 +510,7 @@ static bool nb_handle_form(const dpp::form_submit_t& ev) {
     if (!err.empty()) { eph("❌ " + err); return true; }
     if (boom) save_chips();
     save_numbomb();
-    ev.reply(dpp::ir_update_message, out);
+    ev.reply(dpp::ir_update_message, cm(out));
     if (arm_seq >= 0) nb_arm_turn_timer(ch, arm_seq, NB_TURN_SECS);
     return true;
 }

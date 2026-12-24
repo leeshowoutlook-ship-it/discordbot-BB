@@ -1,0 +1,7 @@
+位於 C:\Users\USER2021\discordbot-BB\update_bot.ps1:25 字元:44
++ if ($code -ne 0 -or -not (Test-Path $exe)) {
++                                            ~
+陳述式區塊或類型定義中缺少 '}'。
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingEndCurlyBrace
+ 

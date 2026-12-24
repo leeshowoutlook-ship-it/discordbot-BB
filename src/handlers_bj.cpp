@@ -85,7 +85,7 @@ void handle_bj_message(const dpp::message_create_t& ev, const std::string& conte
         dpp::message resume_msg;
         if (bj_resume_if_active(uid, resume_msg)) {
             resume_msg.set_reference(ev.msg.id); resume_msg.channel_id = ch;
-            g_bot->message_create(resume_msg); return;
+            g_bot->message_create(cm(resume_msg)); return;
         }
     }
     std::string rest = content.size() > 4 ? content.substr(4) : "";
@@ -97,7 +97,7 @@ void handle_bj_message(const dpp::message_create_t& ev, const std::string& conte
         BetRoomCheck r = resolve_bet_room(uid, ch, bet);
         if (r != BetRoomCheck::OK) {
             dpp::message m; m.set_content(bet_room_check_msg(r, "用法：`!21 <籌碼量>`  例：`!21 100` 或 `!21 ALL`"));
-            m.set_reference(ev.msg.id); m.channel_id = ch; g_bot->message_create(m); return;
+            m.set_reference(ev.msg.id); m.channel_id = ch; g_bot->message_create(cm(m)); return;
         }
     }
     int64_t bal = get_chips(uid);
@@ -106,14 +106,14 @@ void handle_bj_message(const dpp::message_create_t& ev, const std::string& conte
         e.set_description("你持有 **" + std::to_string(bal) + "** 碼，無法下注 **" + std::to_string(bet) + "** 碼。");
         dpp::message m; m.add_embed(e);
         m.set_reference(ev.msg.id); m.channel_id = ch;
-        g_bot->message_create(m); return;
+        g_bot->message_create(cm(m)); return;
     }
 
     auto [g, status, resumed] = bj_start_game(uid, ch, bet, ev.msg.author.get_avatar_url(), ev.msg.author.username);
     dpp::message bj_msg = make_bj_msg(g, status);
     bj_msg.set_reference(ev.msg.id); bj_msg.channel_id = ch;
-    if (resumed) { g_bot->message_create(bj_msg); return; } // 導向既有的那場，不是新開的局，不用更新 msg_id
-    g_bot->message_create(bj_msg, [uid, gid = g.id](const dpp::confirmation_callback_t& cb) {
+    if (resumed) { g_bot->message_create(cm(bj_msg)); return; } // 導向既有的那場，不是新開的局，不用更新 msg_id
+    g_bot->message_create(cm(bj_msg), [uid, gid = g.id](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             auto& m = std::get<dpp::message>(cb.value);
             { std::lock_guard<std::mutex> lk(data_mutex);
@@ -140,23 +140,23 @@ void handle_bj_button(const dpp::button_click_t& ev)
         int64_t bet = std::stoll(rest.substr(sep + 1));
         if (uid != orig_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 不是你的遊戲！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 不是你的遊戲！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             BetRoomCheck r = resolve_bet_room(uid, ev.command.channel_id, bet);
             if (r != BetRoomCheck::OK) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message(bet_room_check_msg(r, "")).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message(bet_room_check_msg(r, "")).set_flags(dpp::m_ephemeral))); return;
             }
             if (get_chips(uid) < bet) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 籌碼不足 " + std::to_string(bet) + " 碼！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 籌碼不足 " + std::to_string(bet) + " 碼！").set_flags(dpp::m_ephemeral))); return;
             }
         }
         const dpp::user& u = ev.command.get_issuing_user();
         auto [g, status, resumed] = bj_start_game(uid, ev.command.channel_id, bet, u.get_avatar_url(), u.username);
         (void)resumed; // 理論上這裡不會發生（舊局在 game_over 時已被清掉），保留只是為了讓回傳值照常導向現況
-        ev.reply(dpp::ir_channel_message_with_source, make_bj_msg(g, status));
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_bj_msg(g, status)));
         ev.get_original_response([uid, gid = g.id](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 auto& m = std::get<dpp::message>(cb.value);
@@ -186,17 +186,17 @@ void handle_bj_button(const dpp::button_click_t& ev)
         // reply（網路呼叫）移到鎖外，避免持有 data_mutex 期間卡住其他人的操作
         if (check == 1) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("⚠️ 遊戲已結束。").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("⚠️ 遊戲已結束。").set_flags(dpp::m_ephemeral))); return;
         }
         if (check == 2) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的遊戲！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的遊戲！").set_flags(dpp::m_ephemeral))); return;
         }
         // 先 ack 避免 Discord 3 秒 timeout（存檔 I/O 可能耗時）
-        ev.reply(dpp::ir_deferred_update_message, dpp::message());
+        ev.reply(dpp::ir_deferred_update_message, cm(dpp::message()));
         dpp::message updated = handle_bj_button(action, gid, uid);
         if (updated.embeds.empty()) {
-            ev.edit_original_response(dpp::message("⚠️ 遊戲不存在。")); return;
+            ev.edit_original_response(cm(dpp::message("⚠️ 遊戲不存在。"))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -206,7 +206,7 @@ void handle_bj_button(const dpp::button_click_t& ev)
                 bj_games.erase(it);
             }
         }
-        ev.edit_original_response(updated);
+        ev.edit_original_response(cm(updated));
     }
 }
 
@@ -219,7 +219,7 @@ void handle_bj_slash(const dpp::slashcommand_t& ev, const std::string& cmd_name,
     {
         dpp::message resume_msg;
         if (bj_resume_if_active(uid, resume_msg)) {
-            ev.reply(dpp::ir_channel_message_with_source, resume_msg); return;
+            ev.reply(dpp::ir_channel_message_with_source, cm(resume_msg)); return;
         }
     }
     int64_t bet = 0;
@@ -233,7 +233,7 @@ void handle_bj_slash(const dpp::slashcommand_t& ev, const std::string& cmd_name,
         BetRoomCheck r = resolve_bet_room(uid, ch, bet);
         if (r != BetRoomCheck::OK) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message(bet_room_check_msg(r, "用法：`/21 籌碼:100` 或 `/21 籌碼:ALL`")).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message(bet_room_check_msg(r, "用法：`/21 籌碼:100` 或 `/21 籌碼:ALL`")).set_flags(dpp::m_ephemeral))); return;
         }
     }
     int64_t bal = get_chips(uid);
@@ -241,13 +241,13 @@ void handle_bj_slash(const dpp::slashcommand_t& ev, const std::string& cmd_name,
         dpp::embed e; e.set_title("❌  籌碼不足").set_color(0xE74C3C);
         e.set_description("你持有 **" + std::to_string(bal) + "** 碼，無法下注 **" + std::to_string(bet) + "** 碼。");
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message().add_embed(e).set_flags(dpp::m_ephemeral)); return;
+            cm(dpp::message().add_embed(e).set_flags(dpp::m_ephemeral))); return;
     }
 
     const dpp::user& u = ev.command.get_issuing_user();
     auto [g, status, resumed] = bj_start_game(uid, ch, bet, u.get_avatar_url(), u.username);
     (void)resumed; // 已經在上面先檢查過進行中的局了，這裡實際上不會是 true
-    ev.reply(dpp::ir_channel_message_with_source, make_bj_msg(g, status));
+    ev.reply(dpp::ir_channel_message_with_source, cm(make_bj_msg(g, status)));
     ev.get_original_response([uid, gid = g.id](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             auto& m = std::get<dpp::message>(cb.value);

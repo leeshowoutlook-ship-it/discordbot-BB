@@ -18,7 +18,7 @@ void handle_adv_slash(const dpp::slashcommand_t& ev,
 
     if (cmd_name == "收藏" || cmd_name == "collect") {
         ev.reply(dpp::ir_channel_message_with_source,
-            make_collection_msg(uid, dn, av));
+            cm(make_collection_msg(uid, dn, av)));
         ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -28,7 +28,7 @@ void handle_adv_slash(const dpp::slashcommand_t& ev,
     }
     else if (cmd_name == "探險" || cmd_name == "adventure") {
         ev.reply(dpp::ir_channel_message_with_source,
-            make_adv_main_msg(uid, dn, av));
+            cm(make_adv_main_msg(uid, dn, av)));
         ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -38,7 +38,7 @@ void handle_adv_slash(const dpp::slashcommand_t& ev,
     }
     else if (cmd_name == "強化" || cmd_name == "enhance") {
         ev.reply(dpp::ir_channel_message_with_source,
-            make_enhance_main_msg(uid, dn, av));
+            cm(make_enhance_main_msg(uid, dn, av)));
         ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -59,7 +59,7 @@ void handle_adv_modal(const dpp::form_submit_t& ev)
         dpp::snowflake modal_uid(std::stoull(cid.substr(16)));
         if (issuer != modal_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的操作！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的操作！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string input;
         for (auto& row : ev.components) {
@@ -94,13 +94,13 @@ void handle_adv_modal(const dpp::form_submit_t& ev)
         if (setup_msg_id && setup_ch_id) {
             auto upd = make_adv_setup_msg(modal_uid, mdn, mav, notice);
             upd.id = setup_msg_id; upd.channel_id = setup_ch_id;
-            g_bot->message_edit(upd);
+            g_bot->message_edit(cm(upd));
         }
         std::string ack = notice.empty()
             ? "✅ 探險資金已設定為 **" + std::to_string(amount) + "** 碼。"
             : notice;
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message(ack).set_flags(dpp::m_ephemeral));
+            cm(dpp::message(ack).set_flags(dpp::m_ephemeral)));
         return;
     }
 }

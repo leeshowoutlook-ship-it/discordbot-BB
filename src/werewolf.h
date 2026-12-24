@@ -760,7 +760,7 @@ static void send_role_dms(dpp::cluster& bot, const WolfGame& g) {
         dpp::embed e;
         e.set_title(emoji + "  你的角色：" + p.role).set_color(0x5865F2);
         e.set_description(desc + "\n\n**座位：" + std::to_string(p.seat) + "**");
-        bot.direct_message_create(p.uid, dpp::message().add_embed(e));
+        bot.direct_message_create(cm(p.uid), cm(dpp::message().add_embed(e)));
     }
 }
 
@@ -822,13 +822,13 @@ static void resolve_mvp_vote(dpp::cluster& bot, uint64_t gid) {
     if (vote_msg_id) {
         dpp::embed fe; fe.set_title("🏆  MVP 投票結束").set_color(0x808080);
         dpp::message upd; upd.id = vote_msg_id; upd.channel_id = ch; upd.add_embed(fe);
-        bot.message_edit(upd);
+        bot.message_edit(cm(upd));
     }
     dpp::embed e; e.set_title("🏆  MVP 揭曉！").set_color(0xF1C40F);
     if (!vote_detail.empty()) e.add_field("📋 投票明細", vote_detail, false);
     e.add_field(mvp_uid ? "🏆 本場 MVP" : "結果",
                 mvp_uid ? "<@" + std::to_string((uint64_t)mvp_uid) + "> 恭喜！" : "平票，無法選出 MVP", false);
-    bot.message_create(dpp::message(ch, "").add_embed(e));
+    bot.message_create(cm(dpp::message(ch, "").add_embed(e)));
     if (wolf_thread) bot.channel_delete(wolf_thread);
 }
 
@@ -870,8 +870,8 @@ static void end_game(dpp::cluster& bot, uint64_t gid, const std::string& winner)
         }
     }
     save_wolf_player_stats();
-    bot.message_create(gm);
-    bot.message_create(mvp_msg, [gid](const dpp::confirmation_callback_t& cb) {
+    bot.message_create(cm(gm));
+    bot.message_create(cm(mvp_msg), [gid](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = wolf_games.find(gid);
@@ -900,7 +900,7 @@ static void trigger_hunter(dpp::cluster& bot, uint64_t gid, WolfPhase after) {
         hm = make_hunter_msg(g);
         hm.channel_id = ch;
     }
-    bot.message_create(hm);
+    bot.message_create(cm(hm));
 }
 
 static void continue_after_hunter(dpp::cluster& bot, uint64_t gid) {
@@ -951,7 +951,7 @@ static void trigger_badge(dpp::cluster& bot, uint64_t gid, WolfPhase after) {
         bm = make_badge_msg(g);
         bm.channel_id = ch;
     }
-    bot.message_create(bm);
+    bot.message_create(cm(bm));
 }
 
 static void continue_after_badge(dpp::cluster& bot, uint64_t gid) {
@@ -1009,9 +1009,9 @@ static void start_night(dpp::cluster& bot, uint64_t gid) {
         dpp::embed e;
         e.set_title("🌙  第 " + std::to_string(day) + " 天 — 入夜").set_color(0x2C3E50);
         e.set_description("🌙 天黑請閉眼\n狼人請在狼人討論串投票...");
-        bot.message_create(dpp::message(ch, "").add_embed(e));
+        bot.message_create(cm(dpp::message(ch, "").add_embed(e)));
     }
-    bot.message_create(wolf_msg, [gid](const dpp::confirmation_callback_t& cb){
+    bot.message_create(cm(wolf_msg), [gid](const dpp::confirmation_callback_t& cb){
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = wolf_games.find(gid);
@@ -1041,7 +1041,7 @@ static void proceed_to_seer(dpp::cluster& bot, uint64_t gid) {
         if (seer_uid) seer_msg = make_seer_dm_msg(g);
     }
     if (!seer_uid) { proceed_to_witch(bot, gid); return; }
-    bot.direct_message_create(seer_uid, seer_msg, [gid](const dpp::confirmation_callback_t& cb){
+    bot.direct_message_create(cm(seer_uid), cm(seer_msg), [gid](const dpp::confirmation_callback_t& cb){
         if (!cb.is_error()) {
             auto& m = std::get<dpp::message>(cb.value);
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1065,7 +1065,7 @@ static void proceed_to_witch(dpp::cluster& bot, uint64_t gid) {
         if (witch_uid) witch_msg = make_witch_dm_msg(g);
     }
     if (!witch_uid) { resolve_night(bot, gid); return; }
-    bot.direct_message_create(witch_uid, witch_msg, [gid](const dpp::confirmation_callback_t& cb){
+    bot.direct_message_create(cm(witch_uid), cm(witch_msg), [gid](const dpp::confirmation_callback_t& cb){
         if (!cb.is_error()) {
             auto& m = std::get<dpp::message>(cb.value);
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -1127,9 +1127,9 @@ static void resolve_night(dpp::cluster& bot, uint64_t gid) {
         dpp::embed wake;
         wake.set_title("☀️  天亮了 — 第 " + std::to_string(day) + " 天").set_color(0xF39C12);
         wake.set_description("天亮了！**先進行警長競選**，死亡名單稍後公布。");
-        bot.message_create(dpp::message(ch, "").add_embed(wake));
+        bot.message_create(cm(dpp::message(ch, "").add_embed(wake)));
         nm.channel_id = ch;
-        bot.message_create(nm);
+        bot.message_create(cm(nm));
         return;
     }
 
@@ -1183,7 +1183,7 @@ static void resolve_sheriff_vote(dpp::cluster& bot, uint64_t gid) {
         dpp::embed fe; fe.set_title("🏅  警長競選 — 結算完畢").set_color(0x808080);
         fe.set_description("投票已結算，請見下方明細。");
         dpp::message upd; upd.id = svote_msg_id; upd.channel_id = ch; upd.add_embed(fe);
-        bot.message_edit(upd);
+        bot.message_edit(cm(upd));
     }
     dpp::embed e;
     if (!vote_detail.empty()) e.add_field("📋 投票明細", vote_detail, false);
@@ -1197,7 +1197,7 @@ static void resolve_sheriff_vote(dpp::cluster& bot, uint64_t gid) {
         e.set_title("⏭  流票 — 無警長").set_color(0x808080);
         e.add_field("結果", "本局無警長。", false);
     }
-    bot.message_create(dpp::message(ch, "").add_embed(e));
+    bot.message_create(cm(dpp::message(ch, "").add_embed(e)));
     announce_night_and_start_day(bot, gid);
 }
 
@@ -1253,7 +1253,7 @@ static void announce_night_and_start_day(dpp::cluster& bot, uint64_t gid) {
             }
             e.set_description("昨晚 **" + std::to_string(deaths.size()) + "** 人死亡：\n" + desc);
         }
-        bot.message_create(dpp::message(ch, "").add_embed(e));
+        bot.message_create(cm(dpp::message(ch, "").add_embed(e)));
     }
 
     if (has_win) { end_game(bot, gid, win_str); return; }
@@ -1324,7 +1324,7 @@ static void start_last_words(dpp::cluster& bot, uint64_t gid,
         .set_label("✅ 結束遺言").set_id("wolf_last_words_" + std::to_string(gid)).set_style(dpp::cos_primary));
     msg.add_component(row);
     msg.channel_id = ch;
-    bot.message_create(msg);
+    bot.message_create(cm(msg));
 }
 
 static void continue_last_words(dpp::cluster& bot, uint64_t gid) {
@@ -1361,7 +1361,7 @@ static void proceed_to_speak_order(dpp::cluster& bot, uint64_t gid) {
         if (need_dir) {
             g.phase = WolfPhase::SHERIFF_SPEAK_DIR;
             dpp::message dm = make_sheriff_dir_msg(g); dm.channel_id = ch;
-            bot.message_create(dm);
+            bot.message_create(cm(dm));
             return;
         }
     }
@@ -1386,7 +1386,7 @@ static void start_sheriff_speech(dpp::cluster& bot, uint64_t gid) {
             // No candidates left after withdrawals → go to vote
             g.phase = WolfPhase::SHERIFF_VOTE;
             msg = make_sheriff_vote_msg(g); msg.channel_id = ch;
-            bot.message_create(msg, [gid](const dpp::confirmation_callback_t& cb){
+            bot.message_create(cm(msg), [gid](const dpp::confirmation_callback_t& cb){
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     auto it = wolf_games.find(gid);
@@ -1398,7 +1398,7 @@ static void start_sheriff_speech(dpp::cluster& bot, uint64_t gid) {
         }
         msg = make_speak_window_msg(g); msg.channel_id = ch;
     }
-    bot.message_create(msg);
+    bot.message_create(cm(msg));
 }
 
 // ─── Day speak phase ──────────────────────────────────────────────────────────
@@ -1420,7 +1420,7 @@ static void start_day_speak(dpp::cluster& bot, uint64_t gid) {
         }
         msg = make_speak_window_msg(g); msg.channel_id = ch;
     }
-    bot.message_create(msg);
+    bot.message_create(cm(msg));
 }
 
 // ─── Advance speaker ──────────────────────────────────────────────────────────
@@ -1456,7 +1456,7 @@ static void advance_speaker(dpp::cluster& bot, uint64_t gid) {
                 g.phase = WolfPhase::SHERIFF_VOTE;
                 vm = make_sheriff_vote_msg(g); vm.channel_id = ch;
             }
-            bot.message_create(vm, [gid](const dpp::confirmation_callback_t& cb){
+            bot.message_create(cm(vm), [gid](const dpp::confirmation_callback_t& cb){
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     auto it = wolf_games.find(gid);
@@ -1469,7 +1469,7 @@ static void advance_speaker(dpp::cluster& bot, uint64_t gid) {
             start_day_vote(bot, gid);
         }
     } else {
-        bot.message_create(msg);
+        bot.message_create(cm(msg));
     }
 }
 
@@ -1523,9 +1523,9 @@ static void resolve_pk_vote(dpp::cluster& bot, uint64_t gid) {
         }
         if (g.day_vote_msg_pk_id) {
             dpp::message upd; upd.id = g.day_vote_msg_pk_id; upd.channel_id = ch; upd.add_embed(e);
-            bot.message_edit(upd);
+            bot.message_edit(cm(upd));
         } else {
-            bot.message_create(dpp::message(ch, "").add_embed(e));
+            bot.message_create(cm(dpp::message(ch, "").add_embed(e)));
         }
     }
     if (pk_tie || !eliminated) { start_night(bot, gid); return; }
@@ -1563,7 +1563,7 @@ static void start_day_vote(dpp::cluster& bot, uint64_t gid) {
         vm = make_day_vote_msg(g);
         vm.channel_id = ch;
     }
-    bot.message_create(vm, [gid](const dpp::confirmation_callback_t& cb){
+    bot.message_create(cm(vm), [gid](const dpp::confirmation_callback_t& cb){
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = wolf_games.find(gid);
@@ -1644,7 +1644,7 @@ static void resolve_day_vote(dpp::cluster& bot, uint64_t gid) {
         fe.set_title("🗳️  投票結束 — 第 " + std::to_string(vote_day) + " 天").set_color(0x808080);
         fe.set_description("投票已結算，請見下方明細。");
         dpp::message upd; upd.id = vote_msg_id; upd.channel_id = ch; upd.add_embed(fe);
-        bot.message_edit(upd); // no components = buttons removed
+        bot.message_edit(cm(upd)); // no components = buttons removed
     }
 
     // Tie → PK
@@ -1654,7 +1654,7 @@ static void resolve_day_vote(dpp::cluster& bot, uint64_t gid) {
         if (g.phase == WolfPhase::DAY_VOTE_PK) {
             dpp::message pm = make_day_pk_vote_msg(g);
             pm.channel_id = ch;
-            bot.message_create(pm, [gid](const dpp::confirmation_callback_t& cb){
+            bot.message_create(cm(pm), [gid](const dpp::confirmation_callback_t& cb){
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     auto it = wolf_games.find(gid);
@@ -1684,7 +1684,7 @@ static void resolve_day_vote(dpp::cluster& bot, uint64_t gid) {
                         (p ? p->display_name : "?") + "**" +
                         (is_hunter ? "　身分：**獵人 🏹**" : ""), false);
         }
-        bot.message_create(dpp::message(ch, "").add_embed(e));
+        bot.message_create(cm(dpp::message(ch, "").add_embed(e)));
     }
 
     if (has_win) { end_game(bot, gid, win_str); return; }
@@ -1743,7 +1743,7 @@ static void begin_wolf_game(dpp::cluster& bot, uint64_t gid) {
         e.set_title("🐺  狼人殺 — 遊戲開始！").set_color(0x8B0000);
         e.set_description("角色已通過私訊發送，請查收！\n\n" + player_list_str(g));
         e.set_footer(dpp::embed_footer().set_text("第一晚入夜，天亮後進行警長競選"));
-        bot.message_create(dpp::message(ch, "").add_embed(e));
+        bot.message_create(cm(dpp::message(ch, "").add_embed(e)));
     }
 
     // If game started inside a thread, we must create the wolf thread in the parent channel.
@@ -1769,7 +1769,7 @@ static void begin_wolf_game(dpp::cluster& bot, uint64_t gid) {
             }
             dpp::embed e; e.set_title("⚠️ 無法建立私人討論串").set_color(0xE74C3C)
                           .set_description("狼人討論串建立失敗，狼人請自行私訊協商！");
-            bot.message_create(dpp::message(ch2, "").add_embed(e));
+            bot.message_create(cm(dpp::message(ch2, "").add_embed(e)));
 
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -1813,7 +1813,7 @@ static void begin_wolf_game(dpp::cluster& bot, uint64_t gid) {
                 we.set_description(we.description + wm);
             }
         }
-        bot.message_create(dpp::message(thread_id, "").add_embed(we));
+        bot.message_create(cm(dpp::message(thread_id, "").add_embed(we)));
 
         start_night(bot, gid);
     }); // thread_create callback

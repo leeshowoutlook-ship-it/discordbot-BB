@@ -428,5 +428,5 @@ static void bj_disable_old_msg(dpp::cluster& bot, const BJGame& g) {
             btn.disabled = true;
     dm.id = g.msg_id;
     dm.channel_id = g.channel_id;
-    bot.message_edit(dm);
+    bot.message_edit(cm(dm));
 }

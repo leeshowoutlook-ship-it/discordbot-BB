@@ -84,7 +84,7 @@ void handle_hunt_message(const dpp::message_create_t& ev, const std::string& con
         dpp::message resume_msg;
         if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
             resume_msg.channel_id = ch;
-            g_bot->message_create(resume_msg, [uid, ch](const dpp::confirmation_callback_t& cb) {
+            g_bot->message_create(cm(resume_msg), [uid, ch](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     auto mid = std::get<dpp::message>(cb.value).id;
                     { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[mid] = uid; }
@@ -100,7 +100,7 @@ void handle_hunt_message(const dpp::message_create_t& ev, const std::string& con
           auto it = pet_data.find(uid); if (it != pet_data.end()) pet = it->second; }
         dpp::message m = make_hunt_main_msg(uid, pet, dn, av);
         m.channel_id = ch;
-        g_bot->message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -109,7 +109,7 @@ void handle_hunt_message(const dpp::message_create_t& ev, const std::string& con
     }
     else if (content == "!狩獵規則") {
         dpp::message m; m.channel_id = ch; m.add_embed(make_hunt_rules_embed());
-        g_bot->message_create(m);
+        g_bot->message_create(cm(m));
     }
 }
 
@@ -127,16 +127,16 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     // ── hunt_village_{uid}: 選擇村落 ─────────────────────────────────────────
     if (cid.rfind("hunt_village_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(13)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         { std::lock_guard<std::mutex> lk(data_mutex);
           if (village_games.count(uid)) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你已有進行中的村落挑戰！").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你已有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)));
             return;
           }
           bool has_scroll = inventory_data.count(uid) && inventory_data[uid]["hunt_scroll"] > 0;
-          if (!has_scroll) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有怪物狩獵卷！").set_flags(dpp::m_ephemeral)); return; }
+          if (!has_scroll) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有怪物狩獵卷！").set_flags(dpp::m_ephemeral))); return; }
         }
-        ev.reply(dpp::ir_update_message, make_village_select_msg(uid, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_village_select_msg(uid, dn, av)));
         return;
     }
 
@@ -146,12 +146,12 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         size_t s1 = rest.find('_'); if (s1 == std::string::npos) return;
         dpp::snowflake bu(std::stoull(rest.substr(0, s1)));
         std::string group_key = rest.substr(s1 + 1);
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         const VillageGroupDef* gdp = find_village_group(group_key);
         if (!gdp) return;
         { std::lock_guard<std::mutex> lk(data_mutex);
           if (village_games.count(uid)) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你已有進行中的村落挑戰！").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你已有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)));
             return;
           }
         }
@@ -160,7 +160,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
           auto it = inventory_data.find(uid);
           if (it != inventory_data.end() && it->second["hunt_scroll"] > 0) { it->second["hunt_scroll"]--; has_scroll = true; }
         }
-        if (!has_scroll) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有怪物狩獵卷！").set_flags(dpp::m_ephemeral)); return; }
+        if (!has_scroll) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有怪物狩獵卷！").set_flags(dpp::m_ephemeral))); return; }
         save_inventory();
         Pet pet2; { std::lock_guard<std::mutex> lk(data_mutex); auto it = pet_data.find(uid); if (it != pet_data.end()) pet2 = it->second; }
         PetStats ps = calc_pet_stats(uid, pet2);
@@ -199,7 +199,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                   if (!already && !has_clock_ring) p.statuses.push_back("受傷");
                 }
                 save_pet_data();
-                ev.reply(dpp::ir_update_message, make_village_end_msg(false, vg, 0, false, {}, dn, av, 0));
+                ev.reply(dpp::ir_update_message, cm(make_village_end_msg(false, vg, 0, false, {}, dn, av, 0)));
                 return;
             }
         }
@@ -221,12 +221,12 @@ void handle_hunt_button(const dpp::button_click_t& ev)
             if ((uint64_t)tg.msg_id != 0) {
                 dpp::message tm = make_village_timeout_msg(tg, "", "");
                 tm.id = tg.msg_id; tm.channel_id = tg.channel_id;
-                g_bot->message_edit(tm);
+                g_bot->message_edit(cm(tm));
             }
         }, 600);
         vg.timer_id = vtid;
         { std::lock_guard<std::mutex> lk(data_mutex); village_games[uid] = vg; }
-        ev.reply(dpp::ir_update_message, make_village_combat_msg(vg, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_village_combat_msg(vg, dn, av)));
         return;
     }
 
@@ -236,33 +236,33 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         size_t s1 = rest.rfind('_'); if (s1 == std::string::npos) return;
         dpp::snowflake bu(std::stoull(rest.substr(0, s1)));
         int tidx = std::stoi(rest.substr(s1+1));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = village_games.find(uid);
-          if (it == village_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)); return; }
+          if (it == village_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral))); return; }
           if (tidx < 0 || tidx >= (int)it->second.spirits.size() || it->second.spirits[tidx].hp <= 0) {
-              ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 無效目標！").set_flags(dpp::m_ephemeral)); return;
+              ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 無效目標！").set_flags(dpp::m_ephemeral))); return;
           }
           it->second.selected_target = tidx;
         }
         VillageGame vg;
         { std::lock_guard<std::mutex> lk(data_mutex); vg = village_games[uid]; }
-        ev.reply(dpp::ir_update_message, make_village_combat_msg(vg, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_village_combat_msg(vg, dn, av)));
         return;
     }
 
     // ── village_back_{uid}: 取消目標選擇 ─────────────────────────────────────
     if (cid.rfind("village_back_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(13)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = village_games.find(uid);
-          if (it == village_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)); return; }
+          if (it == village_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral))); return; }
           it->second.selected_target = -1;
         }
         VillageGame vg;
         { std::lock_guard<std::mutex> lk(data_mutex); vg = village_games[uid]; }
-        ev.reply(dpp::ir_update_message, make_village_combat_msg(vg, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_village_combat_msg(vg, dn, av)));
         return;
     }
 
@@ -273,17 +273,17 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         dpp::snowflake bu(std::stoull(rest.substr(0, s1)));
         std::string atype = rest.substr(s1+1);
         int attack_type = (atype == "p") ? 1 : 0;
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         VillageGame vg;
         bool found = false;
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = village_games.find(uid);
           if (it != village_games.end()) { vg = it->second; found = true; }
         }
-        if (!found) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)); return; }
+        if (!found) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral))); return; }
         int tidx = vg.selected_target;
         if (tidx < 0 || tidx >= (int)vg.spirits.size() || vg.spirits[tidx].hp <= 0) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 請先選擇目標！").set_flags(dpp::m_ephemeral)); return;
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 請先選擇目標！").set_flags(dpp::m_ephemeral))); return;
         }
         vg.selected_target = -1;
         bool vwin = false; int64_t vreward = 0; int vkilled_unused = 0;
@@ -317,10 +317,10 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 }
                 save_pet_data();
             }
-            ev.reply(dpp::ir_update_message, make_village_end_msg(vwin, vg, vreward, vfirst, vdrops, dn, av, vkilled));
+            ev.reply(dpp::ir_update_message, cm(make_village_end_msg(vwin, vg, vreward, vfirst, vdrops, dn, av, vkilled)));
         } else {
             { std::lock_guard<std::mutex> lk(data_mutex); village_games[uid] = vg; }
-            ev.reply(dpp::ir_update_message, make_village_combat_msg(vg, dn, av));
+            ev.reply(dpp::ir_update_message, cm(make_village_combat_msg(vg, dn, av)));
         }
         return;
     }
@@ -328,19 +328,19 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     // ── village_refresh_{uid}: 刷新村落戰鬥訊息 ──────────────────────────────
     if (cid.rfind("village_refresh_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(16)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         VillageGame vg;
         bool found = false;
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = village_games.find(uid);
           if (it != village_games.end()) { vg = it->second; found = true; }
         }
-        if (!found) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)); return; }
+        if (!found) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral))); return; }
         dpp::embed se; se.set_title("🔄 訊息已刷新").set_color(0x95A5A6).set_description("請往下滑查看最新戰況！");
-        ev.reply(dpp::ir_update_message, dpp::message().add_embed(se));
+        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(se)));
         auto fresh = make_village_combat_msg(vg, dn, av);
         fresh.channel_id = vg.channel_id;
-        g_bot->message_create(fresh, [uid](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(fresh), [uid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 auto nid = std::get<dpp::message>(cb.value).id;
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -354,13 +354,13 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     // ── village_block_{uid}: 熊寶珠防禦（怪物村落）──────────────────────────
     if (cid.rfind("village_block_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(14)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         VillageGame vg; bool found = false;
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = village_games.find(uid);
           if (it != village_games.end()) { vg = it->second; found = true; }
         }
-        if (!found) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)); return; }
+        if (!found) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral))); return; }
         vg.selected_target = -1;
         bool vwin = false; int64_t vreward = 0; int vkilled_unused = 0;
         HuntDropList vdrops;
@@ -393,10 +393,10 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 }
                 save_pet_data();
             }
-            ev.reply(dpp::ir_update_message, make_village_end_msg(vwin, vg, vreward, vfirst, vdrops, dn, av, vkilled));
+            ev.reply(dpp::ir_update_message, cm(make_village_end_msg(vwin, vg, vreward, vfirst, vdrops, dn, av, vkilled)));
         } else {
             { std::lock_guard<std::mutex> lk(data_mutex); village_games[uid] = vg; }
-            ev.reply(dpp::ir_update_message, make_village_combat_msg(vg, dn, av));
+            ev.reply(dpp::ir_update_message, cm(make_village_combat_msg(vg, dn, av)));
         }
         return;
     }
@@ -404,14 +404,14 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     // ── village_heal_{uid}: 生命女神的寶珠回血（怪物村落）──────────────────
     if (cid.rfind("village_heal_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(13)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         VillageGame vg; bool found = false;
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = village_games.find(uid);
           if (it != village_games.end()) { vg = it->second; found = true; }
         }
-        if (!found) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral)); return; }
-        if (vg.lifegoddess_uses >= (vg.orb_key == "EQ_K_LIFEGODDESS_TRUE" ? 4 : 3)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 生命女神的祝福本場已用完！").set_flags(dpp::m_ephemeral)); return; }
+        if (!found) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的村落挑戰！").set_flags(dpp::m_ephemeral))); return; }
+        if (vg.lifegoddess_uses >= (vg.orb_key == "EQ_K_LIFEGODDESS_TRUE" ? 4 : 3)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 生命女神的祝福本場已用完！").set_flags(dpp::m_ephemeral))); return; }
         vg.selected_target = -1;
         bool vwin = false; int64_t vreward = 0; int vkilled_unused = 0;
         HuntDropList vdrops;
@@ -444,10 +444,10 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                 }
                 save_pet_data();
             }
-            ev.reply(dpp::ir_update_message, make_village_end_msg(vwin, vg, vreward, vfirst, vdrops, dn, av, vkilled));
+            ev.reply(dpp::ir_update_message, cm(make_village_end_msg(vwin, vg, vreward, vfirst, vdrops, dn, av, vkilled)));
         } else {
             { std::lock_guard<std::mutex> lk(data_mutex); village_games[uid] = vg; }
-            ev.reply(dpp::ir_update_message, make_village_combat_msg(vg, dn, av));
+            ev.reply(dpp::ir_update_message, cm(make_village_combat_msg(vg, dn, av)));
         }
         return;
     }
@@ -455,15 +455,15 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     // ── Solo hunt navigation ───────────────────────────────────────────────────
     if (cid.rfind("hunt_main_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(10)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         dpp::message resume_msg;
         if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
-            ev.reply(dpp::ir_update_message, resume_msg);
+            ev.reply(dpp::ir_update_message, cm(resume_msg));
             hunt_rebind_active_msg(uid, ev.command.message_id, ev.command.channel_id);
             return;
         }
         Pet pet2; { std::lock_guard<std::mutex> lk(data_mutex); auto it = pet_data.find(uid); if (it != pet_data.end()) pet2 = it->second; }
-        ev.reply(dpp::ir_update_message, make_hunt_main_msg(uid, pet2, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_hunt_main_msg(uid, pet2, dn, av)));
         return;
     }
 
@@ -471,9 +471,9 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         std::string rest = cid.substr(10);
         size_t s1 = rest.find('_'); if (s1 == std::string::npos) return;
         dpp::snowflake bu(std::stoull(rest.substr(0, s1)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         std::string diff = rest.substr(s1+1);
-        ev.reply(dpp::ir_update_message, make_hunt_diff_msg(uid, diff, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_hunt_diff_msg(uid, diff, dn, av)));
         return;
     }
 
@@ -482,7 +482,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         std::string rest = cid.substr(13);
         size_t s1 = rest.find('_'); if (s1 == std::string::npos) return;
         dpp::snowflake bu(std::stoull(rest.substr(0, s1)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         std::string mkey = rest.substr(s1+1);
         auto* md = find_monster(mkey);
         if (!md) return;
@@ -490,7 +490,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         {
             dpp::message resume_msg;
             if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
-                ev.reply(dpp::ir_update_message, resume_msg);
+                ev.reply(dpp::ir_update_message, cm(resume_msg));
                 hunt_rebind_active_msg(uid, ev.command.message_id, ev.command.channel_id);
                 return;
             }
@@ -505,7 +505,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         }
         if (!has_scroll) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 沒有怪物狩獵卷！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 沒有怪物狩獵卷！").set_flags(dpp::m_ephemeral)));
             return;
         }
         save_inventory();
@@ -558,14 +558,14 @@ void handle_hunt_button(const dpp::button_click_t& ev)
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
                 }
                 save_pet_data();
-                ev.reply(dpp::ir_update_message, make_combat_end_msg(false, g, 0, false, {}, dn, av));
+                ev.reply(dpp::ir_update_message, cm(make_combat_end_msg(false, g, 0, false, {}, dn, av)));
                 return;
             }
         }
 
         g.msg_id = ev.command.message_id;
         { std::lock_guard<std::mutex> lk(data_mutex); monster_hunt_games[uid] = g; }
-        ev.reply(dpp::ir_update_message, make_combat_msg(g, dn, av));
+        ev.reply(dpp::ir_update_message, cm(make_combat_msg(g, dn, av)));
 
         dpp::timer tid = g_bot->start_timer([uid, dn, av](dpp::timer t) {
             g_bot->stop_timer(t);
@@ -585,7 +585,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
             if (tg.msg_id && tg.channel_id) {
                 auto tmsg = make_combat_timeout_msg(tg, dn, av);
                 tmsg.id = tg.msg_id; tmsg.channel_id = tg.channel_id;
-                g_bot->message_edit(tmsg);
+                g_bot->message_edit(cm(tmsg));
             }
         }, 600);
         { std::lock_guard<std::mutex> lk(data_mutex);
@@ -598,7 +598,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     if (cid.rfind("hunt_atk_", 0) == 0 || cid.rfind("hunt_pow_", 0) == 0) {
         bool power = cid.rfind("hunt_pow_", 0) == 0;
         dpp::snowflake bu(std::stoull(cid.substr(9)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
 
         MonsterHuntGame g; bool found = false; std::string pet_muscle_tense;
         { std::lock_guard<std::mutex> lk(data_mutex);
@@ -608,7 +608,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
           if (pit != pet_data.end())
               for (auto& s : pit->second.statuses) if (s == "肌肉緊繃") { pet_muscle_tense = s; break; }
         }
-        if (!found) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral)); return; }
+        if (!found) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral))); return; }
 
         bool win = false; int64_t reward = 0; HuntDropList hunt_drops;
         bool ended = process_combat(g, power, !pet_muscle_tense.empty(), win, reward, hunt_drops);
@@ -629,7 +629,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                   for (auto& [k, c] : hunt_drops) inventory_data[uid][k] += c; }
                 save_chips(); save_hunt_clear();
                 if (!hunt_drops.empty()) save_inventory();
-                ev.reply(dpp::ir_update_message, make_combat_end_msg(true, g, reward, first_clear, hunt_drops, dn, av));
+                ev.reply(dpp::ir_update_message, cm(make_combat_end_msg(true, g, reward, first_clear, hunt_drops, dn, av)));
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
                   auto& p = pet_or_discard(uid); bool already = false;
@@ -638,11 +638,11 @@ void handle_hunt_button(const dpp::button_click_t& ev)
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
                 }
                 save_pet_data();
-                ev.reply(dpp::ir_update_message, make_combat_end_msg(false, g, 0, false, {}, dn, av));
+                ev.reply(dpp::ir_update_message, cm(make_combat_end_msg(false, g, 0, false, {}, dn, av)));
             }
         } else {
             { std::lock_guard<std::mutex> lk(data_mutex); monster_hunt_games[uid] = g; }
-            ev.reply(dpp::ir_update_message, make_combat_msg(g, dn, av));
+            ev.reply(dpp::ir_update_message, cm(make_combat_msg(g, dn, av)));
         }
         return;
     }
@@ -652,7 +652,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
         bool is_block     = cid.rfind("hunt_block_", 0) == 0;
         bool is_battlecry = !is_block;
         dpp::snowflake bu(std::stoull(cid.substr(is_block ? 11 : 9)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
 
         MonsterHuntGame g; bool found = false; std::string pet_muscle_tense;
         { std::lock_guard<std::mutex> lk(data_mutex);
@@ -662,7 +662,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
           if (pit != pet_data.end())
               for (auto& s : pit->second.statuses) if (s == "肌肉緊繃") { pet_muscle_tense = s; break; }
         }
-        if (!found) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral)); return; }
+        if (!found) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral))); return; }
 
         bool win = false; int64_t reward = 0; HuntDropList hunt_drops2;
         bool ended = process_combat(g, false, !pet_muscle_tense.empty(), win, reward, hunt_drops2, is_block, is_battlecry);
@@ -683,7 +683,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                   for (auto& [k, c] : hunt_drops2) inventory_data[uid][k] += c; }
                 save_chips(); save_hunt_clear();
                 if (!hunt_drops2.empty()) save_inventory();
-                ev.reply(dpp::ir_update_message, make_combat_end_msg(true, g, reward, first_clear, hunt_drops2, dn, av));
+                ev.reply(dpp::ir_update_message, cm(make_combat_end_msg(true, g, reward, first_clear, hunt_drops2, dn, av)));
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
                   auto& p = pet_or_discard(uid); bool already = false;
@@ -692,11 +692,11 @@ void handle_hunt_button(const dpp::button_click_t& ev)
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
                 }
                 save_pet_data();
-                ev.reply(dpp::ir_update_message, make_combat_end_msg(false, g, 0, false, {}, dn, av));
+                ev.reply(dpp::ir_update_message, cm(make_combat_end_msg(false, g, 0, false, {}, dn, av)));
             }
         } else {
             { std::lock_guard<std::mutex> lk(data_mutex); monster_hunt_games[uid] = g; }
-            ev.reply(dpp::ir_update_message, make_combat_msg(g, dn, av));
+            ev.reply(dpp::ir_update_message, cm(make_combat_msg(g, dn, av)));
         }
         return;
     }
@@ -704,7 +704,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     // ── hunt_heal_{uid}: 生命女神的寶珠回血 ─────────────────────────────────
     if (cid.rfind("hunt_heal_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(10)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
 
         MonsterHuntGame g; bool found = false; std::string pet_muscle_tense;
         { std::lock_guard<std::mutex> lk(data_mutex);
@@ -714,8 +714,8 @@ void handle_hunt_button(const dpp::button_click_t& ev)
           if (pit != pet_data.end())
               for (auto& s : pit->second.statuses) if (s == "肌肉緊繃") { pet_muscle_tense = s; break; }
         }
-        if (!found) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral)); return; }
-        if (g.lifegoddess_uses >= (g.orb_key == "EQ_K_LIFEGODDESS_TRUE" ? 4 : 3)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 生命女神的祝福本場已用完！").set_flags(dpp::m_ephemeral)); return; }
+        if (!found) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral))); return; }
+        if (g.lifegoddess_uses >= (g.orb_key == "EQ_K_LIFEGODDESS_TRUE" ? 4 : 3)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 生命女神的祝福本場已用完！").set_flags(dpp::m_ephemeral))); return; }
 
         bool win = false; int64_t reward = 0; HuntDropList hunt_drops3;
         bool ended = process_combat(g, false, !pet_muscle_tense.empty(), win, reward, hunt_drops3, false, false, true);
@@ -736,7 +736,7 @@ void handle_hunt_button(const dpp::button_click_t& ev)
                   for (auto& [k, c] : hunt_drops3) inventory_data[uid][k] += c; }
                 save_chips(); save_hunt_clear();
                 if (!hunt_drops3.empty()) save_inventory();
-                ev.reply(dpp::ir_update_message, make_combat_end_msg(true, g, reward, first_clear, hunt_drops3, dn, av));
+                ev.reply(dpp::ir_update_message, cm(make_combat_end_msg(true, g, reward, first_clear, hunt_drops3, dn, av)));
             } else {
                 { std::lock_guard<std::mutex> lk(data_mutex);
                   auto& p = pet_or_discard(uid); bool already = false;
@@ -745,11 +745,11 @@ void handle_hunt_button(const dpp::button_click_t& ev)
               if (!already && !has_clock_ring) p.statuses.push_back("受傷");
                 }
                 save_pet_data();
-                ev.reply(dpp::ir_update_message, make_combat_end_msg(false, g, 0, false, {}, dn, av));
+                ev.reply(dpp::ir_update_message, cm(make_combat_end_msg(false, g, 0, false, {}, dn, av)));
             }
         } else {
             { std::lock_guard<std::mutex> lk(data_mutex); monster_hunt_games[uid] = g; }
-            ev.reply(dpp::ir_update_message, make_combat_msg(g, dn, av));
+            ev.reply(dpp::ir_update_message, cm(make_combat_msg(g, dn, av)));
         }
         return;
     }
@@ -757,18 +757,18 @@ void handle_hunt_button(const dpp::button_click_t& ev)
     // ── hunt_refresh_{uid}: 刷新戰鬥訊息 ────────────────────────────────────
     if (cid.rfind("hunt_refresh_", 0) == 0) {
         dpp::snowflake bu(std::stoull(cid.substr(13)));
-        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return; }
+        if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return; }
         MonsterHuntGame hg; bool hfound = false;
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto it = monster_hunt_games.find(uid);
           if (it != monster_hunt_games.end()) { hg = it->second; hfound = true; }
         }
-        if (!hfound) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral)); return; }
+        if (!hfound) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有進行中的狩獵！").set_flags(dpp::m_ephemeral))); return; }
         dpp::embed se; se.set_title("🔄 訊息已刷新").set_color(0x95A5A6).set_description("請往下滑查看最新戰況！");
-        ev.reply(dpp::ir_update_message, dpp::message().add_embed(se));
+        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(se)));
         auto fresh = make_combat_msg(hg, dn, av);
         fresh.channel_id = hg.channel_id;
-        g_bot->message_create(fresh, [uid](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(fresh), [uid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 auto nid = std::get<dpp::message>(cb.value).id;
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -792,7 +792,7 @@ void handle_hunt_slash(const dpp::slashcommand_t& ev, const std::string& cmd_nam
     if (cmd_name == "怪物狩獵" || cmd_name == "hunt") {
         dpp::message resume_msg;
         if (hunt_resume_if_active(uid, dn, av, resume_msg)) {
-            ev.reply(dpp::ir_channel_message_with_source, resume_msg,
+            ev.reply(dpp::ir_channel_message_with_source, cm(resume_msg),
                 [uid](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error())
                         hunt_rebind_active_msg(uid, std::get<dpp::message>(cb.value).id,
@@ -804,9 +804,9 @@ void handle_hunt_slash(const dpp::slashcommand_t& ev, const std::string& cmd_nam
         { std::lock_guard<std::mutex> lk(data_mutex);
           pet_resolve_onsen_locked(uid);
           auto it = pet_data.find(uid); if (it != pet_data.end()) pet2 = it->second; }
-        ev.reply(dpp::ir_channel_message_with_source, make_hunt_main_msg(uid, pet2, dn, av));
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_hunt_main_msg(uid, pet2, dn, av)));
     }
     else if (cmd_name == "狩獵規則" || cmd_name == "huntrules") {
-        ev.reply(dpp::ir_channel_message_with_source, dpp::message().add_embed(make_hunt_rules_embed()));
+        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message().add_embed(make_hunt_rules_embed())));
     }
 }

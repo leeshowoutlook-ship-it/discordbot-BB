@@ -66,6 +66,7 @@ void handle_maple_modal  (const dpp::form_submit_t& ev);
 void handle_maple_slash  (const dpp::slashcommand_t& ev, const std::string& cmd_name, dpp::snowflake uid, dpp::snowflake ch);
 void load_maple_all_data(); // 啟動時呼叫，載入角色資料與進行中的戰鬥
 void maple_save_personal_exp(); // !個人經驗 設定/結束後呼叫，存檔（maple_personal_exp 在 types.h）
+void maple_owner_raid_auto_tick(dpp::snowflake owner); // 管理員面板「123」開啟時每 3 秒呼叫：擁有者的突襲自動簽到＋私訊提醒
 void maple_save_exp_event(); // !經驗活動 設定/結束後呼叫，存檔（maple_exp_event 這個全域struct在types.h，main.cpp可以直接讀寫欄位）
 std::string maple_wb_kill_log_text(const std::string& keyword, int limit); // 舊版純文字擊殺紀錄
 dpp::message maple_wb_kill_log_msg(const std::string& keyword, int page); // !擊殺紀錄（最近 12 小時，可翻頁）

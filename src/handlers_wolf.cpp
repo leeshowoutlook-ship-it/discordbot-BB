@@ -29,11 +29,11 @@ void handle_wolf_message(const dpp::message_create_t& ev, const std::string& con
         }
         if (already) {
             dpp::message m; m.set_content("❌ 此頻道已有進行中的狼人殺遊戲！");
-            m.channel_id = ch; g_bot->message_create(m); return;
+            m.channel_id = ch; g_bot->message_create(cm(m)); return;
         }
         dpp::message m;
         { std::lock_guard<std::mutex> lk(data_mutex); m = make_wolf_lobby_msg(wolf_games[gid]); }
-        m.channel_id = ch; g_bot->message_create(m);
+        m.channel_id = ch; g_bot->message_create(cm(m));
     }
     else if (content == "!偷看" || content == "！偷看") {
         if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) return;
@@ -136,10 +136,10 @@ void handle_wolf_message(const dpp::message_create_t& ev, const std::string& con
             if (!dms.back().empty() && dms.back().size() + sec.size() > 1900) dms.emplace_back();
             dms.back() += sec + "\n";
         }
-        for (auto& d : dms) if (!d.empty()) g_bot->direct_message_create(uid, dpp::message(d));
+        for (auto& d : dms) if (!d.empty()) g_bot->direct_message_create(cm(uid), cm(dpp::message(d)));
     }
     else if (content == "!狼人殺榜單" || content == "！狼人殺榜單") {
-        ev.reply(make_wolf_leaderboard_msg());
+        ev.reply(cm(make_wolf_leaderboard_msg()));
     }
     else if (content == "!一夜狼人" || content == "！一夜狼人") {
         bool already = false;
@@ -164,12 +164,12 @@ void handle_wolf_message(const dpp::message_create_t& ev, const std::string& con
         }
         if (already) {
             dpp::message m; m.set_content("❌ 此頻道已有進行中的一夜狼人遊戲！");
-            m.channel_id = ch; g_bot->message_create(m); return;
+            m.channel_id = ch; g_bot->message_create(cm(m)); return;
         }
         dpp::message m;
         { std::lock_guard<std::mutex> lk(data_mutex); m = make_onw_lobby_msg(onw_games[gid]); }
         m.channel_id = ch;
-        g_bot->message_create(m, [gid](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(m), [gid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = onw_games.find(gid);
@@ -214,7 +214,7 @@ void handle_wolf_message(const dpp::message_create_t& ev, const std::string& con
         e.add_field("💰 獎勵", "獲勝方 **+300** 碼，落敗方 **+100** 碼", false);
         e.set_footer(dpp::embed_footer().set_text("使用 !一夜狼人 開始遊戲"));
         dpp::message m; m.add_embed(e); m.channel_id = ch;
-        g_bot->message_create(m);
+        g_bot->message_create(cm(m));
     }
     else if (content == "!狼人殺規則" || content == "！狼人殺規則") {
         dpp::embed e;
@@ -244,7 +244,7 @@ void handle_wolf_message(const dpp::message_create_t& ev, const std::string& con
             "🐺 **狼人勝：** 狼人數 ≥ 好人存活數，或所有村民死亡，或所有神職死亡", false);
         e.set_footer(dpp::embed_footer().set_text("使用 !狼人殺 開始遊戲（需滿 9 人）"));
         dpp::message m; m.add_embed(e); m.channel_id = ch;
-        g_bot->message_create(m);
+        g_bot->message_create(cm(m));
     }
 }
 
@@ -270,12 +270,12 @@ void handle_wolf_slash(const dpp::slashcommand_t& ev, const std::string& cmd_nam
         }
         if (already) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 此頻道已有進行中的狼人殺遊戲！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 此頻道已有進行中的狼人殺遊戲！").set_flags(dpp::m_ephemeral)));
             return;
         }
         dpp::message m;
         { std::lock_guard<std::mutex> lk(data_mutex); m = make_wolf_lobby_msg(wolf_games[gid]); }
-        ev.reply(dpp::ir_channel_message_with_source, m);
+        ev.reply(dpp::ir_channel_message_with_source, cm(m));
     }
     else if (cmd_name == "一夜狼人" || cmd_name == "onenight") {
         bool already = false;
@@ -299,12 +299,12 @@ void handle_wolf_slash(const dpp::slashcommand_t& ev, const std::string& cmd_nam
         }
         if (already) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 此頻道已有進行中的一夜狼人遊戲！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 此頻道已有進行中的一夜狼人遊戲！").set_flags(dpp::m_ephemeral)));
             return;
         }
         dpp::message m;
         { std::lock_guard<std::mutex> lk(data_mutex); m = make_onw_lobby_msg(onw_games[gid]); }
-        ev.reply(dpp::ir_channel_message_with_source, m);
+        ev.reply(dpp::ir_channel_message_with_source, cm(m));
         ev.get_original_response([gid](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -347,14 +347,14 @@ void handle_wolf_button(const dpp::button_click_t& ev)
         }
         if (already) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 此頻道已有進行中的一夜狼人遊戲！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 此頻道已有進行中的一夜狼人遊戲！").set_flags(dpp::m_ephemeral)));
         } else {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 已開新局！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 已開新局！").set_flags(dpp::m_ephemeral)));
             dpp::message m;
             { std::lock_guard<std::mutex> lk(data_mutex); m = make_onw_lobby_msg(onw_games[new_gid]); }
             m.channel_id = game_ch;
-            g_bot->message_create(m, [new_gid](const dpp::confirmation_callback_t& cb) {
+            g_bot->message_create(cm(m), [new_gid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     auto it = onw_games.find(new_gid);
@@ -381,7 +381,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
         }
         if (!gid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 找不到遊戲！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 找不到遊戲！").set_flags(dpp::m_ephemeral)));
             return;
         }
         std::string gs = std::to_string(gid);
@@ -414,9 +414,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             }
             if (!notice.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message(notice).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message(notice).set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, m);
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         else if (cid == "onw_leave_"+gs) {
             dpp::message m;
@@ -437,9 +437,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             }
             if (!notice.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message(notice).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message(notice).set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, m);
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         else if (cid.rfind("onw_inc_"+gs+"_", 0) == 0 || cid.rfind("onw_dec_"+gs+"_", 0) == 0) {
             bool inc = (cid.rfind("onw_inc_", 0) == 0);
@@ -452,14 +452,14 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto& g = it->second;
                 if (uid != g.host_id) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 只有主持人可以調整角色！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 只有主持人可以調整角色！").set_flags(dpp::m_ephemeral))); return;
                 }
                 int& cnt = g.role_counts[role];
                 if (inc) cnt++;
                 else if (cnt > 0) cnt--;
                 m = make_onw_lobby_msg(g);
             }
-            ev.reply(dpp::ir_update_message, m);
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         else if (cid.rfind("onw_tog_"+gs+"_", 0) == 0) {
             std::string role = cid.substr(("onw_tog_"+gs+"_").size());
@@ -471,13 +471,13 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto& g = it->second;
                 if (uid != g.host_id) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 只有主持人可以調整角色！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 只有主持人可以調整角色！").set_flags(dpp::m_ephemeral))); return;
                 }
                 int& cnt = g.role_counts[role];
                 cnt = (cnt == 0) ? 1 : 0;
                 m = make_onw_lobby_msg(g);
             }
-            ev.reply(dpp::ir_update_message, m);
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         else if (cid == "onw_start_"+gs) {
             {
@@ -486,11 +486,11 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (it == onw_games.end()) return;
                 if (uid != it->second.host_id) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 只有主持人可以開始遊戲！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 只有主持人可以開始遊戲！").set_flags(dpp::m_ephemeral))); return;
                 }
             }
             ev.reply(dpp::ir_update_message,
-                dpp::message().add_embed(dpp::embed().set_title("🌙 遊戲開始！").set_description("角色發放中...").set_color(0x2C3E50)));
+                cm(dpp::message().add_embed(dpp::embed().set_title("🌙 遊戲開始！").set_description("角色發放中...").set_color(0x2C3E50))));
             onw_begin_game(*g_bot, gid);
         }
         else if (cid == "onw_dissolve_"+gs) {
@@ -500,15 +500,15 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (it == onw_games.end()) return;
                 if (uid != it->second.host_id) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 只有主持人可以解散遊戲！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 只有主持人可以解散遊戲！").set_flags(dpp::m_ephemeral))); return;
                 }
                 channel_onw_game.erase(it->second.channel_id);
                 onw_games.erase(it);
             }
             ev.reply(dpp::ir_update_message,
-                dpp::message().add_embed(
+                cm(dpp::message().add_embed(
                     dpp::embed().set_title("💥 遊戲已解散").set_color(0x95A5A6)
-                        .set_description("主持人解散了本場遊戲。")));
+                        .set_description("主持人解散了本場遊戲。"))));
         }
         else if (cid.rfind("onw_wolf_peek_"+gs+"_", 0) == 0) {
             int idx = std::stoi(cid.substr(cid.rfind('_')+1));
@@ -528,7 +528,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 alpha_ready = g.alpha_done;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("🃏 中央牌 " + std::to_string(idx+1) + "：" + onw_emoji(peeked) + " **" + peeked + "**").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("🃏 中央牌 " + std::to_string(idx+1) + "：" + onw_emoji(peeked) + " **" + peeked + "**").set_flags(dpp::m_ephemeral)));
             if (alpha_ready) onw_start_seer(*g_bot, gid);
         }
         else if (cid == "onw_wolf_skip_"+gs) {
@@ -540,7 +540,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto& g = it->second;
                 if (g.phase != ONWPhase::NIGHT_WOLVES) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("✅ 確認！").set_flags(dpp::m_ephemeral));
+                        cm(dpp::message("✅ 確認！").set_flags(dpp::m_ephemeral)));
                     return;
                 }
                 if (!g.wolf_done) {
@@ -561,7 +561,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 }
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 確認！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 確認！").set_flags(dpp::m_ephemeral)));
             if (proceed) onw_start_seer(*g_bot, gid);
         }
         else if (cid.rfind("onw_alpha_inf_"+gs+"_", 0) == 0) {
@@ -586,7 +586,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 proceed = g.wolf_done;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("🐾 已把中央狼人牌換給目標玩家！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("🐾 已把中央狼人牌換給目標玩家！").set_flags(dpp::m_ephemeral)));
             if (proceed) onw_start_seer(*g_bot, gid);
         }
         else if (cid == "onw_alpha_skip_"+gs) {
@@ -604,7 +604,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 proceed = g.wolf_done;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral)));
             if (proceed) onw_start_seer(*g_bot, gid);
         }
         else if (cid.rfind("onw_seer_p_"+gs+"_", 0) == 0) {
@@ -625,7 +625,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.seer_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("🔮 **" + tname + "** 的身份是：" + onw_emoji(role) + " **" + role + "**").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("🔮 **" + tname + "** 的身份是：" + onw_emoji(role) + " **" + role + "**").set_flags(dpp::m_ephemeral)));
             onw_start_robber(*g_bot, gid);
         }
         else if (cid == "onw_seer_center_"+gs) {
@@ -649,7 +649,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             row.add_component(dpp::component().set_type(dpp::cot_button)
                 .set_label("中央2+3").set_id("onw_seer_c2_"+gs+"_1_2").set_style(dpp::cos_primary));
             dm.add_component(row);
-            ev.reply(dpp::ir_update_message, dm);
+            ev.reply(dpp::ir_update_message, cm(dm));
         }
         else if (cid.rfind("onw_seer_c2_"+gs+"_", 0) == 0) {
             std::string tail = cid.substr(("onw_seer_c2_"+gs+"_").size());
@@ -668,9 +668,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.seer_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("🔮 中央牌 " + std::to_string(i1+1) + "：" + onw_emoji(r1) + " **" + r1 + "**　"
+                cm(dpp::message("🔮 中央牌 " + std::to_string(i1+1) + "：" + onw_emoji(r1) + " **" + r1 + "**　"
                     + "中央牌 " + std::to_string(i2+1) + "：" + onw_emoji(r2) + " **" + r2 + "**")
-                .set_flags(dpp::m_ephemeral));
+                .set_flags(dpp::m_ephemeral)));
             onw_start_robber(*g_bot, gid);
         }
         else if (cid == "onw_seer_skip_"+gs) {
@@ -685,7 +685,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 it->second.seer_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral)));
             onw_start_robber(*g_bot, gid);
         }
         else if (cid.rfind("onw_robber_"+gs+"_", 0) == 0 && cid != "onw_robber_skip_"+gs) {
@@ -707,8 +707,8 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.robber_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("🗡️ 你與 **" + tname + "** 交換！你現在的身份是：" + onw_emoji(new_role) + " **" + new_role + "**")
-                .set_flags(dpp::m_ephemeral));
+                cm(dpp::message("🗡️ 你與 **" + tname + "** 交換！你現在的身份是：" + onw_emoji(new_role) + " **" + new_role + "**")
+                .set_flags(dpp::m_ephemeral)));
             onw_start_troublemaker(*g_bot, gid);
         }
         else if (cid == "onw_robber_skip_"+gs) {
@@ -723,7 +723,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 it->second.robber_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral)));
             onw_start_troublemaker(*g_bot, gid);
         }
         else if (cid.rfind("onw_tm1_"+gs+"_", 0) == 0) {
@@ -748,7 +748,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 "onw_tm2_"+gs+"_",
                 uid, false
             );
-            ev.reply(dpp::ir_update_message, dm);
+            ev.reply(dpp::ir_update_message, cm(dm));
         }
         else if (cid.rfind("onw_tm2_"+gs+"_", 0) == 0) {
             dpp::snowflake target2(std::stoull(cid.substr(cid.rfind('_')+1)));
@@ -770,8 +770,8 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.troublemaker_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("😈 已交換 **" + n1 + "** 與 **" + n2 + "** 的身份牌！（你沒看到）")
-                .set_flags(dpp::m_ephemeral));
+                cm(dpp::message("😈 已交換 **" + n1 + "** 與 **" + n2 + "** 的身份牌！（你沒看到）")
+                .set_flags(dpp::m_ephemeral)));
             onw_start_witch(*g_bot, gid);
         }
         else if (cid == "onw_tm_skip_"+gs) {
@@ -786,7 +786,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 it->second.troublemaker_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral)));
             onw_start_witch(*g_bot, gid);
         }
         else if (cid == "onw_vi_left_"+gs) {
@@ -809,9 +809,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.vi_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("⬅ 左移完成！你的新身份是：" + onw_emoji(new_role) + " **" + new_role + "**").set_flags(dpp::m_ephemeral));
-            g_bot->message_create(dpp::message(game_ch,
-                "🃏 **" + vi_name + "** 是**村子白痴**！原始身份牌公開翻面：🃏 **村子白痴**\n所有玩家的牌已向左循環一格。"));
+                cm(dpp::message("⬅ 左移完成！你的新身份是：" + onw_emoji(new_role) + " **" + new_role + "**").set_flags(dpp::m_ephemeral)));
+            g_bot->message_create(cm(dpp::message(game_ch,
+                "🃏 **" + vi_name + "** 是**村子白痴**！原始身份牌公開翻面：🃏 **村子白痴**\n所有玩家的牌已向左循環一格。")));
             onw_start_drunk(*g_bot, gid);
         }
         else if (cid == "onw_vi_right_"+gs) {
@@ -834,9 +834,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.vi_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("➡ 右移完成！你的新身份是：" + onw_emoji(new_role) + " **" + new_role + "**").set_flags(dpp::m_ephemeral));
-            g_bot->message_create(dpp::message(game_ch,
-                "🃏 **" + vi_name + "** 是**村子白痴**！原始身份牌公開翻面：🃏 **村子白痴**\n所有玩家的牌已向右循環一格。"));
+                cm(dpp::message("➡ 右移完成！你的新身份是：" + onw_emoji(new_role) + " **" + new_role + "**").set_flags(dpp::m_ephemeral)));
+            g_bot->message_create(cm(dpp::message(game_ch,
+                "🃏 **" + vi_name + "** 是**村子白痴**！原始身份牌公開翻面：🃏 **村子白痴**\n所有玩家的牌已向右循環一格。")));
             onw_start_drunk(*g_bot, gid);
         }
         else if (cid.rfind("onw_witch_c_"+gs+"_", 0) == 0) {
@@ -873,7 +873,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             skip_row.add_component(dpp::component().set_type(dpp::cot_button)
                 .set_label("略過（不換）").set_id("onw_witch_skip_"+gs2).set_style(dpp::cos_secondary));
             dm.add_component(skip_row);
-            ev.reply(dpp::ir_update_message, dm);
+            ev.reply(dpp::ir_update_message, cm(dm));
         }
         else if (cid.rfind("onw_witch_swap_"+gs+"_", 0) == 0) {
             dpp::snowflake target(std::stoull(cid.substr(cid.rfind('_')+1)));
@@ -892,7 +892,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.witch_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 已換牌！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 已換牌！").set_flags(dpp::m_ephemeral)));
             onw_start_village_idiot(*g_bot, gid);
         }
         else if (cid == "onw_witch_skip_"+gs) {
@@ -908,7 +908,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.witch_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 略過。").set_flags(dpp::m_ephemeral)));
             onw_start_village_idiot(*g_bot, gid);
         }
         else if (cid.rfind("onw_drunk_"+gs+"_", 0) == 0) {
@@ -926,8 +926,8 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 g.drunk_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("🍺 你拿走了中央牌 " + std::to_string(idx+1) + "，但你不知道是什麼。")
-                .set_flags(dpp::m_ephemeral));
+                cm(dpp::message("🍺 你拿走了中央牌 " + std::to_string(idx+1) + "，但你不知道是什麼。")
+                .set_flags(dpp::m_ephemeral)));
             onw_start_insomniac(*g_bot, gid);
         }
         else if (cid == "onw_insomniac_ok_"+gs) {
@@ -942,7 +942,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 it->second.insomniac_done = true;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 確認！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 確認！").set_flags(dpp::m_ephemeral)));
             onw_start_day(*g_bot, gid);
         }
         else if (cid == "onw_begin_vote_"+gs) {
@@ -955,7 +955,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto& g = it->second;
                 if (uid != g.host_id) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 只有主持人可以開始投票！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 只有主持人可以開始投票！").set_flags(dpp::m_ephemeral))); return;
                 }
                 if (g.phase != ONWPhase::DAY_DISCUSS) return;
                 g.phase = ONWPhase::DAY_VOTE;
@@ -964,9 +964,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             }
             if (ok) {
                 ev.reply(dpp::ir_update_message,
-                    dpp::message().add_embed(dpp::embed().set_title("🗳️ 投票開始！").set_color(0xF39C12)));
+                    cm(dpp::message().add_embed(dpp::embed().set_title("🗳️ 投票開始！").set_color(0xF39C12))));
                 vm.channel_id = game_ch;
-                g_bot->message_create(vm, [gid](const dpp::confirmation_callback_t& cb) {
+                g_bot->message_create(cm(vm), [gid](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error()) {
                         std::lock_guard<std::mutex> lk(data_mutex);
                         auto it = onw_games.find(gid);
@@ -987,12 +987,12 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto& g = it->second;
                 if (g.phase != ONWPhase::DAY_VOTE) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 目前不是投票階段！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 目前不是投票階段！").set_flags(dpp::m_ephemeral))); return;
                 }
                 auto* vp = onw_find(g, uid);
                 if (!vp) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 你不是本場玩家！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 你不是本場玩家！").set_flags(dpp::m_ephemeral))); return;
                 }
                 vp->vote_target = target;
                 vote_msg_id = g.vote_msg_id;
@@ -1002,10 +1002,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 vm = make_onw_vote_msg(g);
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral)));
             if (vote_msg_id)
-                g_bot->message_edit(dpp::message(vote_msg_id, "").add_embed(vm.embeds[0])
-                    .set_channel_id(game_ch));
+                g_bot->message_edit(cm(dpp::message(vote_msg_id, "").add_embed(vm.embeds[0])
+                    .set_channel_id(game_ch)));
             if (all_voted) onw_resolve_vote(*g_bot, gid);
         }
         else if (cid == "onw_vote_resolve_"+gs) {
@@ -1015,12 +1015,12 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (it == onw_games.end()) return;
                 if (uid != it->second.host_id) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 只有主持人可以強制結算！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 只有主持人可以強制結算！").set_flags(dpp::m_ephemeral))); return;
                 }
                 if (it->second.phase != ONWPhase::DAY_VOTE) return;
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 強制結算！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 強制結算！").set_flags(dpp::m_ephemeral)));
             onw_resolve_vote(*g_bot, gid);
         }
     }
@@ -1030,15 +1030,15 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             uint64_t gid = std::stoull(cid.substr(10));
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = wolf_games.find(gid);
-            if (it == wolf_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 遊戲不存在！").set_flags(dpp::m_ephemeral)); return; }
+            if (it == wolf_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 遊戲不存在！").set_flags(dpp::m_ephemeral))); return; }
             auto& g = it->second;
-            if (g.phase != WolfPhase::WAITING) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 遊戲已開始！").set_flags(dpp::m_ephemeral)); return; }
-            if (wfind(g, uid)) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 你已加入！").set_flags(dpp::m_ephemeral)); return; }
-            if ((int)g.players.size() >= 9) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 已滿 9 人！").set_flags(dpp::m_ephemeral)); return; }
+            if (g.phase != WolfPhase::WAITING) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 遊戲已開始！").set_flags(dpp::m_ephemeral))); return; }
+            if (wfind(g, uid)) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 你已加入！").set_flags(dpp::m_ephemeral))); return; }
+            if ((int)g.players.size() >= 9) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 已滿 9 人！").set_flags(dpp::m_ephemeral))); return; }
             WolfPlayer p; p.uid = uid;
             { std::string dn = ev.command.member.get_nickname(); p.display_name = dn; }
             g.players.push_back(p);
-            ev.reply(dpp::ir_update_message, make_wolf_lobby_msg(g));
+            ev.reply(dpp::ir_update_message, cm(make_wolf_lobby_msg(g)));
         }
         else if (cid.rfind("wolf_leave_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(11));
@@ -1046,10 +1046,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             auto it = wolf_games.find(gid);
             if (it == wolf_games.end()) return;
             auto& g = it->second;
-            if (g.phase != WolfPhase::WAITING) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 遊戲已開始！").set_flags(dpp::m_ephemeral)); return; }
+            if (g.phase != WolfPhase::WAITING) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 遊戲已開始！").set_flags(dpp::m_ephemeral))); return; }
             auto& pl = g.players;
             pl.erase(std::remove_if(pl.begin(), pl.end(), [uid](auto& p){ return p.uid == uid; }), pl.end());
-            ev.reply(dpp::ir_update_message, make_wolf_lobby_msg(g));
+            ev.reply(dpp::ir_update_message, cm(make_wolf_lobby_msg(g)));
         }
         else if (cid.rfind("wolf_start_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(11));
@@ -1059,13 +1059,13 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (uid != g.host_id) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以開始！").set_flags(dpp::m_ephemeral)); return; }
-                if ((int)g.players.size() != 9) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 需要 9 名玩家！").set_flags(dpp::m_ephemeral)); return; }
+                if (uid != g.host_id) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以開始！").set_flags(dpp::m_ephemeral))); return; }
+                if ((int)g.players.size() != 9) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 需要 9 名玩家！").set_flags(dpp::m_ephemeral))); return; }
                 ok = true;
             }
             if (ok) {
                 dpp::embed e; e.set_title("🐺  遊戲即將開始！").set_color(0x8B0000).set_description("角色分配中，請查收私訊...");
-                ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+                ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
                 begin_wolf_game(*g_bot, gid);
             }
         }
@@ -1074,14 +1074,14 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = wolf_games.find(gid);
-                if (it == wolf_games.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 房間不存在！").set_flags(dpp::m_ephemeral)); return; }
-                if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以解散房間！").set_flags(dpp::m_ephemeral)); return; }
-                if (it->second.phase != WolfPhase::WAITING) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 遊戲已開始，無法解散！").set_flags(dpp::m_ephemeral)); return; }
+                if (it == wolf_games.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 房間不存在！").set_flags(dpp::m_ephemeral))); return; }
+                if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以解散房間！").set_flags(dpp::m_ephemeral))); return; }
+                if (it->second.phase != WolfPhase::WAITING) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 遊戲已開始，無法解散！").set_flags(dpp::m_ephemeral))); return; }
                 channel_wolf_game.erase(it->second.channel_id);
                 wolf_games.erase(it);
             }
             dpp::embed e; e.set_title("🗑️  房間已解散").set_color(0x808080).set_description("主持人已解散此狼人殺房間。");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
         }
         else if (cid.rfind("wolf_nominate_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(14));
@@ -1091,13 +1091,13 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::SHERIFF_NOMINATE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 報名已結束！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::SHERIFF_NOMINATE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 報名已結束！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral))); return; }
                 auto cit = std::find(g.candidates.begin(), g.candidates.end(), uid);
                 if (cit != g.candidates.end()) {
                     g.candidates.erase(cit);
-                    ev.reply(dpp::ir_update_message, make_sheriff_nominate_msg(g)); return;
+                    ev.reply(dpp::ir_update_message, cm(make_sheriff_nominate_msg(g))); return;
                 }
                 g.candidates.push_back(uid);
                 int alive_cnt = 0;
@@ -1109,16 +1109,16 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                     nom_action = NomAction::TEAR_BADGE;
                     dpp::embed te; te.set_title("🗑️  全員參選！撕毀警徽").set_color(0x808080)
                         .set_description("所有玩家均參選警長，依規則直接撕毀警徽，本局無警長。");
-                    ev.reply(dpp::ir_update_message, dpp::message().add_embed(te));
+                    ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(te)));
                 } else if (decided == alive_cnt) {
                     g.speak_seats.clear(); g.speak_idx = 0;
                     for (auto cuid : g.candidates) { auto* cp = wfind(g, cuid); if (cp) g.speak_seats.push_back(cp->seat); }
                     nom_action = NomAction::AUTO_SPEECH;
                     dpp::embed ae; ae.set_title("🎤  全員決定！開始競選發言").set_color(0xF39C12)
                         .set_description("所有玩家已表達意願，候選人依序發言。");
-                    ev.reply(dpp::ir_update_message, dpp::message().add_embed(ae));
+                    ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(ae)));
                 } else {
-                    ev.reply(dpp::ir_update_message, make_sheriff_nominate_msg(g));
+                    ev.reply(dpp::ir_update_message, cm(make_sheriff_nominate_msg(g)));
                 }
             }
             if (nom_action == NomAction::TEAR_BADGE)  announce_night_and_start_day(*g_bot, gid);
@@ -1132,8 +1132,8 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (uid != g.host_id) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以操作！").set_flags(dpp::m_ephemeral)); return; }
-                if (g.candidates.empty()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 沒有候選人！").set_flags(dpp::m_ephemeral)); return; }
+                if (uid != g.host_id) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以操作！").set_flags(dpp::m_ephemeral))); return; }
+                if (g.candidates.empty()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 沒有候選人！").set_flags(dpp::m_ephemeral))); return; }
                 g.speak_seats.clear(); g.speak_idx = 0;
                 for (auto cuid : g.candidates) {
                     auto* cp = wfind(g, cuid);
@@ -1144,7 +1144,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             if (ok) {
                 dpp::embed e; e.set_title("🎤  候選人開始競選發言").set_color(0xF39C12)
                     .set_description("候選人依序發言，發言完畢按「結束發言」；也可按「不競選」退出。");
-                ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+                ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
                 start_sheriff_speech(*g_bot, gid);
             }
         }
@@ -1154,10 +1154,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
-                if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以操作！").set_flags(dpp::m_ephemeral)); return; }
+                if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以操作！").set_flags(dpp::m_ephemeral))); return; }
             }
             dpp::embed e; e.set_title("⏭  本局無警長").set_color(0x808080).set_description("跳過警長競選，遊戲開始！");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
             announce_night_and_start_day(*g_bot, gid);
         }
         else if (cid.rfind("wolf_svote_abstain_", 0) == 0) {
@@ -1168,11 +1168,11 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::SHERIFF_VOTE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 投票已結束！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::SHERIFF_VOTE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 投票已結束！").set_flags(dpp::m_ephemeral))); return; }
                 bool is_cand = std::find(g.candidates.begin(), g.candidates.end(), uid) != g.candidates.end();
                 bool withdrew = std::find(g.withdrawn_candidates.begin(), g.withdrawn_candidates.end(), uid) != g.withdrawn_candidates.end();
-                if (is_cand || withdrew) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 候選人不能投票！").set_flags(dpp::m_ephemeral)); return; }
-                auto* p = wfind(g, uid); if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral)); return; }
+                if (is_cand || withdrew) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 候選人不能投票！").set_flags(dpp::m_ephemeral))); return; }
+                auto* p = wfind(g, uid); if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral))); return; }
                 g.sheriff_votes[uid] = dpp::snowflake(0);
                 if (!g.sheriff_vote_msg_id) g.sheriff_vote_msg_id = ev.command.message_id;
                 int eligible = 0, voted_cnt = 0;
@@ -1184,9 +1184,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                     eligible++; if (g.sheriff_votes.count(p2.uid)) voted_cnt++;
                 }
                 auto_resolve = (eligible > 0 && voted_cnt == eligible);
-                if (!auto_resolve) ev.reply(dpp::ir_update_message, make_sheriff_vote_msg(g));
+                if (!auto_resolve) ev.reply(dpp::ir_update_message, cm(make_sheriff_vote_msg(g)));
             }
-            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 所有人已投票，自動結算！").set_flags(dpp::m_ephemeral)); resolve_sheriff_vote(*g_bot, gid); }
+            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 所有人已投票，自動結算！").set_flags(dpp::m_ephemeral))); resolve_sheriff_vote(*g_bot, gid); }
         }
         else if (cid.rfind("wolf_withdraw_nominate_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(23));
@@ -1196,9 +1196,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::SHERIFF_NOMINATE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 報名階段已結束！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::SHERIFF_NOMINATE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 報名階段已結束！").set_flags(dpp::m_ephemeral))); return; }
                 auto* pfound = wfind(g, uid);
-                if (!pfound) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral)); return; }
+                if (!pfound) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral))); return; }
                 bool is_cand = std::find(g.candidates.begin(), g.candidates.end(), uid) != g.candidates.end();
                 bool not_run = std::find(g.not_running.begin(), g.not_running.end(), uid) != g.not_running.end();
                 if (is_cand) {
@@ -1216,17 +1216,17 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                         wd_action = WdAction::AUTO_SKIP;
                         dpp::embed e; e.set_title("⏭  沒有人競選，本局無警長").set_color(0x808080)
                             .set_description("所有玩家均不競選，跳過警長選舉。");
-                        ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+                        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
                     } else {
                         g.speak_seats.clear(); g.speak_idx = 0;
                         for (auto cuid : g.candidates) { auto* cp = wfind(g, cuid); if (cp) g.speak_seats.push_back(cp->seat); }
                         wd_action = WdAction::AUTO_SPEECH;
                         dpp::embed ae; ae.set_title("🎤  全員決定！開始競選發言").set_color(0xF39C12)
                             .set_description("所有玩家已表達意願，候選人依序發言。");
-                        ev.reply(dpp::ir_update_message, dpp::message().add_embed(ae));
+                        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(ae)));
                     }
                 } else {
-                    ev.reply(dpp::ir_update_message, make_sheriff_nominate_msg(g));
+                    ev.reply(dpp::ir_update_message, cm(make_sheriff_nominate_msg(g)));
                 }
             }
             if (wd_action == WdAction::AUTO_SKIP)        announce_night_and_start_day(*g_bot, gid);
@@ -1244,12 +1244,12 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::SHERIFF_VOTE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 投票已結束！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::SHERIFF_VOTE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 投票已結束！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral))); return; }
                 bool is_cand = std::find(g.candidates.begin(), g.candidates.end(), uid) != g.candidates.end();
                 bool withdrew = std::find(g.withdrawn_candidates.begin(), g.withdrawn_candidates.end(), uid) != g.withdrawn_candidates.end();
-                if (is_cand || withdrew) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 候選人不能投票！").set_flags(dpp::m_ephemeral)); return; }
+                if (is_cand || withdrew) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 候選人不能投票！").set_flags(dpp::m_ephemeral))); return; }
                 g.sheriff_votes[uid] = target;
                 if (!g.sheriff_vote_msg_id) g.sheriff_vote_msg_id = ev.command.message_id;
                 int eligible = 0, voted_cnt = 0;
@@ -1261,9 +1261,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                     eligible++; if (g.sheriff_votes.count(p2.uid)) voted_cnt++;
                 }
                 auto_resolve = (eligible > 0 && voted_cnt == eligible);
-                if (!auto_resolve) ev.reply(dpp::ir_update_message, make_sheriff_vote_msg(g));
+                if (!auto_resolve) ev.reply(dpp::ir_update_message, cm(make_sheriff_vote_msg(g)));
             }
-            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 所有人已投票，自動結算！").set_flags(dpp::m_ephemeral)); resolve_sheriff_vote(*g_bot, gid); }
+            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 所有人已投票，自動結算！").set_flags(dpp::m_ephemeral))); resolve_sheriff_vote(*g_bot, gid); }
         }
         else if (cid.rfind("wolf_sheriff_resolve_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(21));
@@ -1271,10 +1271,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
-                if (it->second.host_id != uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以結算！").set_flags(dpp::m_ephemeral)); return; }
-                if (it->second.phase != WolfPhase::SHERIFF_VOTE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是投票階段！").set_flags(dpp::m_ephemeral)); return; }
+                if (it->second.host_id != uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以結算！").set_flags(dpp::m_ephemeral))); return; }
+                if (it->second.phase != WolfPhase::SHERIFF_VOTE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是投票階段！").set_flags(dpp::m_ephemeral))); return; }
             }
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("⏳ 結算中...").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⏳ 結算中...").set_flags(dpp::m_ephemeral)));
             resolve_sheriff_vote(*g_bot, gid);
         }
         else if (cid.rfind("wolf_wvote_", 0) == 0) {
@@ -1289,9 +1289,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::NIGHT_WOLVES) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::NIGHT_WOLVES) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || p->role != "狼人" || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是狼人！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || p->role != "狼人" || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是狼人！").set_flags(dpp::m_ephemeral))); return; }
                 g.wolf_vote_map[uid] = target;
                 int alive_wolves = 0, voted = 0;
                 for (auto& wp : g.players) if (wp.role == "狼人" && wp.alive) { alive_wolves++; if (g.wolf_vote_map.count(wp.uid)) voted++; }
@@ -1299,10 +1299,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (g.wolf_vote_msg_id) {
                     dpp::message upd = make_wolf_vote_msg(g);
                     upd.id = g.wolf_vote_msg_id; upd.channel_id = g.wolf_thread_id;
-                    g_bot->message_edit(upd);
+                    g_bot->message_edit(cm(upd));
                 }
             }
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral)));
             if (all_voted) proceed_to_seer(*g_bot, gid);
         }
         else if (cid.rfind("wolf_seer_", 0) == 0) {
@@ -1317,9 +1317,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::NIGHT_SEER) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::NIGHT_SEER) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || p->role != "預言家") { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是預言家！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || p->role != "預言家") { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是預言家！").set_flags(dpp::m_ephemeral))); return; }
                 auto* t = wfind(g, target);
                 if (!t) return;
                 target_name = std::to_string(t->seat) + ". " + t->display_name;
@@ -1327,7 +1327,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             }
             dpp::embed e; e.set_title("🔮  查驗結果").set_color(0x9B59B6);
             e.set_description("**" + target_name + "** 的身份是：" + result);
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message().add_embed(e)));
             proceed_to_witch(*g_bot, gid);
         }
         else if (cid.rfind("wolf_witch_save_", 0) == 0) {
@@ -1338,15 +1338,15 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::NIGHT_WITCH) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::NIGHT_WITCH) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || p->role != "女巫") { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是女巫！").set_flags(dpp::m_ephemeral)); return; }
-                if (!g.witch_has_antidote || g.witch_used_tonight) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 解藥已用完或今晚已用過！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || p->role != "女巫") { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是女巫！").set_flags(dpp::m_ephemeral))); return; }
+                if (!g.witch_has_antidote || g.witch_used_tonight) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 解藥已用完或今晚已用過！").set_flags(dpp::m_ephemeral))); return; }
                 g.witch_save_target = g.wolf_victim;
                 g.witch_has_antidote = false; g.witch_used_tonight = true;
                 ok = true;
             }
-            if (ok) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("💊 已使用解藥！").set_flags(dpp::m_ephemeral)); resolve_night(*g_bot, gid); }
+            if (ok) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("💊 已使用解藥！").set_flags(dpp::m_ephemeral))); resolve_night(*g_bot, gid); }
         }
         else if (cid.rfind("wolf_witch_skip_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(16));
@@ -1355,12 +1355,12 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
-                if (it->second.phase != WolfPhase::NIGHT_WITCH) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
+                if (it->second.phase != WolfPhase::NIGHT_WITCH) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(it->second, uid);
-                if (!p || p->role != "女巫") { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是女巫！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || p->role != "女巫") { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是女巫！").set_flags(dpp::m_ephemeral))); return; }
                 ok = true;
             }
-            if (ok) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⏭ 跳過！").set_flags(dpp::m_ephemeral)); resolve_night(*g_bot, gid); }
+            if (ok) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⏭ 跳過！").set_flags(dpp::m_ephemeral))); resolve_night(*g_bot, gid); }
         }
         else if (cid.rfind("wolf_witch_poison_", 0) == 0) {
             std::string rest = cid.substr(18);
@@ -1374,14 +1374,14 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::NIGHT_WITCH) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::NIGHT_WITCH) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || p->role != "女巫") { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是女巫！").set_flags(dpp::m_ephemeral)); return; }
-                if (!g.witch_has_poison || g.witch_used_tonight) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 毒藥已用完或今晚已用過！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || p->role != "女巫") { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是女巫！").set_flags(dpp::m_ephemeral))); return; }
+                if (!g.witch_has_poison || g.witch_used_tonight) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 毒藥已用完或今晚已用過！").set_flags(dpp::m_ephemeral))); return; }
                 g.witch_poison_target = target; g.witch_has_poison = false; g.witch_used_tonight = true;
                 ok = true;
             }
-            if (ok) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("☠️ 已使用毒藥！").set_flags(dpp::m_ephemeral)); resolve_night(*g_bot, gid); }
+            if (ok) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("☠️ 已使用毒藥！").set_flags(dpp::m_ephemeral))); resolve_night(*g_bot, gid); }
         }
         else if (cid.rfind("wolf_dir_cw_", 0) == 0 || cid.rfind("wolf_dir_ccw_", 0) == 0) {
             bool is_cw = cid.rfind("wolf_dir_cw_", 0) == 0;
@@ -1391,14 +1391,14 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (uid != g.sheriff_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有警長可以選擇！").set_flags(dpp::m_ephemeral)); return; }
-                if (g.phase != WolfPhase::SHERIFF_SPEAK_DIR) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
+                if (uid != g.sheriff_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有警長可以選擇！").set_flags(dpp::m_ephemeral))); return; }
+                if (g.phase != WolfPhase::SHERIFF_SPEAK_DIR) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
                 compute_speak_order(g, g.night_deaths, true, is_cw);
             }
             std::string dir_label = is_cw ? "順時針 ▶" : "逆時針 ◀";
             dpp::embed e; e.set_title("🎤  今日發言順序（" + dir_label + "）").set_color(0x3498DB)
                 .set_description("開始依序發言...");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
             start_day_speak(*g_bot, gid);
         }
         else if (cid.rfind("wolf_dvote_abstain_", 0) == 0) {
@@ -1409,9 +1409,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::DAY_VOTE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::DAY_VOTE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在遊戲中或已死亡！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在遊戲中或已死亡！").set_flags(dpp::m_ephemeral))); return; }
                 g.day_votes[uid] = dpp::snowflake(0);
                 int alive_cnt = 0, voted_cnt = 0;
                 for (auto& p2 : g.players) { if (p2.alive) { alive_cnt++; if (g.day_votes.count(p2.uid)) voted_cnt++; } }
@@ -1419,11 +1419,11 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (!auto_resolve && g.day_vote_msg_id) {
                     dpp::message upd = make_day_vote_msg(g);
                     upd.id = g.day_vote_msg_id; upd.channel_id = g.channel_id;
-                    g_bot->message_edit(upd);
+                    g_bot->message_edit(cm(upd));
                 }
             }
-            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("🚫 已棄票，所有人已投完，自動結算！").set_flags(dpp::m_ephemeral)); resolve_day_vote(*g_bot, gid); }
-            else ev.reply(dpp::ir_channel_message_with_source, dpp::message("🚫 已棄票！").set_flags(dpp::m_ephemeral));
+            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("🚫 已棄票，所有人已投完，自動結算！").set_flags(dpp::m_ephemeral))); resolve_day_vote(*g_bot, gid); }
+            else ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("🚫 已棄票！").set_flags(dpp::m_ephemeral)));
         }
         else if (cid.rfind("wolf_dvote_resolve_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(19));
@@ -1431,10 +1431,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
-                if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以結算！").set_flags(dpp::m_ephemeral)); return; }
-                if (it->second.phase != WolfPhase::DAY_VOTE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是投票階段！").set_flags(dpp::m_ephemeral)); return; }
+                if (uid != it->second.host_id) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以結算！").set_flags(dpp::m_ephemeral))); return; }
+                if (it->second.phase != WolfPhase::DAY_VOTE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是投票階段！").set_flags(dpp::m_ephemeral))); return; }
             }
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("⏳ 結算中...").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⏳ 結算中...").set_flags(dpp::m_ephemeral)));
             resolve_day_vote(*g_bot, gid);
         }
         else if (cid.rfind("wolf_dvote_pk_resolve_", 0) == 0) {
@@ -1443,10 +1443,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
-                if (it->second.host_id != uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有主持人可以結算！").set_flags(dpp::m_ephemeral)); return; }
-                if (it->second.phase != WolfPhase::DAY_VOTE_PK) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是 PK 階段！").set_flags(dpp::m_ephemeral)); return; }
+                if (it->second.host_id != uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有主持人可以結算！").set_flags(dpp::m_ephemeral))); return; }
+                if (it->second.phase != WolfPhase::DAY_VOTE_PK) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是 PK 階段！").set_flags(dpp::m_ephemeral))); return; }
             }
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 結算中...").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 結算中...").set_flags(dpp::m_ephemeral)));
             resolve_pk_vote(*g_bot, gid);
         }
         else if (cid.rfind("wolf_dvote_pk_", 0) == 0) {
@@ -1460,20 +1460,20 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::DAY_VOTE_PK) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是 PK 時間！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::DAY_VOTE_PK) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是 PK 時間！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在遊戲中！").set_flags(dpp::m_ephemeral))); return; }
                 if (std::find(g.pk_candidates.begin(), g.pk_candidates.end(), target) == g.pk_candidates.end()) {
-                    ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只能投 PK 候選人！").set_flags(dpp::m_ephemeral)); return;
+                    ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只能投 PK 候選人！").set_flags(dpp::m_ephemeral))); return;
                 }
                 g.pk_votes[uid] = target;
                 if (g.day_vote_msg_pk_id) {
                     dpp::message upd = make_day_pk_vote_msg(g);
                     upd.id = g.day_vote_msg_pk_id; upd.channel_id = g.channel_id;
-                    g_bot->message_edit(upd);
+                    g_bot->message_edit(cm(upd));
                 }
             }
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral)));
         }
         else if (cid.rfind("wolf_dvote_", 0) == 0) {
             std::string rest = cid.substr(11);
@@ -1488,9 +1488,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::DAY_VOTE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::DAY_VOTE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是投票時間！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在遊戲中或已死亡！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p || !p->alive) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在遊戲中或已死亡！").set_flags(dpp::m_ephemeral))); return; }
                 g.day_votes[uid] = target;
                 auto* t = wfind(g, target); if (t) tname = t->display_name;
                 int alive_cnt = 0, voted_cnt = 0;
@@ -1499,11 +1499,11 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (!auto_resolve && g.day_vote_msg_id) {
                     dpp::message upd = make_day_vote_msg(g);
                     upd.id = g.day_vote_msg_id; upd.channel_id = g.channel_id;
-                    g_bot->message_edit(upd);
+                    g_bot->message_edit(cm(upd));
                 }
             }
-            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 已投票，所有人已投完，自動結算！").set_flags(dpp::m_ephemeral)); resolve_day_vote(*g_bot, gid); }
-            else ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 已投票給 **" + tname + "**！").set_flags(dpp::m_ephemeral));
+            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 已投票，所有人已投完，自動結算！").set_flags(dpp::m_ephemeral))); resolve_day_vote(*g_bot, gid); }
+            else ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 已投票給 **" + tname + "**！").set_flags(dpp::m_ephemeral)));
         }
         else if (cid.rfind("wolf_hunter_skip_", 0) == 0) {
             uint64_t gid = std::stoull(cid.substr(17));
@@ -1512,13 +1512,13 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::HUNTER_SHOOT) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
-                if (uid != g.hunter_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是獵人！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::HUNTER_SHOOT) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
+                if (uid != g.hunter_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是獵人！").set_flags(dpp::m_ephemeral))); return; }
                 g.hunter_pending = false;
             }
             dpp::embed e; e.set_title("🏹  獵人選擇不開槍").set_color(0x808080);
             e.set_description("獵人選擇不帶走任何人。");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
             continue_after_hunter(*g_bot, gid);
         }
         else if (cid.rfind("wolf_candidate_withdraw_", 0) == 0) {
@@ -1533,9 +1533,9 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto& g = it->second;
                 bool in_speech = (g.phase == WolfPhase::SHERIFF_SPEECH);
                 bool in_vote   = (g.phase == WolfPhase::SHERIFF_VOTE);
-                if (!in_speech && !in_vote) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是競選階段！").set_flags(dpp::m_ephemeral)); return; }
+                if (!in_speech && !in_vote) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是競選階段！").set_flags(dpp::m_ephemeral))); return; }
                 bool is_cand = std::find(g.candidates.begin(), g.candidates.end(), uid) != g.candidates.end();
-                if (!is_cand) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是候選人！").set_flags(dpp::m_ephemeral)); return; }
+                if (!is_cand) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是候選人！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid); if (p) pname = std::to_string(p->seat) + ". " + p->display_name;
                 int pseat = p ? p->seat : -1;
                 g.candidates.erase(std::remove(g.candidates.begin(), g.candidates.end(), uid), g.candidates.end());
@@ -1558,8 +1558,8 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 ok = true;
             }
             if (ok) {
-                g_bot->message_create(dpp::message(ev.command.channel_id, "📢 **" + pname + "** 退出了警長競選！"));
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("🚪 已退出候選！").set_flags(dpp::m_ephemeral));
+                g_bot->message_create(cm(dpp::message(ev.command.channel_id, "📢 **" + pname + "** 退出了警長競選！")));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("🚪 已退出候選！").set_flags(dpp::m_ephemeral)));
                 if (need_advance) advance_speaker(*g_bot, gid);
             }
         }
@@ -1575,10 +1575,10 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::MVP_VOTE) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 不是 MVP 投票階段！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::MVP_VOTE) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 不是 MVP 投票階段！").set_flags(dpp::m_ephemeral))); return; }
                 auto* p = wfind(g, uid);
-                if (!p) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不在本場遊戲中！").set_flags(dpp::m_ephemeral)); return; }
-                if (target == uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 不能投自己！").set_flags(dpp::m_ephemeral)); return; }
+                if (!p) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不在本場遊戲中！").set_flags(dpp::m_ephemeral))); return; }
+                if (target == uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 不能投自己！").set_flags(dpp::m_ephemeral))); return; }
                 g.mvp_votes[uid] = target;
                 int total = 0, voted = 0;
                 for (auto& p2 : g.players) { if (p2.seat > 0) { total++; if (g.mvp_votes.count(p2.uid)) voted++; } }
@@ -1586,11 +1586,11 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (!auto_resolve && g.mvp_vote_msg_id) {
                     dpp::message upd = make_mvp_vote_msg(g);
                     upd.id = g.mvp_vote_msg_id; upd.channel_id = g.channel_id;
-                    g_bot->message_edit(upd);
+                    g_bot->message_edit(cm(upd));
                 }
             }
-            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 已投票，所有人投完，自動結算！").set_flags(dpp::m_ephemeral)); resolve_mvp_vote(*g_bot, gid); }
-            else ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral));
+            if (auto_resolve) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 已投票，所有人投完，自動結算！").set_flags(dpp::m_ephemeral))); resolve_mvp_vote(*g_bot, gid); }
+            else ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 已投票！").set_flags(dpp::m_ephemeral)));
         }
         else if (cid.rfind("wolf_hunter_", 0) == 0) {
             std::string rest = cid.substr(12);
@@ -1604,15 +1604,15 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::HUNTER_SHOOT) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
-                if (uid != g.hunter_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你不是獵人！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::HUNTER_SHOOT) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
+                if (uid != g.hunter_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你不是獵人！").set_flags(dpp::m_ephemeral))); return; }
                 auto* t = wfind(g, target);
                 if (t && t->alive) { t->alive = false; tname = std::to_string(t->seat) + ". " + t->display_name; }
                 g.hunter_pending = false;
             }
             dpp::embed e; e.set_title("🏹  獵人射擊！").set_color(0xE67E22);
             e.set_description("獵人帶走了 **" + tname + "**！");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
             continue_after_hunter(*g_bot, gid);
         }
         else if (cid.rfind("wolf_badge_destroy_", 0) == 0) {
@@ -1622,13 +1622,13 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::BADGE_TRANSFER) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
-                if (uid != g.badge_from) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有死亡警長可以操作！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::BADGE_TRANSFER) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
+                if (uid != g.badge_from) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有死亡警長可以操作！").set_flags(dpp::m_ephemeral))); return; }
                 g.sheriff_uid = 0;
                 for (auto& p : g.players) p.is_sheriff = false;
             }
             dpp::embed e; e.set_title("🗑️  警徽撕毀").set_color(0x808080).set_description("本局之後無警長。");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
             continue_after_badge(*g_bot, gid);
         }
         else if (cid.rfind("wolf_badge_", 0) == 0) {
@@ -1643,8 +1643,8 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::BADGE_TRANSFER) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
-                if (uid != g.badge_from) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有死亡警長可以操作！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::BADGE_TRANSFER) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
+                if (uid != g.badge_from) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有死亡警長可以操作！").set_flags(dpp::m_ephemeral))); return; }
                 for (auto& p : g.players) p.is_sheriff = false;
                 g.sheriff_uid = new_sheriff;
                 auto* np = wfind(g, new_sheriff);
@@ -1652,7 +1652,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
             }
             dpp::embed e; e.set_title("🏅  警徽傳遞").set_color(0xF39C12);
             e.set_description("**" + ns_name + "** 成為新警長！（投票計 1.5 票）");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
             continue_after_badge(*g_bot, gid);
         }
         else if (cid.rfind("wolf_last_words_", 0) == 0) {
@@ -1662,13 +1662,13 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 auto it = wolf_games.find(gid);
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
-                if (g.phase != WolfPhase::LAST_WORDS) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return; }
+                if (g.phase != WolfPhase::LAST_WORDS) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return; }
                 if (uid != g.lw_current_victim && uid != g.host_id) {
-                    ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有遺言者本人或主持人可以操作！").set_flags(dpp::m_ephemeral)); return;
+                    ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有遺言者本人或主持人可以操作！").set_flags(dpp::m_ephemeral))); return;
                 }
             }
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(
-                dpp::embed().set_title("💬  遺言結束").set_color(0x7F8C8D).set_description("遺言時間結束。")));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(
+                dpp::embed().set_title("💬  遺言結束").set_color(0x7F8C8D).set_description("遺言時間結束。"))));
             continue_last_words(*g_bot, gid);
         }
         else if (cid.rfind("wolf_speak_done_", 0) == 0) {
@@ -1679,18 +1679,18 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
                 if (g.phase != WolfPhase::SHERIFF_SPEECH && g.phase != WolfPhase::DAY_SPEAK) {
-                    ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return;
+                    ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return;
                 }
                 if (g.speak_idx < (int)g.speak_seats.size()) {
                     int cur_seat = g.speak_seats[g.speak_idx];
                     dpp::snowflake cur_uid = 0;
                     for (auto& p : g.players) if (p.seat == cur_seat) { cur_uid = p.uid; break; }
                     if (uid != cur_uid && uid != g.host_id) {
-                        ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有當前發言者或主持人可以操作！").set_flags(dpp::m_ephemeral)); return;
+                        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有當前發言者或主持人可以操作！").set_flags(dpp::m_ephemeral))); return;
                     }
                 }
             }
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 發言結束！").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 發言結束！").set_flags(dpp::m_ephemeral)));
             advance_speaker(*g_bot, gid);
         }
         else if (cid.rfind("wolf_withdraw_", 0) == 0) {
@@ -1702,14 +1702,14 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 if (it == wolf_games.end()) return;
                 auto& g = it->second;
                 if (g.phase != WolfPhase::SHERIFF_SPEECH) {
-                    ev.reply(dpp::ir_channel_message_with_source, dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral)); return;
+                    ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("⚠️ 已過時！").set_flags(dpp::m_ephemeral))); return;
                 }
                 if (g.speak_idx < (int)g.speak_seats.size()) {
                     int cur_seat = g.speak_seats[g.speak_idx];
                     dpp::snowflake cur_uid = 0;
                     for (auto& p : g.players) if (p.seat == cur_seat) { cur_uid = p.uid; break; }
                     if (uid != cur_uid) {
-                        ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有當前發言者可以退出競選！").set_flags(dpp::m_ephemeral)); return;
+                        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有當前發言者可以退出競選！").set_flags(dpp::m_ephemeral))); return;
                     }
                     auto& cands = g.candidates;
                     cands.erase(std::remove(cands.begin(), cands.end(), uid), cands.end());
@@ -1717,7 +1717,7 @@ void handle_wolf_button(const dpp::button_click_t& ev)
                 }
             }
             if (ok) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("🚪 已退出競選！").set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("🚪 已退出競選！").set_flags(dpp::m_ephemeral)));
                 advance_speaker(*g_bot, gid);
             }
         }

@@ -336,7 +336,7 @@ static void auction_expire_sweep() {
                          + "」×" + std::to_string(a.qty) + " 已刊登滿 7 天，自動下架了。\n"
                          + (a.is_buy ? "先扣的 " + std::to_string(a.price) + " " + cur + " 已經退回。"
                                      : std::string("道具已經退回給你。"));
-        g_bot->direct_message_create(a.uid, dpp::message(text));
+        g_bot->direct_message_create(cm(a.uid), cm(dpp::message(text)));
     }
 }
 
@@ -736,6 +736,10 @@ static dpp::message make_admin_panel_msg(dpp::snowflake channel_id = 0) {
         .set_label(g_claim_verify_enabled ? "🔒 領取驗證：開啟中" : "🔓 領取驗證：已關閉")
         .set_id("admin_toggle_verify_btn")
         .set_style(g_claim_verify_enabled ? dpp::cos_success : dpp::cos_secondary));
+    row3.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label(g_owner_raid_auto ? "123：開啟中" : "123：已關閉")
+        .set_id("admin_toggle_123_btn")
+        .set_style(g_owner_raid_auto ? dpp::cos_success : dpp::cos_secondary));
     dpp::message m;
     m.set_content("🔑 **管理員面板**\n請選擇操作：");
     m.add_component(row); m.add_component(row2); m.add_component(row3);
@@ -1114,7 +1118,7 @@ int main(int argc, char* argv[]) {
         if (ev.msg.guild_id != 0) bot.message_delete(ev.msg.id, ch); // 隱藏使用者輸入的 ! 指令（DM 不刪）
 
         if (content == "!ping") {
-            ev.reply("Pong! 🏓");
+            ev.reply(cm("Pong! 🏓"));
         }
         else if (content == "!emoji偵錯") {
             std::ostringstream oss;
@@ -1129,22 +1133,22 @@ int main(int argc, char* argv[]) {
             }
             dpp::message m; m.set_content(oss.str());
             m.set_reference(ev.msg.id); m.channel_id = ch;
-            bot.message_create(m);
+            bot.message_create(cm(m));
         }
         else if (content == "!幫助" || content == "!help") {
             dpp::message m = make_help_msg(0);
             m.set_reference(ev.msg.id); m.channel_id = ch;
-            bot.message_create(m);
+            bot.message_create(cm(m));
         }
         else if (content == "!錢包") {
             dpp::message m = make_wallet_home_msg(uid);
             m.channel_id = ch;
-            bot.message_create(m);
+            bot.message_create(cm(m));
         }
         else if (content == "!股票房") {
             dpp::message m = make_stockroom_page(0);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1154,7 +1158,7 @@ int main(int argc, char* argv[]) {
         else if (content == "!富豪榜") {
             dpp::message m = handle_leaderboard(0, 0, ev.msg.guild_id);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1170,7 +1174,7 @@ int main(int argc, char* argv[]) {
             bool err = false;
             dpp::message m = nn_play(uid, ch, arg, ev.msg.author.get_avatar_url(), name, err);
             m.channel_id = ch; m.set_reference(ev.msg.id);
-            bot.message_create(m);
+            bot.message_create(cm(m));
         }
         // ── 數字炸彈 ───────────────────────────────────────────────────────────
         else if (content == "!數字炸彈" || content.rfind("!數字炸彈 ", 0) == 0) {
@@ -1183,14 +1187,14 @@ int main(int argc, char* argv[]) {
             bool ok = nb_create(ch, uid, fee, name, ev.msg.author.get_avatar_url(), m);
             m.channel_id = ch;
             uint64_t chu = (uint64_t)ch;
-            bot.message_create(m, [ok, chu](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [ok, chu](const dpp::confirmation_callback_t& cb) {
                 if (ok && !cb.is_error()) nb_set_msg_id(chu, std::get<dpp::message>(cb.value).id);
             });
         }
         else if (content == "!虧損榜") {
             dpp::message m = handle_losers_board(0, "", true, 0, ev.msg.guild_id);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1200,7 +1204,7 @@ int main(int argc, char* argv[]) {
         else if (content == "!銀行") {
             dpp::message m = make_bank_msg(uid);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1211,7 +1215,7 @@ int main(int argc, char* argv[]) {
             dpp::message blocked_msg;
             if (claim_blocked_warn(uid, ch, blocked_msg, ev.msg.guild_id)) {
                 blocked_msg.set_reference(ev.msg.id); blocked_msg.channel_id = ch;
-                bot.message_create(blocked_msg); return;
+                bot.message_create(cm(blocked_msg)); return;
             }
             bool claimed = false, challenged = false; uint64_t claim_token = 0;
             dpp::message m = handle_claim(uid, &claimed, &challenged, &claim_token);
@@ -1271,7 +1275,7 @@ int main(int argc, char* argv[]) {
             m.channel_id = ch;
             if (challenged) {
                 // 驗證按鈕還沒按，先不要自動刪除訊息；改排一個逾時鎖定計時器
-                bot.message_create(m, [uid, ch, claim_token](const dpp::confirmation_callback_t& cb) {
+                bot.message_create(cm(m), [uid, ch, claim_token](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error()) {
                         dpp::snowflake mid = std::get<dpp::message>(cb.value).id;
                         { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[mid] = uid; }
@@ -1279,7 +1283,7 @@ int main(int argc, char* argv[]) {
                     }
                 });
             } else {
-                bot.message_create(m, [&bot, ch](const dpp::confirmation_callback_t& cb) {
+                bot.message_create(cm(m), [&bot, ch](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error()) {
                         dpp::snowflake mid = std::get<dpp::message>(cb.value).id;
                         bot.start_timer([&bot, mid, ch](dpp::timer t) {
@@ -1301,7 +1305,7 @@ int main(int argc, char* argv[]) {
                 }
             }
             m.channel_id = ch;
-            bot.message_create(m, [&bot, ch](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [&bot, ch](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     dpp::snowflake mid = std::get<dpp::message>(cb.value).id;
                     bot.start_timer([&bot, mid, ch](dpp::timer t) {
@@ -1313,7 +1317,7 @@ int main(int argc, char* argv[]) {
         else if (content == "!商店") {
             dpp::message m = make_shop_main_msg(std::to_string((uint64_t)uid));
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1324,7 +1328,7 @@ int main(int argc, char* argv[]) {
             bool is_adm = is_draw_authorized_msg(uid, ev.msg.member.get_roles());
             dpp::message m = is_adm ? make_ledger_msg(0) : make_my_ledger_msg(uid);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1336,7 +1340,7 @@ int main(int argc, char* argv[]) {
                 ev.msg.author.get_avatar_url(),
                 ev.msg.member.get_nickname());
             msg.channel_id = ch;
-            bot.message_create(msg, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(msg), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1348,7 +1352,7 @@ int main(int argc, char* argv[]) {
                 ev.msg.author.get_avatar_url(),
                 ev.msg.member.get_nickname());
             msg.channel_id = ch;
-            bot.message_create(msg, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(msg), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1361,14 +1365,14 @@ int main(int argc, char* argv[]) {
                 ? dpp::message("請輸入關鍵字，例如：!搜索 濃縮液")
                 : item_search_result_msg(kw);
             m.channel_id = ch;
-            bot.message_create(m);
+            bot.message_create(cm(m));
         }
         else if (content == "!收藏") {
             std::string dn_ = ev.msg.member.get_nickname().empty() ? ev.msg.author.global_name : ev.msg.member.get_nickname();
             std::string av_ = ev.msg.author.get_avatar_url();
             dpp::message cm = make_collection_msg(uid, dn_, av_);
             cm.channel_id = ch;
-            bot.message_create(cm, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(::cm(cm), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[std::get<dpp::message>(cb.value).id] = uid; }
             });
         }
@@ -1377,7 +1381,7 @@ int main(int argc, char* argv[]) {
             std::string av_ = ev.msg.author.get_avatar_url();
             dpp::message am = make_adv_main_msg(uid, dn_, av_);
             am.channel_id = ch;
-            bot.message_create(am, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(am), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[std::get<dpp::message>(cb.value).id] = uid; }
             });
         }
@@ -1386,7 +1390,7 @@ int main(int argc, char* argv[]) {
             std::string av_ = ev.msg.author.get_avatar_url();
             dpp::message em = make_enhance_main_msg(uid, dn_, av_);
             em.channel_id = ch;
-            bot.message_create(em, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(em), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[std::get<dpp::message>(cb.value).id] = uid; }
             });
         }
@@ -1395,14 +1399,14 @@ int main(int argc, char* argv[]) {
             std::string av_ = ev.msg.author.get_avatar_url();
             dpp::message sm = make_stock_home_msg(uid, dn_, av_);
             sm.channel_id = ch;
-            bot.message_create(sm, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(sm), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[std::get<dpp::message>(cb.value).id] = uid; }
             });
         }
         else if (content == "!拍賣" || content == "！拍賣") {
             dpp::message am = make_auction_home_msg(uid);
             am.channel_id = ch;
-            bot.message_create(am, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(am), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[std::get<dpp::message>(cb.value).id] = uid; }
             });
         }
@@ -1410,7 +1414,7 @@ int main(int argc, char* argv[]) {
             std::string dn_ = ev.msg.member.get_nickname();
             dpp::message msg = make_bag_home_msg(uid, dn_, ev.msg.author.get_avatar_url());
             msg.channel_id = ch;
-            bot.message_create(msg, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(msg), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1420,7 +1424,7 @@ int main(int argc, char* argv[]) {
         else if (content == "!寵物圖鑑") {
             dpp::message msg = make_petdex_msg("嫩寶");
             msg.channel_id = ch;
-            bot.message_create(msg, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(msg), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1430,19 +1434,19 @@ int main(int argc, char* argv[]) {
         else if (content == "!管理員權限") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 dpp::message m; m.set_content("❌ 沒有權限！"); m.channel_id = ch;
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
-            bot.message_create(make_admin_panel_msg(ch));
+            bot.message_create(cm(make_admin_panel_msg(ch)));
         }
         // !小黑屋／！小黑屋：查看／解除領取驗證的鎖定（限管理員）
         else if (content == "!小黑屋" || content == "！小黑屋") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 dpp::message m; m.set_content("❌ 沒有權限！"); m.channel_id = ch;
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
             dpp::message m = make_claim_jail_msg();
             m.channel_id = ch;
-            bot.message_create(m);
+            bot.message_create(cm(m));
         }
         // !公告／！公告：不帶參數＝查看，帶參數＝設定（限管理員/副會長）
         else if (content == "!公告" || content == "！公告" ||
@@ -1459,14 +1463,14 @@ int main(int argc, char* argv[]) {
                                ? ev.msg.author.username : ev.msg.member.get_nickname();
                 m.set_content(set_announcement(text, dn));
             }
-            m.channel_id = ch; bot.message_create(m);
+            m.channel_id = ch; bot.message_create(cm(m));
         }
         // !經驗活動 <倍率> <持續時間>：開啟楓之谷世界養成系統「冒險」限時經驗活動；<倍率> 填 0 或 "結束" 可提前結束
         else if (content == "!經驗活動" || content == "！經驗活動" ||
                  content.rfind("!經驗活動 ", 0) == 0 || content.rfind("！經驗活動 ", 0) == 0) {
             if (!si_perm(uid, ev.msg.member.get_roles())) {
                 dpp::message m; m.set_content("❌ 只有副會長、會長或管理員才能設定經驗活動！"); m.channel_id = ch;
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
             std::string args;
             { size_t sp = content.find(' '); if (sp != std::string::npos) args = content.substr(sp + 1); }
@@ -1478,7 +1482,7 @@ int main(int argc, char* argv[]) {
                        + "，到 <t:" + std::to_string((int64_t)maple_exp_event.until) + ":f>（<t:"
                        + std::to_string((int64_t)maple_exp_event.until) + ":R>）")
                     : "目前沒有進行中的經驗活動。\n用法：`!經驗活動 <倍率> <持續時間>`　例：`!經驗活動 2 3h`（時間格式：HH:MM／Xm／Xh）\n依等級分段：`!經驗活動 70:4,120:3,130:2.5,2 3h`（70級以下4倍、120級以下3倍、130級以下2.5倍、其餘2倍）\n提前結束：`!經驗活動 0`");
-                m.channel_id = ch; bot.message_create(m); return;
+                m.channel_id = ch; bot.message_create(cm(m)); return;
             }
             std::istringstream iss(args);
             std::string mult_str, time_str;
@@ -1486,32 +1490,32 @@ int main(int argc, char* argv[]) {
             std::vector<std::pair<int, double>> tiers; double mult = 0; std::string tier_err;
             if (!exp_tiers_parse(mult_str, tiers, mult, tier_err)) {
                 dpp::message m; m.set_content("❌ 等級分段倍率格式錯誤：" + tier_err + "\n例：`!經驗活動 70:4,120:3,130:2.5,2 3h`");
-                m.channel_id = ch; bot.message_create(m); return;
+                m.channel_id = ch; bot.message_create(cm(m)); return;
             }
             if (mult <= 0 || mult_str == "結束") {
                 { std::lock_guard<std::mutex> lk(data_mutex);
                   maple_exp_event_archive_current();
                   if (maple_exp_event.until > time(nullptr)) maple_exp_event.until = time(nullptr); }
                 maple_save_exp_event();
-                dpp::message m; m.set_content("✅ 經驗活動已結束。"); m.channel_id = ch; bot.message_create(m); return;
+                dpp::message m; m.set_content("✅ 經驗活動已結束。"); m.channel_id = ch; bot.message_create(cm(m)); return;
             }
             if (time_str.empty()) {
                 dpp::message m; m.set_content("❌ 用法：`!經驗活動 <倍率> <持續時間>`　例：`!經驗活動 2 3h`");
-                m.channel_id = ch; bot.message_create(m); return;
+                m.channel_id = ch; bot.message_create(cm(m)); return;
             }
             time_t until = parse_si_deadline(time_str);
             if (until <= time(nullptr)) {
                 dpp::message m; m.set_content("❌ 時間格式錯誤或已經過去，格式：HH:MM／Xm／Xh／M/D HH:MM");
-                m.channel_id = ch; bot.message_create(m); return;
+                m.channel_id = ch; bot.message_create(cm(m)); return;
             }
             dpp::message m = make_expevent_start_confirm_msg(mult, until, active, tiers);
-            m.channel_id = ch; bot.message_create(m);
+            m.channel_id = ch; bot.message_create(cm(m));
         }
         // !個人經驗 [玩家ID或@ <倍率> <持續時間>]：擁有者私下給單一玩家冒險經驗倍率。
         // 只有擁有者能用（is_our_cmd 已擋），在伺服器打的話指令訊息會被刪掉，所有回覆一律私訊擁有者，不在任何畫面顯示。
         else if (content == "!個人經驗" || content == "！個人經驗" ||
                  content.rfind("!個人經驗 ", 0) == 0 || content.rfind("！個人經驗 ", 0) == 0) {
-            auto dm_owner = [&](const std::string& t) { bot.direct_message_create(uid, dpp::message(t)); };
+            auto dm_owner = [&](const std::string& t) { bot.direct_message_create(cm(uid), cm(dpp::message(t))); };
             std::string args;
             { size_t sp = content.find(' '); if (sp != std::string::npos) args = content.substr(sp + 1); }
             std::istringstream iss(args);
@@ -1574,7 +1578,7 @@ int main(int argc, char* argv[]) {
                  content.rfind("!擊殺紀錄 ", 0) == 0 || content.rfind("！擊殺紀錄 ", 0) == 0) {
             dpp::message m; m.channel_id = ch;
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
-                m.set_content("❌ 沒有權限！"); bot.message_create(m); return;
+                m.set_content("❌ 沒有權限！"); bot.message_create(cm(m)); return;
             }
             std::string kw;
             { size_t sp = content.find(' '); if (sp != std::string::npos) kw = content.substr(sp + 1); }
@@ -1582,14 +1586,14 @@ int main(int argc, char* argv[]) {
             while (!kw.empty() && kw.back() == ' ') kw.pop_back();
             dpp::message km = maple_wb_kill_log_msg(kw, 0);
             km.channel_id = ch;
-            bot.message_create(km); return;
+            bot.message_create(cm(km)); return;
         }
         // !掉落活動 <倍率 0/2/3> <日期>：野外首領擊殺改掉 N 個寶箱；倍率 0 結束
         else if (content == "!掉落活動" || content == "！掉落活動" ||
                  content.rfind("!掉落活動 ", 0) == 0 || content.rfind("！掉落活動 ", 0) == 0) {
             dpp::message m; m.channel_id = ch;
             if (!si_perm(uid, ev.msg.member.get_roles())) {
-                m.set_content("❌ 只有副會長、會長或管理員才能設定掉落活動！"); bot.message_create(m); return;
+                m.set_content("❌ 只有副會長、會長或管理員才能設定掉落活動！"); bot.message_create(cm(m)); return;
             }
             std::string args;
             { size_t sp = content.find(' '); if (sp != std::string::npos) args = content.substr(sp + 1); }
@@ -1598,13 +1602,13 @@ int main(int argc, char* argv[]) {
                 m.set_content(drop_event_status_text()
                     + "\n用法：`!掉落活動 <倍率> <日期>`　倍率 2／3＝野外首領每次擊殺掉 2／3 個該首領寶箱"
                       "\n例：`!掉落活動 2 11/10`（到 11/10 當天結束）、`!掉落活動 3 11/10 22:00`；提前結束：`!掉落活動 0`");
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
             std::string mult_str = args, date_arg;
             { size_t sp = args.find(' '); if (sp != std::string::npos) { mult_str = args.substr(0, sp); date_arg = args.substr(sp + 1); } }
             int mult = -1; try { mult = std::stoi(mult_str); } catch (...) {}
             if (mult_str == "結束") mult = 0;
-            m.set_content(drop_event_apply(mult, date_arg)); bot.message_create(m); return;
+            m.set_content(drop_event_apply(mult, date_arg)); bot.message_create(cm(m)); return;
         }
         // ── 骰子/射/火箭/卷軸/刮刮樂/猜數字 → handlers_games.cpp ───────────
         else if (content.rfind("!骰子", 0) == 0 ||
@@ -1620,7 +1624,7 @@ int main(int argc, char* argv[]) {
         // !更新：擁有者限定。git pull（有衝突就放棄）→ 編譯 → 成功才結束，由看門狗重開新版
         else if (content == "!更新") {
             static std::atomic<bool> updating{false};
-            auto dm_owner = [&bot, uid](const std::string& t) { bot.direct_message_create(uid, dpp::message(t)); };
+            auto dm_owner = [&bot, uid](const std::string& t) { bot.direct_message_create(cm(uid), cm(dpp::message(t))); };
 #ifndef _WIN32
             dm_owner("❌ 自動更新只支援 Windows（看門狗＋PowerShell 流程）。");
 #else
@@ -1656,11 +1660,11 @@ int main(int argc, char* argv[]) {
             RedPacket rp;
             std::string err = amt <= 0 ? "用法：`!發紅包 籌碼 秒數`  例：`!發紅包 1000 30`（秒數可省略，預設 30，範圍 5～600）"
                                        : create_red_packet(uid, ch, amt, secs, rp);
-            if (!err.empty()) { m.set_content(err); m.channel_id = ch; bot.message_create(m); }
+            if (!err.empty()) { m.set_content(err); m.channel_id = ch; bot.message_create(cm(m)); }
             else {
                 dpp::message rm = make_red_packet_msg(rp, false); rm.channel_id = ch;
                 uint64_t rid = rp.id;
-                bot.message_create(rm, [rid, ch](const dpp::confirmation_callback_t& cb) {
+                bot.message_create(cm(rm), [rid, ch](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error()) red_packet_set_msg(rid, std::get<dpp::message>(cb.value).id, ch);
                 });
             }
@@ -1676,7 +1680,7 @@ int main(int argc, char* argv[]) {
             }
             if (!to_uid || amount <= 0) {
                 dpp::message m; m.set_content("用法：`!轉帳 @對象 籌碼量`  例：`!轉帳 @王小明 200`");
-                m.channel_id = ch; bot.message_create(m);
+                m.channel_id = ch; bot.message_create(cm(m));
             } else {
                 bool has_loan_block = false;
                 {
@@ -1686,12 +1690,12 @@ int main(int argc, char* argv[]) {
                 }
                 if (has_loan_block) {
                     dpp::message m; m.set_content("❌ 你有未還清的借款，無法轉帳！請先至 `!銀行` 還清借款。");
-                    m.channel_id = ch; bot.message_create(m);
+                    m.channel_id = ch; bot.message_create(cm(m));
                 } else {
                     std::string from_name = "<@" + std::to_string((uint64_t)uid)    + ">";
                     std::string to_name   = "<@" + std::to_string((uint64_t)to_uid) + ">";
                     dpp::message m = handle_transfer_request(uid, from_name, to_uid, to_name, amount);
-                    m.channel_id = ch; bot.message_create(m);
+                    m.channel_id = ch; bot.message_create(cm(m));
                 }
             }
         }
@@ -1700,10 +1704,10 @@ int main(int argc, char* argv[]) {
             dpp::snowflake target = parse_mention(content);
             if (warn_disabled_guild(ev.msg.guild_id)) {
                 dpp::message m; m.set_content(WARN_DISABLED_MSG);
-                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
+                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(cm(m));
             } else if (!target) {
                 dpp::message m; m.set_content("用法：`!警告 @對象`  或  `!警告 @對象 原因`");
-                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
+                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(cm(m));
             } else {
                 size_t gt = content.find('>');
                 std::string reason;
@@ -1711,12 +1715,12 @@ int main(int argc, char* argv[]) {
                     reason = content.substr(gt + 2);
                 std::string target_name = "<@" + std::to_string((uint64_t)target) + ">";
                 dpp::message m = handle_warn(target, target_name, reason);
-                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
+                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(cm(m));
             }
         }
         else if (content == "!警告榜單") {
             dpp::message m = handle_warn_board(0, ev.msg.guild_id);
-            m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
+            m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(cm(m));
         }
         // !幸運頻道 <最大頻道數>
         else if (content.rfind("!幸運頻道", 0) == 0) {
@@ -1724,7 +1728,7 @@ int main(int argc, char* argv[]) {
             int max_ch = rest.empty() ? 0 : std::atoi(rest.c_str());
             if (max_ch < 1) {
                 dpp::message m; m.set_content("用法：`!幸運頻道 最大頻道數`  例：`!幸運頻道 8`");
-                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
+                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(cm(m));
             } else {
                 std::mt19937 rng(std::random_device{}());
                 int lucky = std::uniform_int_distribution<int>(1, max_ch)(rng);
@@ -1732,7 +1736,7 @@ int main(int argc, char* argv[]) {
                 e.set_title("🎰  幸運頻道").set_color(0xF39C12);
                 e.set_description("🍀  本次幸運頻道是 **頻道 " + std::to_string(lucky) + "**！");
                 dpp::message m; m.add_embed(e);
-                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(m);
+                m.set_reference(ev.msg.id); m.channel_id = ch; bot.message_create(cm(m));
             }
         }
         // ── 21點 → handlers_bj.cpp ──────────────────────────────────────────
@@ -1749,7 +1753,7 @@ int main(int argc, char* argv[]) {
             auto trade_usage = [&]() {
                 dpp::message m; m.channel_id = ch;
                 m.set_content("用法：`!交易 @對象 我的道具ID 數量 我出的籌碼 我出的瘋幣 對方道具ID 數量 對方出的籌碼 對方出的瘋幣`（不出填 0，數量預設1）\n例：`!交易 @小明 50001 1 0 0 50002 1 500 0`");
-                bot.message_create(m);
+                bot.message_create(cm(m));
             };
             dpp::snowflake target = parse_mention(content);
             size_t gt = content.find('>');
@@ -1757,7 +1761,7 @@ int main(int argc, char* argv[]) {
             if (target == uid) {
                 dpp::message m; m.channel_id = ch;
                 m.set_content("❌ 不能和自己交易！");
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
             std::istringstream iss(content.substr(gt + 1));
             int from_item_id = 0, to_item_id = 0;
@@ -1770,7 +1774,7 @@ int main(int argc, char* argv[]) {
             if (from_coins > 0 && mv_get_coins(uid) < from_coins) {
                 dpp::message m; m.channel_id = ch;
                 m.set_content("❌ 你的瘋幣不足（需 " + std::to_string(from_coins) + "）！");
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
 
             // Validate sender's side
@@ -1781,18 +1785,18 @@ int main(int argc, char* argv[]) {
                 m.set_content(mv_is_enh_trade_id(from_item_id)
                     ? "❌ 找不到這件強化裝備，可能已經不存在或正穿在身上（要先卸下才能交易）！"
                     : "❌ 道具 ID `" + std::to_string(from_item_id) + "` 不存在！");
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
             if (!from_key.empty()) {
                 if (trade_item_blocked(uid, from_key)) {
                     dpp::message m; m.channel_id = ch;
                     m.set_content("❌ **" + from_iname + "** 不可交易！");
-                    bot.message_create(m); return;
+                    bot.message_create(cm(m)); return;
                 }
                 if (!trade_has_item(uid, from_key, from_qty)) {
                     dpp::message m; m.channel_id = ch;
                     m.set_content("❌ 你沒有 **" + std::to_string(from_qty) + "** 個/股 **" + from_iname + "**！");
-                    bot.message_create(m); return;
+                    bot.message_create(cm(m)); return;
                 }
             }
             if (from_chips < 0) from_chips = 0;
@@ -1803,26 +1807,26 @@ int main(int argc, char* argv[]) {
                 if (get_chips(uid) < from_chips + from_fee_chk) {
                     dpp::message m; m.channel_id = ch;
                     m.set_content("❌ 你的籌碼不足（含 1% 手續費 " + std::to_string(from_fee_chk) + " 碼，需 " + std::to_string(from_chips + from_fee_chk) + " 碼）！");
-                    bot.message_create(m); return;
+                    bot.message_create(cm(m)); return;
                 }
             }
             if (to_chips < 0) to_chips = 0;
             if (mv_is_enh_trade_id(to_item_id)) {
                 dpp::message m; m.channel_id = ch;
                 m.set_content("❌ 沒辦法指定要求對方特定的強化裝備（看不到對方的編號），只能請對方自己發起交易！");
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
             auto [to_key_chk, to_iname_chk] = trade_item_info(to_item_id, target);
             if (to_item_id && to_key_chk.empty()) {
                 dpp::message m; m.channel_id = ch;
                 m.set_content("❌ 對方道具 ID `" + std::to_string(to_item_id) + "` 不存在！");
-                bot.message_create(m); return;
+                bot.message_create(cm(m)); return;
             }
             if (!to_key_chk.empty()) {
                 if (trade_item_blocked(target, to_key_chk)) {
                     dpp::message m; m.channel_id = ch;
                     m.set_content("❌ **" + to_iname_chk + "** 不可交易！");
-                    bot.message_create(m); return;
+                    bot.message_create(cm(m)); return;
                 }
             }
 
@@ -1840,7 +1844,7 @@ int main(int argc, char* argv[]) {
             std::string to_name = "<@" + std::to_string((uint64_t)target) + ">";
             dpp::message m = make_trade_msg(t, from_name, to_name);
             m.channel_id = ch;
-            bot.message_create(m, [uid, tid = t.id](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid, tid = t.id](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1860,7 +1864,7 @@ int main(int argc, char* argv[]) {
             std::string av = ev.msg.author.get_avatar_url();
             dpp::message m = make_gacha_main_msg(uid, dn, av);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1876,7 +1880,7 @@ int main(int argc, char* argv[]) {
               auto it = pet_data.find(uid); if (it != pet_data.end()) pet = it->second; }
             dpp::message m = make_equip_msg(uid, pet, dn, av);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1894,7 +1898,7 @@ int main(int argc, char* argv[]) {
         else if (content == "!道具圖鑑") {
             dpp::message m = make_itemdex_main_msg(uid);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1904,7 +1908,7 @@ int main(int argc, char* argv[]) {
         else if (content == "!裝備圖鑑") {
             dpp::message m = make_equipdex_main_msg(uid);
             m.channel_id = ch;
-            bot.message_create(m, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(m), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
                     msg_owner[std::get<dpp::message>(cb.value).id] = uid;
@@ -1922,7 +1926,7 @@ int main(int argc, char* argv[]) {
         else if (content == "!合成") {
             dpp::message msg = make_craft_msg(uid);
             msg.channel_id = ch;
-            bot.message_create(msg, [uid](const dpp::confirmation_callback_t& cb) {
+            bot.message_create(cm(msg), [uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) { std::lock_guard<std::mutex> lk(data_mutex); msg_owner[std::get<dpp::message>(cb.value).id] = uid; }
             });
         }
@@ -1932,7 +1936,7 @@ int main(int argc, char* argv[]) {
                     auto fail = [&]() {
                         dpp::message m; m.channel_id = ch;
                         m.set_content("❌ 抓不到貓貓 QQ 請稍後再試");
-                        bot.message_create(m);
+                        bot.message_create(cm(m));
                     };
                     if (res.status != 200) { fail(); return; }
                     try {
@@ -1941,7 +1945,7 @@ int main(int argc, char* argv[]) {
                         dpp::embed e;
                         e.set_title("🐱 隨機貓貓").set_color(0xFFB6C1).set_image(url);
                         dpp::message m; m.channel_id = ch; m.add_embed(e);
-                        bot.message_create(m);
+                        bot.message_create(cm(m));
                     } catch (...) { fail(); }
                 });
         }
@@ -1951,7 +1955,7 @@ int main(int argc, char* argv[]) {
                     auto fail = [&]() {
                         dpp::message m; m.channel_id = ch;
                         m.set_content("❌ 抓不到笑話 QQ 請稍後再試");
-                        bot.message_create(m);
+                        bot.message_create(cm(m));
                     };
                     if (res.status != 200) { fail(); return; }
                     try {
@@ -1970,7 +1974,7 @@ int main(int argc, char* argv[]) {
                             e.set_description("**" + setup + "**\n\n||" + delivery + "||");
                         }
                         dpp::message m; m.channel_id = ch; m.add_embed(e);
-                        bot.message_create(m);
+                        bot.message_create(cm(m));
                     } catch (...) { fail(); }
                 });
         }
@@ -1982,13 +1986,13 @@ int main(int argc, char* argv[]) {
             if (!prefix.empty()) {
                 bool authorized = is_draw_authorized_msg(uid, ev.msg.member.get_roles());
                 if (!authorized) {
-                    ev.reply("❌ 只有管理員或副會長才能開抽獎！");
+                    ev.reply(cm("❌ 只有管理員或副會長才能開抽獎！"));
                     return;
                 }
                 std::string rest = content.size() > prefix.size()
                                    ? content.substr(prefix.size() + 1) : "";
                 if (rest.empty()) {
-                    ev.reply("用法：`!抽獎 時間 人數 獎品`　例：`!抽獎 5h 4 3張突襲`");
+                    ev.reply(cm("用法：`!抽獎 時間 人數 獎品`　例：`!抽獎 5h 4 3張突襲`"));
                     return;
                 }
                 // Parse:  time_str  count  prize...
@@ -1998,7 +2002,7 @@ int main(int argc, char* argv[]) {
                 std::string prize;
                 std::getline(iss >> std::ws, prize);
                 if (prize.empty() || count_str.empty()) {
-                    ev.reply("用法：`!抽獎 時間 人數 獎品`　例：`!抽獎 5h 4 3張突襲`");
+                    ev.reply(cm("用法：`!抽獎 時間 人數 獎品`　例：`!抽獎 5h 4 3張突襲`"));
                     return;
                 }
                 int duration = parse_duration(time_str);
@@ -2018,7 +2022,7 @@ int main(int argc, char* argv[]) {
                 save_giveaways();
                 dpp::message gw_msg = make_giveaway_msg(gw);
                 gw_msg.set_reference(ev.msg.id);
-                bot.message_create(gw_msg, [gid = gw.id](const dpp::confirmation_callback_t& cb) {
+                bot.message_create(cm(gw_msg), [gid = gw.id](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error()) {
                         auto& m = std::get<dpp::message>(cb.value);
                         std::lock_guard<std::mutex> lk(data_mutex);
@@ -2050,7 +2054,7 @@ int main(int argc, char* argv[]) {
             bool is_prev = cid.rfind("help_prev_", 0) == 0;
             int cur_page = std::stoi(cid.substr(is_prev ? 10 : 10));
             int new_page = is_prev ? cur_page - 1 : cur_page + 1;
-            ev.reply(dpp::ir_update_message, make_help_msg(new_page));
+            ev.reply(dpp::ir_update_message, cm(make_help_msg(new_page)));
         }
         // ── 領取驗證按鈕 ─────────────────────────────────────────────────────
         else if (cid.rfind("claim_verify_", 0) == 0) {
@@ -2058,7 +2062,7 @@ int main(int argc, char* argv[]) {
             size_t sep = rest.find('_'); if (sep == std::string::npos) return;
             dpp::snowflake bu(std::stoull(rest.substr(0, sep)));
             if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的驗證！").set_flags(dpp::m_ephemeral)); return; }
+                cm(dpp::message("❌ 這不是你的驗證！").set_flags(dpp::m_ephemeral))); return; }
             int idx = 0;
             try { idx = std::stoi(rest.substr(sep + 1)); } catch (...) {}
             bool granted = false;
@@ -2071,29 +2075,29 @@ int main(int argc, char* argv[]) {
                         m.embeds[0].add_field("💳 自動還款", std::to_string(repaid) + " 碼已從本次領取扣除", false);
                 }
             }
-            ev.reply(dpp::ir_update_message, m);
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         // ── 小黑屋按鈕（限管理員）────────────────────────────────────────────────
         else if (cid.rfind("claimjail_", 0) == 0) {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
             if (cid == "claimjail_home") {
-                ev.reply(dpp::ir_update_message, make_claim_jail_msg());
+                ev.reply(dpp::ir_update_message, cm(make_claim_jail_msg()));
             } else if (cid == "claimjail_list") {
-                ev.reply(dpp::ir_update_message, make_claim_jail_list_msg());
+                ev.reply(dpp::ir_update_message, cm(make_claim_jail_list_msg()));
             } else if (cid.rfind("claimjail_unlock_", 0) == 0) {
                 dpp::snowflake target(std::stoull(cid.substr(std::string("claimjail_unlock_").size())));
                 claim_jail_unlock(target);
-                ev.reply(dpp::ir_update_message, make_claim_jail_msg());
+                ev.reply(dpp::ir_update_message, cm(make_claim_jail_msg()));
             }
         }
         // ── 中斷卡住的遊戲（限管理員）────────────────────────────────────────────
         else if (cid.rfind("adminkill_", 0) == 0) {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::snowflake target = 0;
             std::string notice;
@@ -2221,22 +2225,22 @@ int main(int argc, char* argv[]) {
                 }
                 notice = "已中斷誰是臥底";
             } else return;
-            ev.reply(dpp::ir_update_message, make_admin_kill_report_msg(target, notice));
+            ev.reply(dpp::ir_update_message, cm(make_admin_kill_report_msg(target, notice)));
         }
         // ── 清除本頻道／清除全部進行中的遊戲（限管理員）─────────────────────────
         else if (cid == "admin_clear_channel_btn") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
             int n = admin_kill_channel(ev.command.channel_id);
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 已清除本頻道 **" + std::to_string(n) + "** 筆進行中的遊戲。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 已清除本頻道 **" + std::to_string(n) + "** 筆進行中的遊戲。").set_flags(dpp::m_ephemeral)));
         }
         else if (cid == "admin_clear_all_btn") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::component row; row.set_type(dpp::cot_action_row);
             row.add_component(dpp::component().set_type(dpp::cot_button)
@@ -2245,34 +2249,43 @@ int main(int argc, char* argv[]) {
                 .set_label("❌ 取消").set_id("admin_clear_all_cancel").set_style(dpp::cos_secondary));
             dpp::message m("⚠️ 這會清除**全伺服器、每個人**正在進行的怪物狩獵／村落挑戰／組隊房間／組隊戰鬥／暗黑龍王／21點／骰子／射龍門／火箭升空／刮刮樂／猜數字／猜拳／俄羅斯輪盤／一夜狼人／誰是臥底，直接中斷、不補償，且無法復原（不會動到累計勝負等統計資料）。\n（探險不受影響，會繼續在背景進行，跟寵物打工一樣）確定嗎？");
             m.add_component(row);
-            ev.reply(dpp::ir_channel_message_with_source, m.set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(m.set_flags(dpp::m_ephemeral)));
         }
         else if (cid == "admin_clear_all_confirm") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
             int n = admin_kill_everything();
             ev.reply(dpp::ir_update_message,
-                dpp::message("✅ 已清除全伺服器 **" + std::to_string(n) + "** 筆進行中的遊戲。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 已清除全伺服器 **" + std::to_string(n) + "** 筆進行中的遊戲。").set_flags(dpp::m_ephemeral)));
         }
         else if (cid == "admin_clear_all_cancel") {
-            ev.reply(dpp::ir_update_message, dpp::message("已取消。").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_update_message, cm(dpp::message("已取消。").set_flags(dpp::m_ephemeral)));
         }
         else if (cid == "admin_toggle_verify_btn") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
             g_claim_verify_enabled = !g_claim_verify_enabled;
             save_settings();
-            ev.reply(dpp::ir_update_message, make_admin_panel_msg());
+            ev.reply(dpp::ir_update_message, cm(make_admin_panel_msg()));
+        }
+        else if (cid == "admin_toggle_123_btn") {
+            if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
+                ev.reply(dpp::ir_channel_message_with_source,
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
+            }
+            g_owner_raid_auto = !g_owner_raid_auto;
+            save_settings();
+            ev.reply(dpp::ir_update_message, cm(make_admin_panel_msg()));
         }
         // expevent_startok_{mult×100}_{until}：確認開啟新的經驗活動（會覆蓋掉上一次的設定）
         else if (cid.rfind("expevent_startok_", 0) == 0) {
             if (!si_perm(uid, ev.command.member.get_roles())) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有副會長、會長或管理員才能設定經驗活動！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能設定經驗活動！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string rest = cid.substr(std::string("expevent_startok_").size());
             size_t sep = rest.find('_');
@@ -2288,7 +2301,7 @@ int main(int argc, char* argv[]) {
                 } catch (...) {}
             }
             if (mult <= 0 || until <= time(nullptr)) {
-                ev.reply(dpp::ir_update_message, dpp::message("❌ 這個確認視窗已經過期了，請重新下一次 `!經驗活動`。"));
+                ev.reply(dpp::ir_update_message, cm(dpp::message("❌ 這個確認視窗已經過期了，請重新下一次 `!經驗活動`。")));
                 return;
             }
             { std::lock_guard<std::mutex> lk(data_mutex);
@@ -2297,61 +2310,61 @@ int main(int argc, char* argv[]) {
             maple_save_exp_event();
             dpp::message m; m.set_content("✅ 經驗活動開始！養成系統「冒險」經驗值 " + exp_tiers_desc(tiers, mult)
                 + "，持續到 <t:" + std::to_string((int64_t)until) + ":f>（<t:" + std::to_string((int64_t)until) + ":R>）");
-            ev.reply(dpp::ir_update_message, m);
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         else if (cid == "expevent_startno") {
             dpp::message m; m.set_content("❌ 已取消，沒有開始新的經驗活動。");
-            ev.reply(dpp::ir_update_message, m);
+            ev.reply(dpp::ir_update_message, cm(m));
         }
         // ── 富豪榜翻頁 ────────────────────────────────────────────────────────
         else if (cid.rfind("sr_p_", 0) == 0 || cid.rfind("sr_d_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！自己打 !股票房 開一個吧").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！自己打 !股票房 開一個吧").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::message m;
-            if (stockroom_button(cid, m)) ev.reply(dpp::ir_update_message, m);
+            if (stockroom_button(cid, m)) ev.reply(dpp::ir_update_message, cm(m));
         }
         else if (cid.rfind("lb_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             int page = std::stoi(cid.substr(3));
-            ev.reply(dpp::ir_update_message, handle_leaderboard(page, 0, ev.command.guild_id));
+            ev.reply(dpp::ir_update_message, cm(handle_leaderboard(page, 0, ev.command.guild_id)));
         }
         // ── 富豪榜（本伺服器）翻頁：lbg_<伺服器>_<頁> ─────────────────────────
         else if (cid.rfind("lbg_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string rest = cid.substr(4);
             size_t sep = rest.find('_');
             if (sep == std::string::npos) return;
             dpp::snowflake gid(std::stoull(rest.substr(0, sep)));
             int page = 0; try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {}
-            ev.reply(dpp::ir_update_message, handle_leaderboard(page, gid, ev.command.guild_id));
+            ev.reply(dpp::ir_update_message, cm(handle_leaderboard(page, gid, ev.command.guild_id)));
         }
         // ── 富豪榜 全部／本伺服器 切換：lbsc_all 或 lbsc_g_<伺服器> ─────────────
         else if (cid.rfind("lbsc_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string rest = cid.substr(5);
             if (rest == "all") {
-                ev.reply(dpp::ir_update_message, handle_leaderboard(0, 0, ev.command.guild_id));
+                ev.reply(dpp::ir_update_message, cm(handle_leaderboard(0, 0, ev.command.guild_id)));
             } else if (rest.rfind("g_", 0) == 0) {
                 dpp::snowflake gid(std::stoull(rest.substr(2)));
-                ev.reply(dpp::ir_update_message, handle_leaderboard(0, gid, ev.command.guild_id));
+                ev.reply(dpp::ir_update_message, cm(handle_leaderboard(0, gid, ev.command.guild_id)));
             }
         }
         // ── 虧損榜翻頁 ───────────────────────────────────────────────────────
         else if (cid.rfind("losers_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             // id format: losers_{page}_{dir}_{game}  dir='a'|'d'
             std::string rest = cid.substr(7);
@@ -2362,22 +2375,22 @@ int main(int argc, char* argv[]) {
             bool asc = (dch == 'a' || dch == 'A');
             bool scoped = (dch == 'A' || dch == 'D');
             std::string game = (p2 != std::string::npos) ? rest.substr(p2+1) : "";
-            ev.reply(dpp::ir_update_message, handle_losers_board(page, game, asc,
-                scoped ? ev.command.guild_id : dpp::snowflake(0), ev.command.guild_id));
+            ev.reply(dpp::ir_update_message, cm(handle_losers_board(page, game, asc,
+                scoped ? ev.command.guild_id : dpp::snowflake(0), ev.command.guild_id)));
         }
         // ── 虧損榜 全部／本伺服器 切換：lsc_{dir}_{game}  dir='a'|'d'|'A'|'D' ──
         else if (cid.rfind("lsc_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string rest = cid.substr(4);
             char dch = rest.empty() ? 'a' : rest[0];
             bool asc = (dch == 'a' || dch == 'A');
             bool scoped = (dch == 'A' || dch == 'D');
             std::string game = (rest.size() > 2) ? rest.substr(2) : "";
-            ev.reply(dpp::ir_update_message, handle_losers_board(0, game, asc,
-                scoped ? ev.command.guild_id : dpp::snowflake(0), ev.command.guild_id));
+            ev.reply(dpp::ir_update_message, cm(handle_losers_board(0, game, asc,
+                scoped ? ev.command.guild_id : dpp::snowflake(0), ev.command.guild_id)));
         }
         // ── 轉帳確認/取消 ─────────────────────────────────────────────────────
         // 不是發起人按的：只回私人提示，原訊息（含按鈕）保持不動，發起人仍可確認／取消
@@ -2389,19 +2402,19 @@ int main(int argc, char* argv[]) {
                      auto it = pending_transfers.find(tid);
                      return it != pending_transfers.end() && it->second.from_uid != uid;
                  }()) {
-            ev.reply(dpp::message("❌ 只有發起轉帳的人才能按這些按鈕。").set_flags(dpp::m_ephemeral));
+            ev.reply(cm(dpp::message("❌ 只有發起轉帳的人才能按這些按鈕。").set_flags(dpp::m_ephemeral)));
         }
         else if (cid.rfind("xfer_ok_", 0) == 0) {
             uint64_t tid = std::stoull(cid.substr(8));
-            ev.reply(dpp::ir_update_message, handle_transfer_confirm(tid, uid, false));
+            ev.reply(dpp::ir_update_message, cm(handle_transfer_confirm(tid, uid, false)));
         }
         else if (cid.rfind("xfer_free_", 0) == 0) {
             uint64_t tid = std::stoull(cid.substr(10));
-            ev.reply(dpp::ir_update_message, handle_transfer_confirm(tid, uid, true));
+            ev.reply(dpp::ir_update_message, cm(handle_transfer_confirm(tid, uid, true)));
         }
         else if (cid.rfind("xfer_cancel_", 0) == 0) {
             uint64_t tid = std::stoull(cid.substr(12));
-            ev.reply(dpp::ir_update_message, handle_transfer_cancel(tid, uid));
+            ev.reply(dpp::ir_update_message, cm(handle_transfer_cancel(tid, uid)));
         }
         // ── 交易按鈕 ─────────────────────────────────────────────────────────
         else if (cid.rfind("trade_", 0) == 0) {
@@ -2414,7 +2427,7 @@ int main(int argc, char* argv[]) {
                 auto it = trade_offers.find(tid);
                 if (it == trade_offers.end()) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 交易已過期或不存在！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 交易已過期或不存在！").set_flags(dpp::m_ephemeral))); return;
                 }
                 t = it->second;
             }
@@ -2423,16 +2436,16 @@ int main(int argc, char* argv[]) {
 
             if (accepting && uid != t.to_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有 " + to_name + " 才能接受這筆交易！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 只有 " + to_name + " 才能接受這筆交易！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!accepting && uid != t.from_uid && uid != t.to_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你不是這筆交易的一方！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你不是這筆交易的一方！").set_flags(dpp::m_ephemeral))); return;
             }
 
             if (!accepting) {
                 { std::lock_guard<std::mutex> lk(data_mutex); trade_offers.erase(tid); }
-                ev.reply(dpp::ir_update_message, make_trade_msg(t, from_name, to_name, "rej")); return;
+                ev.reply(dpp::ir_update_message, cm(make_trade_msg(t, from_name, to_name, "rej"))); return;
             }
 
             // Accept: validate + execute under lock（fail_reason 決定後才在鎖外呼叫 make_trade_msg，
@@ -2496,7 +2509,7 @@ int main(int argc, char* argv[]) {
                 }
             }
             if (!fail_reason.empty()) {
-                ev.reply(dpp::ir_update_message, make_trade_msg(t, from_name, to_name, fail_reason)); return;
+                ev.reply(dpp::ir_update_message, cm(make_trade_msg(t, from_name, to_name, fail_reason))); return;
             }
             save_chips();
             save_inventory();
@@ -2511,7 +2524,7 @@ int main(int argc, char* argv[]) {
             if (trade_is_stock(trade_item_info(t.from_item_id, t.from_uid).first)
                 || trade_is_stock(trade_item_info(t.to_item_id, t.to_uid).first))
                 save_stock_holdings();
-            ev.reply(dpp::ir_update_message, make_trade_msg(t, from_name, to_name, "ok"));
+            ev.reply(dpp::ir_update_message, cm(make_trade_msg(t, from_name, to_name, "ok")));
         }
         // ── 組隊房間開始：依 boss 分流 ────────────────────────────────────────
         else if (cid.rfind("rroom_start_", 0) == 0) {
@@ -2563,7 +2576,7 @@ int main(int argc, char* argv[]) {
             size_t s1 = rest.find('_');
             if (s1 == std::string::npos) return;
             dpp::snowflake gc_uid(std::stoull(rest.substr(0, s1)));
-            if (uid != gc_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的道具！").set_flags(dpp::m_ephemeral)); return; }
+            if (uid != gc_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的道具！").set_flags(dpp::m_ephemeral))); return; }
             std::string after = rest.substr(s1+1);
             size_t s2 = after.find('_');
             if (s2 == std::string::npos) return;
@@ -2573,7 +2586,7 @@ int main(int argc, char* argv[]) {
             { std::lock_guard<std::mutex> lk(data_mutex);
               auto it = inventory_data.find(uid);
               if (it == inventory_data.end() || it->second.count("game_cancel") == 0 || it->second.at("game_cancel") <= 0) {
-                  ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你沒有這局不算道具！").set_flags(dpp::m_ephemeral)); return;
+                  ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你沒有這局不算道具！").set_flags(dpp::m_ephemeral))); return;
               }
               it->second["game_cancel"]--;
             }
@@ -2600,7 +2613,7 @@ int main(int argc, char* argv[]) {
             dpp::embed ge;
             ge.set_title("🎴  這局不算！！").set_color(0x2ECC71);
             ge.set_description("已消耗 **這局不算** ×1\n退還 **+" + std::to_string(gc_refund) + "** 碼\n本局結果取消！");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(ge));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(ge)));
         }
         // ── 對不起我錯了 ──────────────────────────────────────────────────────────
         else if (cid.rfind("half_refund_", 0) == 0) {
@@ -2609,7 +2622,7 @@ int main(int argc, char* argv[]) {
             size_t s1 = rest.find('_');
             if (s1 == std::string::npos) return;
             dpp::snowflake hr_uid(std::stoull(rest.substr(0, s1)));
-            if (uid != hr_uid) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的道具！").set_flags(dpp::m_ephemeral)); return; }
+            if (uid != hr_uid) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的道具！").set_flags(dpp::m_ephemeral))); return; }
             std::string after = rest.substr(s1+1);
             size_t s2 = after.find('_');
             if (s2 == std::string::npos) return;
@@ -2618,7 +2631,7 @@ int main(int argc, char* argv[]) {
             { std::lock_guard<std::mutex> lk(data_mutex);
               auto it = inventory_data.find(uid);
               if (it == inventory_data.end() || it->second.count("half_refund") == 0 || it->second.at("half_refund") <= 0) {
-                  ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 你沒有對不起我錯了道具！").set_flags(dpp::m_ephemeral)); return;
+                  ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 你沒有對不起我錯了道具！").set_flags(dpp::m_ephemeral))); return;
               }
               it->second["half_refund"]--;
             }
@@ -2627,19 +2640,19 @@ int main(int argc, char* argv[]) {
             dpp::embed he;
             he.set_title("💸  對不起我錯了！！").set_color(0x3498DB);
             he.set_description("已消耗 **對不起我錯了** ×1\n退還損失的一半 **+" + std::to_string(hr_refund) + "** 碼");
-            ev.reply(dpp::ir_update_message, dpp::message().add_embed(he));
+            ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(he)));
         }
         // ── 寶珠合成 ──────────────────────────────────────────────────────────
         else if (cid.rfind("craft_orb_", 0) == 0) {
             // craft_orb_{type}_{uid}
             std::string rest = cid.substr(10);
             size_t s1 = rest.find('_');
-            if (s1 == std::string::npos) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 無效合成請求").set_flags(dpp::m_ephemeral)); return; }
+            if (s1 == std::string::npos) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 無效合成請求").set_flags(dpp::m_ephemeral))); return; }
             std::string orb_type = rest.substr(0, s1);
             dpp::snowflake bu(std::stoull(rest.substr(s1 + 1)));
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return;
             }
             struct OrbCraftInfo { std::string shard_key, orb_key, name; };
             static const std::map<std::string, OrbCraftInfo> CRAFT_MAP = {
@@ -2652,7 +2665,7 @@ int main(int argc, char* argv[]) {
                 {"darkdragon", {"orb_shard_darkdragon", "EQ_K_DARKDRAGON", "暗黑龍王的寶珠"}},
             };
             auto cit = CRAFT_MAP.find(orb_type);
-            if (cit == CRAFT_MAP.end()) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 未知寶珠類型").set_flags(dpp::m_ephemeral)); return; }
+            if (cit == CRAFT_MAP.end()) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 未知寶珠類型").set_flags(dpp::m_ephemeral))); return; }
             const auto& ci = cit->second;
             bool ok = false;
             {
@@ -2667,27 +2680,27 @@ int main(int argc, char* argv[]) {
             }
             if (!ok) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 碎片不足！需要 10 個才能合成。").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 碎片不足！需要 10 個才能合成。").set_flags(dpp::m_ephemeral))); return;
             }
             save_inventory();
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 合成成功！獲得 **" + ci.name + "** ×1！\n"
-                             "前往 `!裝備` → 靈魂寶珠欄位裝備它。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 合成成功！獲得 **" + ci.name + "** ×1！\n"
+                             "前往 `!裝備` → 靈魂寶珠欄位裝備它。").set_flags(dpp::m_ephemeral)));
         }
         // ── 神名解放 ──────────────────────────────────────────────────────────
         else if (cid.rfind("craft_awaken_", 0) == 0) {
             std::string rest = cid.substr(13);
             size_t s1 = rest.find('_');
-            if (s1 == std::string::npos) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 無效解放請求").set_flags(dpp::m_ephemeral)); return; }
+            if (s1 == std::string::npos) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 無效解放請求").set_flags(dpp::m_ephemeral))); return; }
             std::string awaken_type = rest.substr(0, s1);
             dpp::snowflake bu(std::stoull(rest.substr(s1 + 1)));
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return;
             }
             const AwakenInfo* ai = nullptr;
             for (auto& a : AWAKEN_LIST) if (a.type == awaken_type) { ai = &a; break; }
-            if (!ai) { ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 未知解放類型").set_flags(dpp::m_ephemeral)); return; }
+            if (!ai) { ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 未知解放類型").set_flags(dpp::m_ephemeral))); return; }
             bool ok = false;
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -2704,12 +2717,12 @@ int main(int argc, char* argv[]) {
             }
             if (!ok) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 材料不足！需要「" + ai->base_name + "」×1 ＋「神諭殘片」×" + std::to_string(AWAKEN_MATERIAL_NEED) + "。").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 材料不足！需要「" + ai->base_name + "」×1 ＋「神諭殘片」×" + std::to_string(AWAKEN_MATERIAL_NEED) + "。").set_flags(dpp::m_ephemeral))); return;
             }
             save_inventory();
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✨ 神名解放成功！**" + ai->base_name + "** 解放為 **" + ai->true_name + "** ×1！\n"
-                             "前往 `!裝備` → 靈魂寶珠欄位裝備它。").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✨ 神名解放成功！**" + ai->base_name + "** 解放為 **" + ai->true_name + "** ×1！\n"
+                             "前往 `!裝備` → 靈魂寶珠欄位裝備它。").set_flags(dpp::m_ephemeral)));
         }
         else if (cid.rfind("craft_bb_wig_", 0) == 0 || cid.rfind("craft_bb_undies_", 0) == 0 || cid.rfind("craft_yaya_", 0) == 0) {
             bool is_wig = cid.rfind("craft_bb_wig_", 0) == 0;
@@ -2718,7 +2731,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake bu(std::stoull(cid.substr(prefix_len)));
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string broken_key = is_wig ? "col_bb_wig_broken" : is_undies ? "col_bb_undies_broken" : "col_yaya_torn_cloth";
             std::string full_key   = is_wig ? "col_bb_wig_full"   : is_undies ? "col_bb_undies_full"   : "col_yaya_starlight_dress";
@@ -2736,19 +2749,19 @@ int main(int argc, char* argv[]) {
             }
             if (!ok) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 戰損版數量不足！需要 5 個才能合成。").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 戰損版數量不足！需要 5 個才能合成。").set_flags(dpp::m_ephemeral))); return;
             }
             save_inventory();
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 合成成功！獲得 **" + full_name + "** ×1！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 合成成功！獲得 **" + full_name + "** ×1！").set_flags(dpp::m_ephemeral)));
         }
         else if (cid.rfind("craft_main_", 0) == 0) {
             dpp::snowflake bu(std::stoull(cid.substr(11)));
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_craft_msg(uid));
+            ev.reply(dpp::ir_update_message, cm(make_craft_msg(uid)));
         }
         // ── 背包 / 商店 / 轉蛋 / 裝備按鈕 → handlers_shop.cpp ──────────────
         else if (cid.rfind("shop_", 0) == 0 || cid.rfind("gacha_", 0) == 0 ||
@@ -2764,15 +2777,15 @@ int main(int argc, char* argv[]) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(13)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_bank_msg(uid));
+            ev.reply(dpp::ir_update_message, cm(make_bank_msg(uid)));
         }
         else if (cid.rfind("bank_deposit_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(13)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             int64_t chips;
             {
@@ -2792,7 +2805,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(14)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             int64_t dep_total;
             {
@@ -2812,7 +2825,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(12)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::interaction_modal_response modal(
                 "bank_borrow_modal_" + std::to_string((uint64_t)uid), "💸 借款");
@@ -2827,7 +2840,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(11)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             int64_t total_owed;
             {
@@ -2855,23 +2868,23 @@ int main(int argc, char* argv[]) {
         }
         // ── 警告榜單按鈕 ──────────────────────────────────────────────────────
         else if (cid == "warn_board") {
-            ev.reply(dpp::ir_update_message, handle_warn_board(0, ev.command.guild_id));
+            ev.reply(dpp::ir_update_message, cm(handle_warn_board(0, ev.command.guild_id)));
         }
         else if (cid == "warn_boardg") { // 本伺服器
-            ev.reply(dpp::ir_update_message, handle_warn_board(ev.command.guild_id, ev.command.guild_id));
+            ev.reply(dpp::ir_update_message, cm(handle_warn_board(ev.command.guild_id, ev.command.guild_id)));
         }
         else if (cid.rfind("warn_detail_", 0) == 0) {
             std::string rest = cid.substr(12);
             bool scoped = rest.size() > 2 && rest.compare(rest.size() - 2, 2, "_g") == 0;
             if (scoped) rest.resize(rest.size() - 2);
             dpp::snowflake target(std::stoull(rest));
-            ev.reply(dpp::ir_update_message, handle_warn_detail(target, scoped));
+            ev.reply(dpp::ir_update_message, cm(handle_warn_detail(target, scoped)));
         }
         // ── 管理員面板 Modal 觸發 ─────────────────────────────────────────────
         else if (cid == "admin_chip_modal_btn" || cid == "admin_item_btn" || cid == "admin_maplecoin_btn" || cid == "admin_mapleexp_btn" || cid == "admin_kill_btn") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
             if (cid == "admin_chip_modal_btn") {
                 dpp::interaction_modal_response modal("admin_chips_modal", "管理員調整碼數");
@@ -2930,19 +2943,19 @@ int main(int argc, char* argv[]) {
         // ── 記帳：Tab 切換 ────────────────────────────────────────────────────
         else if (cid.rfind("ledger_tab_", 0) == 0) {
             if (!adm) { ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 只有管理員可以使用記帳本！").set_flags(dpp::m_ephemeral)); return; }
+                cm(dpp::message("❌ 只有管理員可以使用記帳本！").set_flags(dpp::m_ephemeral))); return; }
             std::string filter = cid.substr(11);
-            ev.reply(dpp::ir_update_message, make_ledger_msg(0, filter));
+            ev.reply(dpp::ir_update_message, cm(make_ledger_msg(0, filter)));
         }
         // ── 記帳：刪除單筆 ────────────────────────────────────────────────────
         else if (cid.rfind("ledger_del_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!adm) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有管理員可以刪除帳單！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 只有管理員可以刪除帳單！").set_flags(dpp::m_ephemeral))); return;
             }
             // format: ledger_del_{filter}_{page}_{record_id}
             std::string rest = cid.substr(11);
@@ -2961,17 +2974,17 @@ int main(int argc, char* argv[]) {
                 if (it != purchase_records.end()) purchase_records.erase(it);
             }
             save_purchases();
-            ev.reply(dpp::ir_update_message, make_ledger_msg(page, filter));
+            ev.reply(dpp::ir_update_message, cm(make_ledger_msg(page, filter)));
         }
         // ── 記帳：翻頁 ────────────────────────────────────────────────────────
         else if (cid.rfind("ledger_page_", 0) == 0) {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!adm) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有管理員可以使用記帳本！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 只有管理員可以使用記帳本！").set_flags(dpp::m_ephemeral))); return;
             }
             // format: ledger_page_{filter}_{page}
             std::string rest = cid.substr(12);
@@ -2979,7 +2992,7 @@ int main(int argc, char* argv[]) {
             if (sep == std::string::npos) return;
             std::string filter = rest.substr(0, sep);
             int page = std::stoi(rest.substr(sep + 1));
-            ev.reply(dpp::ir_update_message, make_ledger_msg(page, filter));
+            ev.reply(dpp::ir_update_message, cm(make_ledger_msg(page, filter)));
         }
         // ── 個人記帳：Tab 切換 ────────────────────────────────────────────────
         else if (cid.rfind("my_ledger_tab_", 0) == 0) {
@@ -2990,10 +3003,10 @@ int main(int argc, char* argv[]) {
             dpp::snowflake btn_uid(std::stoull(rest.substr(0, sep)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的帳本！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的帳本！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string filter = rest.substr(sep + 1);
-            ev.reply(dpp::ir_update_message, make_my_ledger_msg(uid, 0, filter));
+            ev.reply(dpp::ir_update_message, cm(make_my_ledger_msg(uid, 0, filter)));
         }
         // ── 個人記帳：翻頁 ────────────────────────────────────────────────────
         else if (cid.rfind("my_ledger_page_", 0) == 0) {
@@ -3004,14 +3017,14 @@ int main(int argc, char* argv[]) {
             dpp::snowflake btn_uid(std::stoull(rest.substr(0, s1)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的帳本！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的帳本！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string rest2 = rest.substr(s1 + 1);
             size_t s2 = rest2.rfind('_');
             if (s2 == std::string::npos) return;
             std::string filter = rest2.substr(0, s2);
             int page = std::stoi(rest2.substr(s2 + 1));
-            ev.reply(dpp::ir_update_message, make_my_ledger_msg(uid, page, filter));
+            ev.reply(dpp::ir_update_message, cm(make_my_ledger_msg(uid, page, filter)));
         }
         // ── 遊戲按鈕 (骰子/猜數字/射/火箭/卷軸/刮刮樂) → handlers_games.cpp ─
         else if (cid.rfind("dc_", 0) == 0 || cid.rfind("guess_", 0) == 0 ||
@@ -3027,33 +3040,33 @@ int main(int argc, char* argv[]) {
             dpp::snowflake owner(std::stoull(cid.substr(cid.rfind('_') + 1)));
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的錢包！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的錢包！").set_flags(dpp::m_ephemeral))); return;
             }
             if (cid.rfind("wallet_games_", 0) == 0)
-                ev.reply(dpp::ir_update_message, make_wallet_games_msg(uid));
+                ev.reply(dpp::ir_update_message, cm(make_wallet_games_msg(uid)));
             else if (cid.rfind("wallet_onw_", 0) == 0)
-                ev.reply(dpp::ir_update_message, make_wallet_onw_msg(uid));
+                ev.reply(dpp::ir_update_message, cm(make_wallet_onw_msg(uid)));
             else if (cid.rfind("wallet_wolf_", 0) == 0)
-                ev.reply(dpp::ir_update_message, make_wallet_wolf_msg(uid));
+                ev.reply(dpp::ir_update_message, cm(make_wallet_wolf_msg(uid)));
             else if (cid.rfind("wallet_bank_", 0) == 0)
-                ev.reply(dpp::ir_update_message, make_bank_msg(uid));
+                ev.reply(dpp::ir_update_message, cm(make_bank_msg(uid)));
             else
-                ev.reply(dpp::ir_update_message, make_wallet_home_msg(uid));
+                ev.reply(dpp::ir_update_message, cm(make_wallet_home_msg(uid)));
         }
         // ── 拍賣行 ────────────────────────────────────────────────────────────
         else if (cid.rfind("auction_home_", 0) == 0) {
             dpp::snowflake owner(std::stoull(cid.substr(std::string("auction_home_").size())));
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_auction_home_msg(uid));
+            ev.reply(dpp::ir_update_message, cm(make_auction_home_msg(uid)));
         }
         else if (cid.rfind("auction_sell_", 0) == 0) {
             dpp::snowflake owner(std::stoull(cid.substr(std::string("auction_sell_").size())));
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::interaction_modal_response modal("auction_sell_modal_" + std::to_string((uint64_t)uid), "掛售道具");
             modal.add_component(dpp::component().set_type(dpp::cot_text)
@@ -3074,7 +3087,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake owner(std::stoull(cid.substr(std::string("auction_buy_").size())));
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::interaction_modal_response modal("auction_buy_modal_" + std::to_string((uint64_t)uid), "求售道具（先付款）");
             modal.add_component(dpp::component().set_type(dpp::cot_text)
@@ -3104,10 +3117,10 @@ int main(int argc, char* argv[]) {
             try { page = std::stoi(tok.back()); } catch (...) {}
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
             if (tok.size() == 4) auction_set_filter(uid, tok[1], tok[2]);
-            ev.reply(dpp::ir_update_message, make_auction_browse_msg(uid, page));
+            ev.reply(dpp::ir_update_message, cm(make_auction_browse_msg(uid, page)));
         }
         else if (cid.rfind("auction_myorders_", 0) == 0) {
             std::string rest = cid.substr(std::string("auction_myorders_").size());
@@ -3118,9 +3131,9 @@ int main(int argc, char* argv[]) {
             try { page = std::stoi(rest.substr(sep + 1)); } catch (...) {}
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_auction_myorders_msg(uid, page));
+            ev.reply(dpp::ir_update_message, cm(make_auction_myorders_msg(uid, page)));
         }
         else if (cid.rfind("auction_view_", 0) == 0) {
             std::string rest = cid.substr(std::string("auction_view_").size());
@@ -3131,9 +3144,9 @@ int main(int argc, char* argv[]) {
             try { lid = std::stoull(rest.substr(sep + 1)); } catch (...) {}
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_auction_detail_msg(uid, lid));
+            ev.reply(dpp::ir_update_message, cm(make_auction_detail_msg(uid, lid)));
         }
         else if (cid.rfind("auction_cancel_", 0) == 0) {
             std::string rest = cid.substr(std::string("auction_cancel_").size());
@@ -3144,7 +3157,7 @@ int main(int argc, char* argv[]) {
             try { lid = std::stoull(rest.substr(sep + 1)); } catch (...) {}
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
             bool ok = false;
             {
@@ -3158,10 +3171,10 @@ int main(int argc, char* argv[]) {
             }
             if (!ok) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 找不到這筆訂單，或不是你的。").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 找不到這筆訂單，或不是你的。").set_flags(dpp::m_ephemeral))); return;
             }
             auction_save_all();
-            ev.reply(dpp::ir_update_message, make_auction_browse_msg(uid, 0));
+            ev.reply(dpp::ir_update_message, cm(make_auction_browse_msg(uid, 0)));
         }
         else if (cid.rfind("auction_accept_", 0) == 0) {
             std::string rest = cid.substr(std::string("auction_accept_").size());
@@ -3172,7 +3185,7 @@ int main(int argc, char* argv[]) {
             try { lid = std::stoull(rest.substr(sep + 1)); } catch (...) {}
             if (uid != owner) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string err;
             AuctionListing done; // 成交的訂單（成交後私訊通知刊登者用）
@@ -3216,10 +3229,10 @@ int main(int argc, char* argv[]) {
             }
             if (!err.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
             }
             auction_save_all();
-            ev.reply(dpp::ir_update_message, make_auction_browse_msg(uid, 0));
+            ev.reply(dpp::ir_update_message, cm(make_auction_browse_msg(uid, 0)));
             {
                 // 私訊通知刊登者：誰跟他成交、拿到什麼
                 std::string buyer = ev.command.usr.global_name.empty() ? ev.command.usr.username : ev.command.usr.global_name;
@@ -3229,7 +3242,7 @@ int main(int argc, char* argv[]) {
                                  + "成交對象：**" + buyer + "**\n"
                                  + (done.is_buy ? "道具已經放進你的背包。"
                                                 : std::to_string(done.price) + " " + cur + " 已經入帳。");
-                g_bot->direct_message_create(done.uid, dpp::message(text));
+                g_bot->direct_message_create(cm(done.uid), cm(dpp::message(text)));
             }
         }
         // ── 紅包：搶 ──────────────────────────────────────────────────────────
@@ -3238,12 +3251,12 @@ int main(int argc, char* argv[]) {
             bool ok; int64_t got; RedPacket snap;
             std::string err = claim_red_packet(rid, uid, ok, got, snap);
             if (!ok) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message(err).set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(err).set_flags(dpp::m_ephemeral)));
             } else {
                 if (!snap.msg_id) red_packet_set_msg(rid, ev.command.message_id, ev.command.channel_id);
                 dpp::message upd = make_red_packet_msg(snap, false);
-                ev.reply(dpp::ir_update_message, upd);
-                ev.follow_up(dpp::message("🧧 你搶到了 **" + std::to_string(got) + "** 碼！").set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_update_message, cm(upd));
+                ev.follow_up(cm(dpp::message("🧧 你搶到了 **" + std::to_string(got) + "** 碼！").set_flags(dpp::m_ephemeral)));
                 if (snap.remaining <= 0) end_red_packet(*g_bot, rid);
             }
         }
@@ -3260,7 +3273,7 @@ int main(int argc, char* argv[]) {
                 if (it == giveaways.end()) {
                     dpp::embed e; e.set_title("⚠️  抽獎不存在").set_color(0x808080);
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message().add_embed(e).set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message().add_embed(e).set_flags(dpp::m_ephemeral))); return;
                 }
                 if (it->second.ended) { over = true; }
                 else {
@@ -3295,35 +3308,35 @@ int main(int argc, char* argv[]) {
             if (over) {
                 dpp::embed e; e.set_title("⚠️  抽獎已結束").set_color(0x808080);
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message().add_embed(e).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message().add_embed(e).set_flags(dpp::m_ephemeral))); return;
             }
             if (!role_ok) {
                 dpp::embed e; e.set_title("❌  你沒有參加此抽獎的資格").set_color(0xE74C3C);
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message().add_embed(e).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message().add_embed(e).set_flags(dpp::m_ephemeral))); return;
             }
             if (no_chips) {
                 dpp::embed e; e.set_title("❌  籌碼不足").set_color(0xE74C3C);
                 e.set_description("報名此抽獎需要 **" + std::to_string(entry_cost) + "** 碼，你的餘額不足。");
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message().add_embed(e).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message().add_embed(e).set_flags(dpp::m_ephemeral))); return;
             }
             if (is_join && already_in) {
                 dpp::embed e; e.set_title("ℹ️  你已在報名名單中").set_color(0x3498DB);
                 e.set_description("如要取消報名請按 **↩ 取消報名** 按鈕。");
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message().add_embed(e).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message().add_embed(e).set_flags(dpp::m_ephemeral))); return;
             }
             if (!is_join && !already_in) {
                 dpp::embed e; e.set_title("ℹ️  你尚未報名此抽獎").set_color(0x3498DB);
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message().add_embed(e).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message().add_embed(e).set_flags(dpp::m_ephemeral))); return;
             }
             if (entry_cost > 0) save_chips();
             save_giveaways();
             dpp::message updated = make_giveaway_msg(gw);
             updated.id = gw.msg_id; updated.channel_id = gw.channel_id;
-            bot.message_edit(updated);
+            bot.message_edit(cm(updated));
             dpp::embed fb;
             if (is_join) {
                 fb.set_title("✅  報名成功！").set_color(0x2ECC71);
@@ -3338,7 +3351,7 @@ int main(int argc, char* argv[]) {
                 fb.set_description(desc);
             }
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message().add_embed(fb).set_flags(dpp::m_ephemeral));
+                cm(dpp::message().add_embed(fb).set_flags(dpp::m_ephemeral)));
         }
         // ── 輪盤賭 → handlers_roulette.cpp ────────────────────────────────────
         else if (cid.rfind("rl_", 0) == 0) {
@@ -3351,18 +3364,18 @@ int main(int argc, char* argv[]) {
         else {
             // Unknown / unhandled button — must still reply to prevent Discord 3-second timeout
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 按鈕已失效（可能在 bot 重啟前建立）").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 按鈕已失效（可能在 bot 重啟前建立）").set_flags(dpp::m_ephemeral)));
         }
       } catch (const std::exception& e) {
           fprintf(stderr, "[EXCEPTION] on_button_click cid=%s what=%s\n", cid.c_str(), e.what());
           fflush(stderr);
           ev.reply(dpp::ir_channel_message_with_source,
-              dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral));
+              cm(dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral)));
       } catch (...) {
           fprintf(stderr, "[EXCEPTION] on_button_click cid=%s unknown exception\n", cid.c_str());
           fflush(stderr);
           ev.reply(dpp::ir_channel_message_with_source,
-              dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral));
+              cm(dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral)));
       }
     });
 
@@ -3388,7 +3401,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake modal_uid(std::stoull(cid.substr(19)));
             if (issuer != modal_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string input;
             for (auto& row : ev.components) {
@@ -3421,7 +3434,7 @@ int main(int argc, char* argv[]) {
                 }
             }
             if (saved) { save_chips(); save_bank(); }
-            ev.reply(dpp::ir_update_message, make_bank_msg(modal_uid, notice));
+            ev.reply(dpp::ir_update_message, cm(make_bank_msg(modal_uid, notice)));
             return;
         }
 
@@ -3430,7 +3443,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake modal_uid(std::stoull(cid.substr(20)));
             if (issuer != modal_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string input;
             for (auto& row : ev.components) {
@@ -3470,7 +3483,7 @@ int main(int argc, char* argv[]) {
                 }
             }
             if (saved) { save_chips(); save_bank(); }
-            ev.reply(dpp::ir_update_message, make_bank_msg(modal_uid, notice));
+            ev.reply(dpp::ir_update_message, cm(make_bank_msg(modal_uid, notice)));
             return;
         }
 
@@ -3480,7 +3493,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake modal_uid(std::stoull(cid.substr(cid.rfind('_') + 1)));
             if (issuer != modal_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
             std::vector<std::string> fields;
             for (auto& row : ev.components) {
@@ -3492,7 +3505,7 @@ int main(int argc, char* argv[]) {
             }
             if (fields.size() < 4) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請填寫所有欄位！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請填寫所有欄位！").set_flags(dpp::m_ephemeral))); return;
             }
             int item_id = 0; int64_t qty = 1, chips_amt = 0, coins_amt = 0;
             try { item_id   = std::stoi(fields[0]); } catch (...) {}
@@ -3503,25 +3516,25 @@ int main(int argc, char* argv[]) {
             bool is_enh = mv_is_enh_trade_id(item_id);
             if (is_enh && is_buy) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 強化過的裝備每件都不一樣，只能掛售，不能求售！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 強化過的裝備每件都不一樣，只能掛售，不能求售！").set_flags(dpp::m_ephemeral))); return;
             }
             if (is_enh) qty = 1; // 強化裝備是唯一實例
             auto [key, name] = trade_item_info(item_id, modal_uid);
             if (key.empty() && is_enh) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 找不到這件強化裝備，或它正穿在身上（要先卸下才能掛售）！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 找不到這件強化裝備，或它正穿在身上（要先卸下才能掛售）！").set_flags(dpp::m_ephemeral))); return;
             }
             if (key.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 找不到道具 ID `" + std::to_string(item_id) + "`！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 找不到道具 ID `" + std::to_string(item_id) + "`！").set_flags(dpp::m_ephemeral))); return;
             }
             if (qty <= 0) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 數量要大於0！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 數量要大於0！").set_flags(dpp::m_ephemeral))); return;
             }
             if ((chips_amt <= 0) == (coins_amt <= 0)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 籌碼／瘋幣要恰好填一種金額（另一個填0）！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 籌碼／瘋幣要恰好填一種金額（另一個填0）！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string currency = coins_amt > 0 ? "coins" : "chips";
             int64_t price = coins_amt > 0 ? coins_amt : chips_amt;
@@ -3572,11 +3585,11 @@ int main(int argc, char* argv[]) {
             }
             if (!err.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ " + err).set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ " + err).set_flags(dpp::m_ephemeral))); return;
             }
             auction_save_all();
-            ev.reply(dpp::ir_update_message, make_auction_detail_msg(modal_uid, new_id,
-                is_buy ? "✅ 已刊登求售，金額已經先扣起來了！" : "✅ 已刊登掛售，道具已經先扣起來了！"));
+            ev.reply(dpp::ir_update_message, cm(make_auction_detail_msg(modal_uid, new_id,
+                is_buy ? "✅ 已刊登求售，金額已經先扣起來了！" : "✅ 已刊登掛售，道具已經先扣起來了！")));
             return;
         }
 
@@ -3585,7 +3598,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake modal_uid(std::stoull(cid.substr(18)));
             if (issuer != modal_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string input;
             for (auto& row : ev.components) {
@@ -3621,7 +3634,7 @@ int main(int argc, char* argv[]) {
                 } // outer else
             }
             if (saved) { save_chips(); save_bank(); }
-            ev.reply(dpp::ir_update_message, make_bank_msg(modal_uid, notice));
+            ev.reply(dpp::ir_update_message, cm(make_bank_msg(modal_uid, notice)));
             return;
         }
 
@@ -3630,7 +3643,7 @@ int main(int argc, char* argv[]) {
             dpp::snowflake modal_uid(std::stoull(cid.substr(17)));
             if (issuer != modal_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的銀行！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string input;
             for (auto& row : ev.components) {
@@ -3680,7 +3693,7 @@ int main(int argc, char* argv[]) {
                 }
             }
             if (saved) { save_chips(); save_bank(); }
-            ev.reply(dpp::ir_update_message, make_bank_msg(modal_uid, notice));
+            ev.reply(dpp::ir_update_message, cm(make_bank_msg(modal_uid, notice)));
             return;
         }
 
@@ -3712,7 +3725,7 @@ int main(int argc, char* argv[]) {
         if (cid != "admin_chips_modal" && cid != "admin_item_modal" && cid != "admin_maplecoin_modal" && cid != "admin_mapleexp_modal" && cid != "admin_kill_lookup_modal") return;
         if (cfg.notify_user_id.empty() || std::to_string(issuer) != cfg.notify_user_id) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
         }
         // Extract all string fields in order
         auto trim = [](std::string s) {
@@ -3731,40 +3744,40 @@ int main(int argc, char* argv[]) {
         // Parse target user ID (first field)
         if (fields.empty()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 請填寫所有欄位！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 請填寫所有欄位！").set_flags(dpp::m_ephemeral))); return;
         }
         dpp::snowflake target_uid = 0;
         try { target_uid = dpp::snowflake(std::stoull(fields[0])); } catch (...) {}
         if (target_uid == 0) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ User ID 格式錯誤！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ User ID 格式錯誤！").set_flags(dpp::m_ephemeral))); return;
         }
 
         if (cid == "admin_chips_modal") {
             // fields: [target_uid, amount]
             if (fields.size() < 2) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請填寫碼數！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請填寫碼數！").set_flags(dpp::m_ephemeral))); return;
             }
             int64_t amount = 0;
             try { amount = std::stoll(fields[1]); } catch (...) {}
             if (amount == 0) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請輸入有效數字！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請輸入有效數字！").set_flags(dpp::m_ephemeral))); return;
             }
             add_chips(target_uid, amount);
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message(
+                cm(dpp::message(
                     "✅ 已為 <@" + std::to_string((uint64_t)target_uid) + "> " +
                     (amount > 0 ? "新增" : "扣除") + " **" + std::to_string(std::abs(amount)) +
                     "** 碼！\n目前餘額：**" + std::to_string(get_chips(target_uid)) + "** 碼。"
-                ).set_flags(dpp::m_ephemeral));
+                ).set_flags(dpp::m_ephemeral)));
 
         } else if (cid == "admin_item_modal") {
             // fields: [target_uid, item_key_or_id, qty]（qty 負數＝沒收）
             if (fields.size() < 3) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請填寫道具代碼和數量！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請填寫道具代碼和數量！").set_flags(dpp::m_ephemeral))); return;
             }
             // Accept item_id (numeric) or key (string)：先查虛擬商店道具，找不到再查轉蛋裝備，最後查楓之谷卷軸／裝備
             const std::string& raw = fields[1];
@@ -3780,13 +3793,13 @@ int main(int argc, char* argv[]) {
             }
             if (key.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 找不到道具：`" + raw + "`\n可輸入道具／裝備 ID 數字（如 80002、94009、96515）或 key（如 weekly_hunt_scroll、EQ_K_BEAR、earring_snail）").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 找不到道具：`" + raw + "`\n可輸入道具／裝備 ID 數字（如 80002、94009、96515）或 key（如 weekly_hunt_scroll、EQ_K_BEAR、earring_snail）").set_flags(dpp::m_ephemeral))); return;
             }
             int qty = 1;
             try { qty = std::stoi(fields[2]); } catch (...) {}
             if (qty == 0 || qty < -999 || qty > 999) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 數量必須在 -999~999 之間（不可為 0，負數＝沒收）！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 數量必須在 -999~999 之間（不可為 0，負數＝沒收）！").set_flags(dpp::m_ephemeral))); return;
             }
             int64_t actual = 0;
             {
@@ -3804,20 +3817,20 @@ int main(int argc, char* argv[]) {
             if (is_mv) mv_save_data(); else save_inventory();
             std::string verb = actual >= 0 ? "給予" : "沒收";
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 已" + verb + " <@" + std::to_string((uint64_t)target_uid) +
-                    "> **" + item_name + "** × " + std::to_string(std::abs(actual)) + "！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 已" + verb + " <@" + std::to_string((uint64_t)target_uid) +
+                    "> **" + item_name + "** × " + std::to_string(std::abs(actual)) + "！").set_flags(dpp::m_ephemeral)));
 
         } else if (cid == "admin_maplecoin_modal") {
             // fields: [target_uid, amount]（負數＝扣除，扣到0為止）
             if (fields.size() < 2) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請填寫瘋幣數量！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請填寫瘋幣數量！").set_flags(dpp::m_ephemeral))); return;
             }
             int64_t amount = 0;
             try { amount = std::stoll(fields[1]); } catch (...) {}
             if (amount == 0) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請輸入有效數字！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請輸入有效數字！").set_flags(dpp::m_ephemeral))); return;
             }
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -3825,32 +3838,32 @@ int main(int argc, char* argv[]) {
             }
             mv_save_data();
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message(
+                cm(dpp::message(
                     "✅ 已為 <@" + std::to_string((uint64_t)target_uid) + "> " +
                     (amount > 0 ? "新增" : "扣除") + " **" + std::to_string(std::abs(amount)) +
                     "** 瘋幣！\n目前餘額：**" + std::to_string(mv_get_coins(target_uid)) + "** 瘋幣。"
-                ).set_flags(dpp::m_ephemeral));
+                ).set_flags(dpp::m_ephemeral)));
 
         } else if (cid == "admin_mapleexp_modal") {
             // fields: [target_uid, exp_amount]（正數＝補發；負數＝扣除，最低扣到這一級的 0，不會降級）
             if (fields.size() < 2) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請填寫經驗值數量！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請填寫經驗值數量！").set_flags(dpp::m_ephemeral))); return;
             }
             int64_t amount = 0;
             try { amount = std::stoll(fields[1]); } catch (...) {}
             if (amount == 0) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 請輸入有效數字！（負數＝扣除）").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 請輸入有效數字！（負數＝扣除）").set_flags(dpp::m_ephemeral))); return;
             }
             std::string result = maple_admin_give_exp(target_uid, amount);
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 已為 <@" + std::to_string((uint64_t)target_uid) + "> " +
+                cm(dpp::message("✅ 已為 <@" + std::to_string((uint64_t)target_uid) + "> " +
                     (amount > 0 ? "補發養成經驗 **" + std::to_string(amount) + "**！目前 " : "扣除養成經驗：") +
-                    result).set_flags(dpp::m_ephemeral));
+                    result).set_flags(dpp::m_ephemeral)));
 
         } else if (cid == "admin_kill_lookup_modal") {
-            ev.reply(dpp::ir_channel_message_with_source, make_admin_kill_report_msg(target_uid));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_admin_kill_report_msg(target_uid)));
         }
     });
 
@@ -3865,7 +3878,7 @@ int main(int argc, char* argv[]) {
         if (cid == "losers_game_sel") {
             if (!page_is_mine(ev.command.message_id, uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的頁面！").set_flags(dpp::m_ephemeral))); return;
             }
             // value format: losers_{page}_{dir}_{game}
             std::string val = ev.values[0];
@@ -3877,11 +3890,11 @@ int main(int argc, char* argv[]) {
             bool asc = (dch == 'a' || dch == 'A');
             bool scoped = (dch == 'A' || dch == 'D');
             std::string game = (p2 != std::string::npos) ? rest.substr(p2+1) : "";
-            ev.reply(dpp::ir_update_message, handle_losers_board(page, game, asc,
-                scoped ? ev.command.guild_id : dpp::snowflake(0), ev.command.guild_id));
+            ev.reply(dpp::ir_update_message, cm(handle_losers_board(page, game, asc,
+                scoped ? ev.command.guild_id : dpp::snowflake(0), ev.command.guild_id)));
         }
         else if (cid == "petdex_chain_sel") {
-            ev.reply(dpp::ir_update_message, make_petdex_msg(ev.values[0]));
+            ev.reply(dpp::ir_update_message, cm(make_petdex_msg(ev.values[0])));
         }
         // ── 誰是臥底 select → handlers_uc.cpp ───────────────────────────────
         else if (cid.rfind("uc_pool_", 0) == 0) {
@@ -3892,10 +3905,10 @@ int main(int argc, char* argv[]) {
             dpp::snowflake bu(std::stoull(cid.substr(12)));
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的圖鑑！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 這不是你的圖鑑！").set_flags(dpp::m_ephemeral)));
                 return;
             }
-            ev.reply(dpp::ir_update_message, make_itemdex_cat_msg(uid, ev.values[0]));
+            ev.reply(dpp::ir_update_message, cm(make_itemdex_cat_msg(uid, ev.values[0])));
         }
         else if (cid.rfind("auction_cat_", 0) == 0) {
             if (ev.values.empty()) return;
@@ -3903,21 +3916,21 @@ int main(int argc, char* argv[]) {
             try { bu = dpp::snowflake(std::stoull(cid.substr(std::string("auction_cat_").size()))); } catch (...) { return; }
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的拍賣行！").set_flags(dpp::m_ephemeral))); return;
             }
             AuctionBrowseFilter cur = auction_get_filter(uid);
             auction_set_filter(uid, ev.values[0], cur.kind);
-            ev.reply(dpp::ir_update_message, make_auction_browse_msg(uid, 0));
+            ev.reply(dpp::ir_update_message, cm(make_auction_browse_msg(uid, 0)));
         }
         else if (cid.rfind("equipdex_set_", 0) == 0) {
             if (ev.values.empty()) return;
             dpp::snowflake bu(std::stoull(cid.substr(13)));
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的圖鑑！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 這不是你的圖鑑！").set_flags(dpp::m_ephemeral)));
                 return;
             }
-            ev.reply(dpp::ir_update_message, make_equipdex_set_msg(uid, ev.values[0]));
+            ev.reply(dpp::ir_update_message, cm(make_equipdex_set_msg(uid, ev.values[0])));
         }
         // ── 一般收藏地區下拉選單 → adventure.h ─────────────────────────────────
         else if (cid.rfind("adv_col_sel_", 0) == 0) {
@@ -3925,12 +3938,12 @@ int main(int argc, char* argv[]) {
             dpp::snowflake bu(std::stoull(cid.substr(12)));
             if (uid != bu) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)));
                 return;
             }
             int page = std::stoi(ev.values[0]);
             std::string dn = ev.command.member.get_nickname().empty() ? user.username : ev.command.member.get_nickname();
-            ev.reply(dpp::ir_update_message, make_normal_col_msg(uid, dn, user.get_avatar_url(), page));
+            ev.reply(dpp::ir_update_message, cm(make_normal_col_msg(uid, dn, user.get_avatar_url(), page)));
         }
         // ── 輪盤賭 select → handlers_roulette.cpp ─────────────────────────────
         else if (cid.rfind("rl_ch_sel_", 0) == 0) {
@@ -4004,7 +4017,7 @@ int main(int argc, char* argv[]) {
             }
             dpp::interaction_response res(dpp::ir_autocomplete_reply);
             for (auto& c : choices) res.add_autocomplete_choice(c);
-            ev.from()->creator->interaction_response_create(ev.command.id, ev.command.token, res);
+            ev.from()->creator->interaction_response_create(cm(ev.command.id), cm(ev.command.token), cm(res));
             return;
         }
     });
@@ -4020,44 +4033,44 @@ int main(int argc, char* argv[]) {
 
       try {
         if (cmd_name == "ping") {
-            ev.reply("Pong! 🏓");
+            ev.reply(cm("Pong! 🏓"));
         }
         else if (cmd_name == "公告" || cmd_name == "announcement") {
             std::string text;
             auto tp = ev.get_parameter("內容");
             if (std::holds_alternative<std::string>(tp)) text = std::get<std::string>(tp);
             if (text.empty()) {
-                ev.reply(dpp::ir_channel_message_with_source, make_announcement_view_msg());
+                ev.reply(dpp::ir_channel_message_with_source, cm(make_announcement_view_msg()));
             } else if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限設定公告！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 沒有權限設定公告！").set_flags(dpp::m_ephemeral)));
             } else {
                 std::string dn = ev.command.member.get_nickname().empty() ? user.username : ev.command.member.get_nickname();
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message(set_announcement(text, dn)));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(set_announcement(text, dn))));
             }
         }
         else if (cmd_name == "小黑屋") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_channel_message_with_source, make_claim_jail_msg());
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_claim_jail_msg()));
         }
         else if (cmd_name == "擊殺紀錄") {
             if (cfg.notify_user_id.empty() || std::to_string(uid) != cfg.notify_user_id) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)));
                 return;
             }
             std::string kw;
             auto kp = ev.get_parameter("首領"); if (std::holds_alternative<std::string>(kp)) kw = std::get<std::string>(kp);
             ev.reply(dpp::ir_channel_message_with_source,
-                maple_wb_kill_log_msg(kw, 0).set_flags(dpp::m_ephemeral | dpp::m_using_components_v2));
+                cm(maple_wb_kill_log_msg(kw, 0).set_flags(dpp::m_ephemeral | dpp::m_using_components_v2)));
         }
         else if (cmd_name == "掉落活動" || cmd_name == "dropevent") {
             if (!si_perm(ev.command)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有副會長、會長或管理員才能設定掉落活動！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能設定掉落活動！").set_flags(dpp::m_ephemeral)));
                 return;
             }
             int64_t mult = -1;
@@ -4065,18 +4078,18 @@ int main(int argc, char* argv[]) {
             std::string date_arg;
             auto dp = ev.get_parameter("日期"); if (std::holds_alternative<std::string>(dp)) date_arg = std::get<std::string>(dp);
             if (mult < 0) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message(drop_event_status_text()));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(drop_event_status_text())));
                 return;
             }
             std::string res = drop_event_apply((int)mult, date_arg);
             dpp::message m(res);
             if (res.rfind("❌", 0) == 0) m.set_flags(dpp::m_ephemeral);
-            ev.reply(dpp::ir_channel_message_with_source, m);
+            ev.reply(dpp::ir_channel_message_with_source, cm(m));
         }
         else if (cmd_name == "經驗活動" || cmd_name == "expevent") {
             if (!si_perm(ev.command)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有副會長、會長或管理員才能設定經驗活動！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 只有副會長、會長或管理員才能設定經驗活動！").set_flags(dpp::m_ephemeral)));
                 return;
             }
             double mult = 0;
@@ -4093,7 +4106,7 @@ int main(int argc, char* argv[]) {
               if (!tier_str.empty()) {
                   std::string terr; double tm = 0;
                   if (!exp_tiers_parse(tier_str, tiers, tm, terr)) {
-                      ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 等級倍率格式錯誤：" + terr + "\n例：70:4,120:3,130:2.5,2").set_flags(dpp::m_ephemeral));
+                      ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 等級倍率格式錯誤：" + terr + "\n例：70:4,120:3,130:2.5,2").set_flags(dpp::m_ephemeral)));
                       return;
                   }
                   mult = tm;
@@ -4104,11 +4117,11 @@ int main(int argc, char* argv[]) {
 
             bool active = maple_exp_event.until > time(nullptr);
             if (mult == 0 && time_arg.empty() && tiers.empty()) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message(active
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(active
                     ? ("📅 經驗活動進行中：冒險經驗值 " + exp_tiers_desc(maple_exp_event.tiers, maple_exp_event.mult)
                        + "，到 <t:" + std::to_string((int64_t)maple_exp_event.until) + ":f>（<t:"
                        + std::to_string((int64_t)maple_exp_event.until) + ":R>）")
-                    : "目前沒有進行中的經驗活動。填「倍率」與「持續時間」開始一場（例：倍率2、持續時間3h）；倍率填0可提前結束。"));
+                    : "目前沒有進行中的經驗活動。填「倍率」與「持續時間」開始一場（例：倍率2、持續時間3h）；倍率填0可提前結束。")));
                 return;
             }
             if (mult <= 0) {
@@ -4116,25 +4129,25 @@ int main(int argc, char* argv[]) {
                   maple_exp_event_archive_current();
                   if (maple_exp_event.until > time(nullptr)) maple_exp_event.until = time(nullptr); }
                 maple_save_exp_event();
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("✅ 經驗活動已結束。"));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("✅ 經驗活動已結束。")));
                 return;
             }
             time_t until = parse_si_deadline(time_arg);
             if (until <= time(nullptr)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 「持續時間」格式錯誤或已經過去，格式：HH:MM／Xm／Xh／M/D HH:MM")
-                        .set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 「持續時間」格式錯誤或已經過去，格式：HH:MM／Xm／Xh／M/D HH:MM")
+                        .set_flags(dpp::m_ephemeral)));
                 return;
             }
-            ev.reply(dpp::ir_channel_message_with_source, make_expevent_start_confirm_msg(mult, until, active, tiers));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_expevent_start_confirm_msg(mult, until, active, tiers)));
         }
         else if (cmd_name == "幫助" || cmd_name == "help") {
-            ev.reply(dpp::ir_channel_message_with_source, make_help_msg(0));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_help_msg(0)));
         }
         else if (cmd_name == "領取" || cmd_name == "claim") {
             dpp::message blocked_msg;
             if (claim_blocked_warn(uid, ch, blocked_msg, ev.command.guild_id)) {
-                ev.reply(dpp::ir_channel_message_with_source, blocked_msg); return;
+                ev.reply(dpp::ir_channel_message_with_source, cm(blocked_msg)); return;
             }
             bool claimed = false, challenged = false; uint64_t claim_token = 0;
             dpp::message m = handle_claim(uid, &claimed, &challenged, &claim_token);
@@ -4174,7 +4187,7 @@ int main(int argc, char* argv[]) {
                         m.embeds[0].add_field("📜 每日狩獵卷", "已補滿至 **2 張**（上限）", false);
                 }
             }
-            ev.reply(dpp::ir_channel_message_with_source, m.set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(m.set_flags(dpp::m_ephemeral)));
             if (challenged) schedule_claim_verify_timeout_interaction(uid, ev.command.token, claim_token);
         }
         else if (cmd_name == "每週領取" || cmd_name == "weekly") {
@@ -4188,10 +4201,10 @@ int main(int argc, char* argv[]) {
                         m.embeds[0].add_field("💳 自動還款", std::to_string(repaid) + " 碼已從本次領取扣除", false);
                 }
             }
-            ev.reply(dpp::ir_channel_message_with_source, m.set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(m.set_flags(dpp::m_ephemeral)));
         }
         else if (cmd_name == "銀行" || cmd_name == "bank") {
-            ev.reply(dpp::ir_channel_message_with_source, make_bank_msg(uid));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_bank_msg(uid)));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4200,10 +4213,10 @@ int main(int argc, char* argv[]) {
             });
         }
         else if (cmd_name == "錢包" || cmd_name == "wallet") {
-            ev.reply(dpp::ir_channel_message_with_source, make_wallet_home_msg(uid));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_wallet_home_msg(uid)));
         }
         else if (cmd_name == "股票房" || cmd_name == "stockroom") {
-            ev.reply(dpp::ir_channel_message_with_source, make_stockroom_page(0));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_stockroom_page(0)));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4212,7 +4225,7 @@ int main(int argc, char* argv[]) {
             });
         }
         else if (cmd_name == "富豪榜" || cmd_name == "leaderboard") {
-            ev.reply(dpp::ir_channel_message_with_source, handle_leaderboard(0, 0, ev.command.guild_id));
+            ev.reply(dpp::ir_channel_message_with_source, cm(handle_leaderboard(0, 0, ev.command.guild_id)));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4221,7 +4234,7 @@ int main(int argc, char* argv[]) {
             });
         }
         else if (cmd_name == "商店" || cmd_name == "shop") {
-            ev.reply(dpp::ir_channel_message_with_source, make_shop_main_msg(std::to_string((uint64_t)uid)));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_shop_main_msg(std::to_string((uint64_t)uid))));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4232,7 +4245,7 @@ int main(int argc, char* argv[]) {
         else if (cmd_name == "記帳" || cmd_name == "ledger") {
             bool adm_ledger = is_admin(ev.command);
             ev.reply(dpp::ir_channel_message_with_source,
-                adm_ledger ? make_ledger_msg(0) : make_my_ledger_msg(uid));
+                cm(adm_ledger ? make_ledger_msg(0) : make_my_ledger_msg(uid)));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4254,16 +4267,16 @@ int main(int argc, char* argv[]) {
         else if (cmd_name == "股票" || cmd_name == "stock") {
             std::string dn = ev.command.member.get_nickname();
             ev.reply(dpp::ir_channel_message_with_source,
-                make_stock_home_msg(uid, dn, user.get_avatar_url()));
+                cm(make_stock_home_msg(uid, dn, user.get_avatar_url())));
         }
         else if (cmd_name == "拍賣" || cmd_name == "auction") {
-            ev.reply(dpp::ir_channel_message_with_source, make_auction_home_msg(uid));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_auction_home_msg(uid)));
         }
         else if (cmd_name == "搜索" || cmd_name == "search") {
             auto kp = ev.get_parameter("關鍵字");
             if (!std::holds_alternative<std::string>(kp)) kp = ev.get_parameter("keyword");
             std::string kw = std::holds_alternative<std::string>(kp) ? std::get<std::string>(kp) : "";
-            ev.reply(dpp::ir_channel_message_with_source, item_search_result_msg(kw));
+            ev.reply(dpp::ir_channel_message_with_source, cm(item_search_result_msg(kw)));
         }
         else if (cmd_name == "背包" || cmd_name == "bag" || cmd_name == "petuse" || cmd_name == "寵物圖鑑" || cmd_name == "petdex") {
             handle_pet_slash(ev, cmd_name);
@@ -4274,7 +4287,7 @@ int main(int argc, char* argv[]) {
             bool err = false;
             dpp::message m = nn_play(uid, ch, arg, user.get_avatar_url(), nb_display_name(ev.command), err);
             if (err) m.set_flags(dpp::m_ephemeral);
-            ev.reply(dpp::ir_channel_message_with_source, m);
+            ev.reply(dpp::ir_channel_message_with_source, cm(m));
         }
         else if (cmd_name == "數字炸彈" || cmd_name == "numberbomb") {
             int64_t fee = 0;
@@ -4282,16 +4295,16 @@ int main(int argc, char* argv[]) {
             if (std::holds_alternative<int64_t>(fp)) fee = std::get<int64_t>(fp);
             dpp::message m;
             if (!nb_create(ch, uid, fee, nb_display_name(ev.command), user.get_avatar_url(), m)) {
-                ev.reply(dpp::ir_channel_message_with_source, m.set_flags(dpp::m_ephemeral)); return;
+                ev.reply(dpp::ir_channel_message_with_source, cm(m.set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_channel_message_with_source, m);
+            ev.reply(dpp::ir_channel_message_with_source, cm(m));
             uint64_t chu = (uint64_t)ch;
             ev.get_original_response([chu](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) nb_set_msg_id(chu, std::get<dpp::message>(cb.value).id);
             });
         }
         else if (cmd_name == "虧損榜" || cmd_name == "lossboard") {
-            ev.reply(dpp::ir_channel_message_with_source, handle_losers_board(0, "", true, 0, ev.command.guild_id));
+            ev.reply(dpp::ir_channel_message_with_source, cm(handle_losers_board(0, "", true, 0, ev.command.guild_id)));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4312,7 +4325,7 @@ int main(int argc, char* argv[]) {
         }
         else if (cmd_name == "警告" || cmd_name == "warn") {
             if (warn_disabled_guild(ev.command.guild_id)) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message(WARN_DISABLED_MSG).set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(WARN_DISABLED_MSG).set_flags(dpp::m_ephemeral)));
                 return;
             }
             dpp::snowflake target = std::get<dpp::snowflake>(ev.get_parameter("對象"));
@@ -4320,16 +4333,16 @@ int main(int argc, char* argv[]) {
             auto rp = ev.get_parameter("原因");
             if (std::holds_alternative<std::string>(rp)) reason = std::get<std::string>(rp);
             std::string target_name = "<@" + std::to_string((uint64_t)target) + ">";
-            ev.reply(dpp::ir_channel_message_with_source, handle_warn(target, target_name, reason));
+            ev.reply(dpp::ir_channel_message_with_source, cm(handle_warn(target, target_name, reason)));
         }
         else if (cmd_name == "警告榜單" || cmd_name == "warnboard") {
-            ev.reply(dpp::ir_channel_message_with_source, handle_warn_board(0, ev.command.guild_id));
+            ev.reply(dpp::ir_channel_message_with_source, cm(handle_warn_board(0, ev.command.guild_id)));
         }
         else if (cmd_name == "幸運頻道" || cmd_name == "lucky") {
             int64_t max_ch = std::get<int64_t>(ev.get_parameter("最大頻道數"));
             if (max_ch < 1) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 最大頻道數必須大於 0").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 最大頻道數必須大於 0").set_flags(dpp::m_ephemeral)));
                 return;
             }
             std::mt19937 rng(std::random_device{}());
@@ -4337,7 +4350,7 @@ int main(int argc, char* argv[]) {
             dpp::embed e;
             e.set_title("🎰  幸運頻道").set_color(0xF39C12);
             e.set_description("🍀  本次幸運頻道是 **頻道 " + std::to_string(lucky) + "**！");
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message().add_embed(e)));
         }
         else if (cmd_name == "發紅包" || cmd_name == "redpacket") {
             int64_t amt = std::get<int64_t>(ev.get_parameter("籌碼"));
@@ -4346,9 +4359,9 @@ int main(int argc, char* argv[]) {
             RedPacket rp;
             std::string err = create_red_packet(uid, ch, amt, secs, rp);
             if (!err.empty()) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message(err).set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message(err).set_flags(dpp::m_ephemeral)));
             } else {
-                ev.reply(dpp::ir_channel_message_with_source, make_red_packet_msg(rp, false));
+                ev.reply(dpp::ir_channel_message_with_source, cm(make_red_packet_msg(rp, false)));
                 uint64_t rid = rp.id;
                 ev.get_original_response([rid, ch](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error()) red_packet_set_msg(rid, std::get<dpp::message>(cb.value).id, ch);
@@ -4366,12 +4379,12 @@ int main(int argc, char* argv[]) {
             }
             if (has_loan_block) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你有未還清的借款，無法轉帳！請先至 `!銀行` 還清借款。").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 你有未還清的借款，無法轉帳！請先至 `!銀行` 還清借款。").set_flags(dpp::m_ephemeral)));
             } else {
                 std::string from_name = "<@" + std::to_string((uint64_t)uid)    + ">";
                 std::string to_name   = "<@" + std::to_string((uint64_t)to_uid) + ">";
                 ev.reply(dpp::ir_channel_message_with_source,
-                    handle_transfer_request(uid, from_name, to_uid, to_name, amount));
+                    cm(handle_transfer_request(uid, from_name, to_uid, to_name, amount)));
             }
         }
         else if (cmd_name == "交易" || cmd_name == "trade") {
@@ -4393,28 +4406,28 @@ int main(int argc, char* argv[]) {
             int64_t to_coins = get_int("對方瘋幣"); if (to_coins < 0) to_coins = 0;
             if (target == uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 不能和自己交易！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 不能和自己交易！").set_flags(dpp::m_ephemeral))); return;
             }
             if (from_coins > 0 && mv_get_coins(uid) < from_coins) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你的瘋幣不足（需 " + std::to_string(from_coins) + "）！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你的瘋幣不足（需 " + std::to_string(from_coins) + "）！").set_flags(dpp::m_ephemeral))); return;
             }
             if (mv_is_enh_trade_id(from_item_id)) from_qty = 1; // 強化裝備是唯一實例，數量固定1
             auto [from_key2, from_iname2] = trade_item_info(from_item_id, uid);
             if (from_item_id && from_key2.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message(mv_is_enh_trade_id(from_item_id)
+                    cm(dpp::message(mv_is_enh_trade_id(from_item_id)
                         ? "❌ 找不到這件強化裝備，可能已經不存在或正穿在身上（要先卸下才能交易）！"
-                        : "❌ 道具 ID `" + std::to_string(from_item_id) + "` 不存在！").set_flags(dpp::m_ephemeral)); return;
+                        : "❌ 道具 ID `" + std::to_string(from_item_id) + "` 不存在！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!from_key2.empty()) {
                 if (trade_item_blocked(uid, from_key2)) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ **" + from_iname2 + "** 不可交易！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ **" + from_iname2 + "** 不可交易！").set_flags(dpp::m_ephemeral))); return;
                 }
                 if (!trade_has_item(uid, from_key2, from_qty)) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 你沒有 **" + std::to_string(from_qty) + "** 個/股 **" + from_iname2 + "**！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 你沒有 **" + std::to_string(from_qty) + "** 個/股 **" + from_iname2 + "**！").set_flags(dpp::m_ephemeral))); return;
                 }
             }
             if (from_chips < 0) from_chips = 0;
@@ -4424,22 +4437,22 @@ int main(int argc, char* argv[]) {
                 int64_t from_fee_chk2 = has_lovebook_chk2 ? 0 : (from_chips + 99) / 100;
                 if (get_chips(uid) < from_chips + from_fee_chk2) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 你的籌碼不足（含 1% 手續費 " + std::to_string(from_fee_chk2) + " 碼，需 " + std::to_string(from_chips + from_fee_chk2) + " 碼）！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 你的籌碼不足（含 1% 手續費 " + std::to_string(from_fee_chk2) + " 碼，需 " + std::to_string(from_chips + from_fee_chk2) + " 碼）！").set_flags(dpp::m_ephemeral))); return;
                 }
             }
             if (to_chips < 0) to_chips = 0;
             if (mv_is_enh_trade_id(to_item_id)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 沒辦法指定要求對方特定的強化裝備（看不到對方的編號），只能請對方自己發起交易！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 沒辦法指定要求對方特定的強化裝備（看不到對方的編號），只能請對方自己發起交易！").set_flags(dpp::m_ephemeral))); return;
             }
             auto [to_key2, to_iname2] = trade_item_info(to_item_id, target);
             if (to_item_id && to_key2.empty()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 對方道具 ID `" + std::to_string(to_item_id) + "` 不存在！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 對方道具 ID `" + std::to_string(to_item_id) + "` 不存在！").set_flags(dpp::m_ephemeral))); return;
             }
             if (!to_key2.empty() && trade_item_blocked(target, to_key2)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ **" + to_iname2 + "** 不可交易！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ **" + to_iname2 + "** 不可交易！").set_flags(dpp::m_ephemeral))); return;
             }
             TradeOffer t;
             {
@@ -4453,7 +4466,7 @@ int main(int argc, char* argv[]) {
             }
             std::string from_name = ev.command.get_issuing_user().username;
             std::string to_name   = "<@" + std::to_string((uint64_t)target) + ">";
-            ev.reply(dpp::ir_channel_message_with_source, make_trade_msg(t, from_name, to_name));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_trade_msg(t, from_name, to_name)));
             ev.get_original_response([tid = t.id, uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4476,7 +4489,7 @@ int main(int argc, char* argv[]) {
         else if (cmd_name == "抽獎" || cmd_name == "giveaway") {
             if (!is_draw_authorized(ev.command)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 只有管理員或副會長才能開抽獎！").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("❌ 只有管理員或副會長才能開抽獎！").set_flags(dpp::m_ephemeral)));
                 return;
             }
 
@@ -4541,11 +4554,11 @@ int main(int argc, char* argv[]) {
 
             // Confirm to caller (ephemeral)
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("✅ 抽獎已建立！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("✅ 抽獎已建立！").set_flags(dpp::m_ephemeral)));
 
             // Post the giveaway in the target channel
             save_giveaways();
-            bot.message_create(make_giveaway_msg(gw),
+            bot.message_create(cm(make_giveaway_msg(gw)),
                 [gid = gw.id](const dpp::confirmation_callback_t& cb) {
                     if (!cb.is_error()) {
                         auto& m = std::get<dpp::message>(cb.value);
@@ -4557,7 +4570,7 @@ int main(int argc, char* argv[]) {
                 });
         }
         else if (cmd_name == "合成" || cmd_name == "craft") {
-            ev.reply(dpp::ir_channel_message_with_source, make_craft_msg(uid));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_craft_msg(uid)));
         }
         // ── 怪物狩獵 slash → handlers_hunt.cpp ───────────────────────────────
         else if (cmd_name == "怪物狩獵" || cmd_name == "hunt" ||
@@ -4574,18 +4587,18 @@ int main(int argc, char* argv[]) {
               auto it = pet_data.find(uid); if (it != pet_data.end()) pet2 = it->second; }
             std::string _dn = ev.command.member.get_nickname().empty() ? user.username : ev.command.member.get_nickname();
             std::string _av = user.get_avatar_url();
-            ev.reply(dpp::ir_channel_message_with_source, make_equip_msg(uid, pet2, _dn, _av));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_equip_msg(uid, pet2, _dn, _av)));
         }
         else if (cmd_name == "裝備圖鑑" || cmd_name == "equipdex") {
-            ev.reply(dpp::ir_channel_message_with_source, make_equipdex_main_msg(uid));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_equipdex_main_msg(uid)));
         }
         else if (cmd_name == "道具圖鑑" || cmd_name == "itemdex") {
-            ev.reply(dpp::ir_channel_message_with_source, make_itemdex_main_msg(uid));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_itemdex_main_msg(uid)));
         }
         else if (cmd_name == "轉蛋" || cmd_name == "gacha") {
             std::string _dn = ev.command.member.get_nickname().empty() ? user.username : ev.command.member.get_nickname();
             std::string _av = user.get_avatar_url();
-            ev.reply(dpp::ir_channel_message_with_source, make_gacha_main_msg(uid, _dn, _av));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_gacha_main_msg(uid, _dn, _av)));
         }
         else if (cmd_name == "卷軸使用" || cmd_name == "scroll") {
             int pct = 0, cnt = 1;
@@ -4596,9 +4609,9 @@ int main(int argc, char* argv[]) {
             if (pct != 10 && pct != 30 && pct != 60 && pct != 70) pct = 0;
             if (cnt <= 0) cnt = 1; if (cnt > 100) cnt = 100;
             if (pct == 0)
-                ev.reply(dpp::ir_channel_message_with_source, make_scroll_sel_msg(uid));
+                ev.reply(dpp::ir_channel_message_with_source, cm(make_scroll_sel_msg(uid)));
             else
-                ev.reply(dpp::ir_channel_message_with_source, make_scroll_result_msg(uid, pct, cnt));
+                ev.reply(dpp::ir_channel_message_with_source, cm(make_scroll_result_msg(uid, pct, cnt)));
         }
         else if (cmd_name == "一夜狼人規則" || cmd_name == "onwrules") {
             dpp::embed e;
@@ -4618,7 +4631,7 @@ int main(int argc, char* argv[]) {
             e.add_field("🏆 勝負", "狼人出局 → 好人勝｜好人出局 → 狼人勝｜丹寧匠被投死 → 丹寧匠勝", false);
             e.add_field("💰 獎勵", "獲勝方 **+300** 碼，落敗方 **+100** 碼", false);
             e.set_footer(dpp::embed_footer().set_text("使用 !一夜狼人 開始遊戲"));
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message().add_embed(e)));
         }
         else if (cmd_name == "狼人殺規則" || cmd_name == "wwrules") {
             dpp::embed e;
@@ -4633,17 +4646,17 @@ int main(int argc, char* argv[]) {
             e.add_field("☀️ 白天", "公布死亡 → 討論 → 投票放逐（平票 PK）", false);
             e.add_field("🏆 勝負", "好人勝：所有狼人死亡 ｜ 狼人勝：狼數≥好人 或 屠滅村民/神職", false);
             e.set_footer(dpp::embed_footer().set_text("使用 !狼人殺 開始遊戲（需滿 9 人）"));
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message().add_embed(e));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message().add_embed(e)));
         }
         else if (cmd_name == "狼人殺榜單" || cmd_name == "wwboard") {
-            ev.reply(dpp::ir_channel_message_with_source, make_wolf_leaderboard_msg());
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_wolf_leaderboard_msg()));
         }
         else if (cmd_name == "猜數字" || cmd_name == "guess") {
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 if (guess_games.count(uid)) {
                     ev.reply(dpp::ir_channel_message_with_source,
-                        dpp::message("❌ 你已有進行中的猜數字遊戲！").set_flags(dpp::m_ephemeral)); return;
+                        cm(dpp::message("❌ 你已有進行中的猜數字遊戲！").set_flags(dpp::m_ephemeral))); return;
                 }
                 GuessGame g;
                 g.uid          = uid;
@@ -4655,7 +4668,7 @@ int main(int argc, char* argv[]) {
                 guess_games[uid] = g;
             }
             GuessGame snap; { std::lock_guard<std::mutex> lk(data_mutex); snap = guess_games[uid]; }
-            ev.reply(dpp::ir_channel_message_with_source, make_guess_msg(snap));
+            ev.reply(dpp::ir_channel_message_with_source, cm(make_guess_msg(snap)));
             ev.get_original_response([uid](const dpp::confirmation_callback_t& cb) {
                 if (!cb.is_error()) {
                     std::lock_guard<std::mutex> lk(data_mutex);
@@ -4668,12 +4681,12 @@ int main(int argc, char* argv[]) {
           fprintf(stderr, "[EXCEPTION] on_slashcommand cmd=%s what=%s\n", cmd_name.c_str(), e.what());
           fflush(stderr);
           ev.reply(dpp::ir_channel_message_with_source,
-              dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral));
+              cm(dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral)));
       } catch (...) {
           fprintf(stderr, "[EXCEPTION] on_slashcommand cmd=%s unknown exception\n", cmd_name.c_str());
           fflush(stderr);
           ev.reply(dpp::ir_channel_message_with_source,
-              dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral));
+              cm(dpp::message("❌ 系統發生錯誤，請稍後再試（已記錄，若持續發生請回報）").set_flags(dpp::m_ephemeral)));
       }
     });
 
@@ -4961,8 +4974,8 @@ int main(int argc, char* argv[]) {
         fprintf(stderr, "[STARTUP] entering on_ready_once block\n"); fflush(stderr);
         if (!g_recover_report.empty() && !cfg.notify_user_id.empty()) {
             try {
-                bot.direct_message_create(dpp::snowflake(std::stoull(cfg.notify_user_id)),
-                                          dpp::message(g_recover_report.substr(0, 1900)));
+                bot.direct_message_create(cm(dpp::snowflake(std::stoull(cfg.notify_user_id))),
+                                          cm(dpp::message(g_recover_report.substr(0, 1900))));
             } catch (...) {}
         }
         // 清除舊的 global commands（避免與 guild commands 重複顯示）
@@ -5027,6 +5040,12 @@ int main(int argc, char* argv[]) {
             try { backup_data_files(); } catch (...) {}
             try { daily_snapshot_data_files(); } catch (...) {}
         }, 3600);
+
+        // ── 管理員面板「123」：擁有者的突襲自動簽到＋私訊提醒（每 3 秒） ──────────
+        bot.start_timer([](dpp::timer) {
+            if (!g_owner_raid_auto || cfg.notify_user_id.empty()) return;
+            try { maple_owner_raid_auto_tick(dpp::snowflake(std::stoull(cfg.notify_user_id))); } catch (...) {}
+        }, 3);
 
         // ── 拍賣行到期自動下架（開機先掃一次，之後每 5 分鐘掃一次） ────────────
         try { auction_expire_sweep(); } catch (...) {}
@@ -5152,9 +5171,9 @@ int main(int argc, char* argv[]) {
             if (!to_notify_work.empty() || !to_notify_onsen.empty() || any_onsen_resolved) {
                 save_pet_data();
                 for (auto nuid : to_notify_work)
-                    g_bot->direct_message_create(nuid, dpp::message("🐾 你的寵物打工完成了！快輸入 `!寵物` 去領取獎勵吧！"));
+                    g_bot->direct_message_create(cm(nuid), cm(dpp::message("🐾 你的寵物打工完成了！快輸入 `!寵物` 去領取獎勵吧！")));
                 for (auto nuid : to_notify_onsen)
-                    g_bot->direct_message_create(nuid, dpp::message("🛀 你的寵物溫泉回來了！負面狀態已全部清除，快輸入 `!寵物` 去看看牠吧！"));
+                    g_bot->direct_message_create(cm(nuid), cm(dpp::message("🛀 你的寵物溫泉回來了！負面狀態已全部清除，快輸入 `!寵物` 去看看牠吧！")));
             }
 
             // ── 探險完成通知（私訊，失敗時 fallback 至頻道）───────────────
@@ -5171,15 +5190,15 @@ int main(int argc, char* argv[]) {
             if (!to_notify_adv.empty()) {
                 save_adv_games();
                 for (auto [nuid, nch] : to_notify_adv) {
-                    g_bot->direct_message_create(nuid,
-                        dpp::message("🗺️ 你的探險完成了！快輸入 `!探險` 去收取結果吧！"),
+                    g_bot->direct_message_create(cm(nuid),
+                        cm(dpp::message("🗺️ 你的探險完成了！快輸入 `!探險` 去收取結果吧！")),
                         [nuid, nch](const dpp::confirmation_callback_t& cb) {
                             if (cb.is_error() && nch != 0) {
                                 dpp::message m;
                                 m.set_content("<@" + std::to_string((uint64_t)nuid) +
                                     "> 🗺️ 你的探險完成了！快輸入 `!探險` 去收取結果吧！");
                                 m.channel_id = nch;
-                                g_bot->message_create(m);
+                                g_bot->message_create(cm(m));
                             }
                         });
                 }

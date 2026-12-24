@@ -1,12 +1,12 @@
 [
   {
-    "accum_dmg": 326214.0,
-    "accum_secs": 900,
-    "boss_key": "ice_wolf_king",
-    "channel_id": 1566109875971432482,
+    "accum_dmg": 0.0,
+    "accum_secs": 0,
+    "boss_key": "flame_demon",
+    "channel_id": 1547797982651490405,
     "checkin_pending": [],
     "checkin_turn": 0,
-    "created_at": 1797821919,
+    "created_at": 1798125299,
     "dmg_disabled_uids": [],
     "dmg_disabled_until_secs": -1,
     "dmg_mult_until_secs": -1,
@@ -18,14 +18,34 @@
     "guess_note": "",
     "guess_secret": "",
     "guess_uid": 0,
-    "has_companion": true,
-    "id": "r9",
-    "leader_uid": 335959081984720896,
+    "has_companion": false,
+    "id": "r1",
+    "leader_uid": 1367598479110836335,
     "members": [
       {
         "claim": true,
-        "display_name": "xiaxia__",
-        "uid": 335959081984720896
+        "display_name": "🐧xu",
+        "uid": 1367598479110836335
+      },
+      {
+        "claim": true,
+        "display_name": "⚡BarryAllen⚡",
+        "uid": 959450115007975444
+      },
+      {
+        "claim": true,
+        "display_name": "coffee_0116",
+        "uid": 832619316042137630
+      },
+      {
+        "claim": true,
+        "display_name": "sian5151",
+        "uid": 978574913306755084
+      },
+      {
+        "claim": true,
+        "display_name": "penguin_77777",
+        "uid": 1393804953516118066
       }
     ],
     "next_guess_secs": 0,
@@ -42,13 +62,74 @@
     "rd_player_turn": true,
     "rd_shots_this_turn": 0,
     "rd_uid": 0,
-    "resume_at": 1797825391,
+    "resume_at": 0,
     "revive_used": false,
     "roulette_note": "",
     "shield_buff_active": false,
     "shield_skips_used": 0,
+    "state": "waiting",
+    "team_dps_x100": 0,
+    "trio_mode": false
+  },
+  {
+    "accum_dmg": 20705873.92395,
+    "accum_secs": 4800,
+    "boss_key": "flame_demon",
+    "channel_id": 1516833771041722439,
+    "checkin_pending": [],
+    "checkin_turn": 0,
+    "created_at": 1798119173,
+    "dmg_disabled_uids": [
+      876757185152028692
+    ],
+    "dmg_disabled_until_secs": 5280,
+    "dmg_mult_until_secs": -1,
+    "dmg_mult_x10": 10,
+    "dmg_winner_uid": 0,
+    "fullcheckin_pending": [],
+    "guess_active": false,
+    "guess_history": [],
+    "guess_note": "",
+    "guess_secret": "",
+    "guess_uid": 0,
+    "has_companion": true,
+    "id": "r6",
+    "leader_uid": 876757185152028692,
+    "members": [
+      {
+        "claim": true,
+        "display_name": "tixi0220",
+        "uid": 876757185152028692
+      }
+    ],
+    "next_guess_secs": 0,
+    "rd_active": false,
+    "rd_bullet_chamber": 5,
+    "rd_call_uid": 0,
+    "rd_chamber5_by_computer": false,
+    "rd_chamber5_shooter": 0,
+    "rd_cheat_used": true,
+    "rd_current_chamber": 5,
+    "rd_first_uid": 876757185152028692,
+    "rd_is_retry": false,
+    "rd_log": [
+      "✅ 你開了第 1 發，安全",
+      "✅ 炎魔開了第 2 發，安全，換你",
+      "🃏 你忽然對炎魔射了一槍！（這槍換炎魔吃）第 3 發是空的，可以選擇過或繼續開",
+      "✅ 炎魔開了第 4 發，安全，換你",
+      "💥 你開了第 5 發，中彈了！",
+      "💀 炎魔贏了！<@876757185152028692> 中彈倒下，接下來 8 分鐘無法輸出"
+    ],
+    "rd_player_turn": true,
+    "rd_shots_this_turn": 1,
+    "rd_uid": 876757185152028692,
+    "resume_at": 1798125260,
+    "revive_used": false,
+    "roulette_note": "💀 炎魔贏了！<@876757185152028692> 中彈，沒有其他隊友可以重試，接下來 8 分鐘無法輸出",
+    "shield_buff_active": false,
+    "shield_skips_used": 0,
     "state": "fighting",
-    "team_dps_x100": 36246,
+    "team_dps_x100": 271563,
     "trio_mode": false
   }
 ]

@@ -1,3 +1,4 @@
 {
-  "claim_verify_enabled": false
+  "claim_verify_enabled": false,
+  "owner_raid_auto": true
 }

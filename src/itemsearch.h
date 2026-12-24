@@ -88,11 +88,11 @@ static bool item_search_handle_form(const dpp::form_submit_t& ev) {
             if (std::holds_alternative<std::string>(sub.value)) query = std::get<std::string>(sub.value);
     }
     if (query.empty()) {
-        ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 關鍵字不能是空的").set_flags(dpp::m_ephemeral));
+        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 關鍵字不能是空的").set_flags(dpp::m_ephemeral)));
         return true;
     }
     dpp::message m = item_search_result_msg(query);
     m.set_flags(dpp::m_ephemeral);
-    ev.reply(dpp::ir_channel_message_with_source, m);
+    ev.reply(dpp::ir_channel_message_with_source, cm(m));
     return true;
 }

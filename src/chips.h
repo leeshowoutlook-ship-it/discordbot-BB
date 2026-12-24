@@ -334,7 +334,7 @@ static void schedule_claim_verify_timeout(dpp::snowflake uid, dpp::snowflake ch,
         if (!c.channel_id || !c.message_id) return;
         dpp::message edit = make_claim_verify_timeout_msg(hours);
         edit.id = c.message_id; edit.channel_id = c.channel_id;
-        g_bot->message_edit(edit);
+        g_bot->message_edit(cm(edit));
     }, CLAIM_VERIFY_SECS);
 }
 
@@ -862,9 +862,9 @@ inline void announce_bankrupt(dpp::snowflake uid, dpp::snowflake channel_id) {
         dpp::message img_msg(channel_id, "");
         const std::string& img = bankrupt_img_bytes();
         if (!img.empty()) img_msg.add_file("truck.png", img, "image/png");
-        g_bot->message_create(img_msg,
+        g_bot->message_create(cm(img_msg),
             [channel_id, text](const dpp::confirmation_callback_t&) {
-                g_bot->message_create(dpp::message(channel_id, text));
+                g_bot->message_create(cm(dpp::message(channel_id, text)));
             });
     }, 5);
 }

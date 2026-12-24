@@ -19,18 +19,18 @@ void handle_pet_button(const dpp::button_click_t& ev)
             dpp::snowflake btn_uid(std::stoull(cid.substr(11)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return;
             }
             bool src_v2 = (ev.command.msg.flags & dpp::m_using_components_v2) != 0;
-            ev.reply(src_v2 ? dpp::ir_update_message : dpp::ir_channel_message_with_source,
-                make_lobby_msg(uid, user.get_avatar_url(), ev.command.member.get_nickname()));
+            ev.reply(cm(src_v2 ? dpp::ir_update_message : dpp::ir_channel_message_with_source),
+                cm(make_lobby_msg(uid, user.get_avatar_url(), ev.command.member.get_nickname())));
         } else if (cid.rfind("lobby_shop_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(11)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的視窗！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_shop_main_msg(std::to_string((uint64_t)uid)));
+            ev.reply(dpp::ir_update_message, cm(make_shop_main_msg(std::to_string((uint64_t)uid))));
         }
         return;
     }
@@ -41,9 +41,9 @@ void handle_pet_button(const dpp::button_click_t& ev)
             dpp::snowflake btn_uid(std::stoull(cid.substr(16)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_pet_work_select_msg(uid));
+            ev.reply(dpp::ir_update_message, cm(make_pet_work_select_msg(uid)));
         } else if (cid.rfind("pet_work_", 0) == 0) {
             std::string rest = cid.substr(9);
             size_t sep = rest.find('_');
@@ -52,44 +52,44 @@ void handle_pet_button(const dpp::button_click_t& ev)
             int task = std::stoi(rest.substr(sep + 1));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_work_start(uid, task));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_work_start(uid, task)));
         } else if (cid.rfind("pet_claim_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(10)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_work_claim(uid));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_work_claim(uid)));
         } else if (cid.rfind("pet_view_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(9)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_pet_view_msg(uid,
-                user.get_avatar_url(), ev.command.member.get_nickname()));
+            ev.reply(dpp::ir_update_message, cm(make_pet_view_msg(uid,
+                user.get_avatar_url(), ev.command.member.get_nickname())));
         } else if (cid.rfind("pet_refresh_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(12)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_pet_view_msg(uid,
-                user.get_avatar_url(), ev.command.member.get_nickname()));
+            ev.reply(dpp::ir_update_message, cm(make_pet_view_msg(uid,
+                user.get_avatar_url(), ev.command.member.get_nickname())));
         } else if (cid.rfind("pet_cancel_work_confirm_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(24)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_cancel_work(uid));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_cancel_work(uid)));
         } else if (cid.rfind("pet_cancel_work_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(16)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             {
                 std::string uid_s = std::to_string((uint64_t)uid);
@@ -103,27 +103,27 @@ void handle_pet_button(const dpp::button_click_t& ev)
                     .set_label("❌ 不，繼續打工").set_id("pet_refresh_" + uid_s).set_style(dpp::cos_success));
                 dpp::message cm; cm.set_flags(dpp::m_using_components_v2);
                 cm.add_component_v2(ct); cm.add_component_v2(cr);
-                ev.reply(dpp::ir_update_message, cm);
+                ev.reply(dpp::ir_update_message, ::cm(cm));
             }
         } else if (cid.rfind("pet_start_onsen_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(16)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_start_onsen(uid));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_start_onsen(uid)));
         } else if (cid.rfind("pet_cancel_onsen_confirm_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(25)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_cancel_onsen(uid));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_cancel_onsen(uid)));
         } else if (cid.rfind("pet_cancel_onsen_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(17)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             {
                 std::string uid_s = std::to_string((uint64_t)uid);
@@ -137,13 +137,13 @@ void handle_pet_button(const dpp::button_click_t& ev)
                     .set_id("pet_view_" + uid_s).set_style(dpp::cos_secondary));
                 dpp::message cm; cm.set_flags(dpp::m_using_components_v2);
                 cm.add_component_v2(ct); cm.add_component_v2(row);
-                ev.reply(dpp::ir_update_message, cm);
+                ev.reply(dpp::ir_update_message, ::cm(cm));
             }
         } else if (cid.rfind("pet_notify_toggle_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(18)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             {
                 std::lock_guard<std::mutex> lk(data_mutex);
@@ -152,15 +152,15 @@ void handle_pet_button(const dpp::button_click_t& ev)
                     it->second.notify_after_work = !it->second.notify_after_work;
             }
             save_pet_data();
-            ev.reply(dpp::ir_update_message, make_pet_view_msg(uid,
-                user.get_avatar_url(), ev.command.member.get_nickname()));
+            ev.reply(dpp::ir_update_message, cm(make_pet_view_msg(uid,
+                user.get_avatar_url(), ev.command.member.get_nickname())));
         } else if (cid.rfind("pet_open_use_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(13)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_pet_use_msg(uid, 0));
+            ev.reply(dpp::ir_update_message, cm(make_pet_use_msg(uid, 0)));
         } else if (cid.rfind("pet_bag_page_", 0) == 0) {
             std::string rest = cid.substr(13);
             size_t sep = rest.rfind('_');
@@ -169,9 +169,9 @@ void handle_pet_button(const dpp::button_click_t& ev)
             int page = std::stoi(rest.substr(sep + 1));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的背包！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的背包！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_pet_use_msg(uid, page));
+            ev.reply(dpp::ir_update_message, cm(make_pet_use_msg(uid, page)));
         } else if (cid.rfind("pet_use_", 0) == 0) {
             std::string rest = cid.substr(8);
             size_t sep = rest.find('_');
@@ -180,13 +180,13 @@ void handle_pet_button(const dpp::button_click_t& ev)
             std::string item_key = rest.substr(sep + 1);
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             if (item_key == "path_reincarnate") {
-                ev.reply(dpp::ir_update_message, make_reincarnate_pick_msg(uid)); return;
+                ev.reply(dpp::ir_update_message, cm(make_reincarnate_pick_msg(uid))); return;
             }
             if (item_key == "path_rebirth") {
-                ev.reply(dpp::ir_update_message, make_rebirth_pick_msg(uid)); return;
+                ev.reply(dpp::ir_update_message, cm(make_rebirth_pick_msg(uid))); return;
             }
             int cnt = 0;
             {
@@ -194,8 +194,8 @@ void handle_pet_button(const dpp::button_click_t& ev)
                 auto ii = inventory_data.find(uid);
                 if (ii != inventory_data.end()) { auto ci = ii->second.find(item_key); if (ci != ii->second.end()) cnt = ci->second; }
             }
-            if (cnt > 1) { ev.reply(dpp::ir_update_message, make_pet_use_qty_msg(uid, item_key)); return; }
-            ev.reply(dpp::ir_update_message, handle_pet_use_item(uid, item_key, 1));
+            if (cnt > 1) { ev.reply(dpp::ir_update_message, cm(make_pet_use_qty_msg(uid, item_key))); return; }
+            ev.reply(dpp::ir_update_message, cm(handle_pet_use_item(uid, item_key, 1)));
         } else if (cid.rfind("pet_useqty_", 0) == 0) {
             std::string rest = cid.substr(11);
             size_t s1 = rest.find('_');
@@ -208,9 +208,9 @@ void handle_pet_button(const dpp::button_click_t& ev)
             std::string item_key = rest.substr(s2 + 1);
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_use_item(uid, item_key, qty));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_use_item(uid, item_key, qty)));
         } else if (cid.rfind("pet_reincarnate_", 0) == 0) {
             std::string rest = cid.substr(16);
             size_t sep = rest.find('_');
@@ -219,7 +219,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
             std::string slug = rest.substr(sep + 1);
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string notice; bool ok = false;
             {
@@ -246,7 +246,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
                 }
             }
             if (ok) { save_pet_data(); save_inventory(); }
-            ev.reply(dpp::ir_update_message, make_reincarnate_pick_msg(uid, notice));
+            ev.reply(dpp::ir_update_message, cm(make_reincarnate_pick_msg(uid, notice)));
         } else if (cid.rfind("pet_rebirth_", 0) == 0) {
             std::string rest = cid.substr(12);
             size_t sep = rest.find('_');
@@ -255,7 +255,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
             std::string slug = rest.substr(sep + 1);
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             std::string notice; bool ok = false;
             {
@@ -287,14 +287,14 @@ void handle_pet_button(const dpp::button_click_t& ev)
                 }
             }
             if (ok) { save_pet_data(); save_inventory(); }
-            ev.reply(dpp::ir_update_message, make_rebirth_pick_msg(uid, notice));
+            ev.reply(dpp::ir_update_message, cm(make_rebirth_pick_msg(uid, notice)));
         } else if (cid.rfind("pet_discard_mode_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(17)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_pet_discard_mode_msg(uid));
+            ev.reply(dpp::ir_update_message, cm(make_pet_discard_mode_msg(uid)));
         } else if (cid.rfind("pet_discard_confirm_", 0) == 0) {
             std::string rest = cid.substr(20);
             size_t sep = rest.find('_');
@@ -303,9 +303,9 @@ void handle_pet_button(const dpp::button_click_t& ev)
             std::string item_key = rest.substr(sep + 1);
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, make_pet_discard_confirm_msg(uid, item_key));
+            ev.reply(dpp::ir_update_message, cm(make_pet_discard_confirm_msg(uid, item_key)));
         } else if (cid.rfind("pet_discard_do_", 0) == 0) {
             std::string rest = cid.substr(15);
             size_t sep = rest.find('_');
@@ -314,14 +314,14 @@ void handle_pet_button(const dpp::button_click_t& ev)
             std::string item_key = rest.substr(sep + 1);
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_discard_item(uid, item_key));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_discard_item(uid, item_key)));
         } else if (cid.rfind("pet_rename_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(11)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::interaction_modal_response modal(
                 "pet_rename_modal_" + std::to_string((uint64_t)uid), "為寵物改名");
@@ -334,7 +334,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
             dpp::snowflake btn_uid(std::stoull(cid.substr(16)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             {
                 std::string sid = std::to_string((uint64_t)uid);
@@ -365,7 +365,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
                 row.add_component(dpp::component().set_type(dpp::cot_button)
                     .set_label("❌ 取消").set_id("pet_refine_cancel_" + sid).set_style(dpp::cos_secondary));
                 cm.add_component_v2(row);
-                ev.reply(dpp::ir_channel_message_with_source, cm);
+                ev.reply(dpp::ir_channel_message_with_source, ::cm(cm));
             }
         } else if (cid.rfind("pet_refine_confirm_", 0) == 0) {
             std::string rest = cid.substr(19);
@@ -376,22 +376,22 @@ void handle_pet_button(const dpp::button_click_t& ev)
             if (n < 1) n = 1;
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
-            ev.reply(dpp::ir_update_message, handle_pet_refine_star(uid, n));
+            ev.reply(dpp::ir_update_message, cm(handle_pet_refine_star(uid, n)));
         } else if (cid.rfind("pet_refine_cancel_", 0) == 0) {
             {
                 dpp::message cm; cm.set_flags(dpp::m_using_components_v2 | dpp::m_ephemeral);
                 dpp::component ct; ct.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0x95, 0xA5, 0xA6));
                 ct.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content("❌ 已取消提煉。"));
                 cm.add_component_v2(ct);
-                ev.reply(dpp::ir_update_message, cm);
+                ev.reply(dpp::ir_update_message, ::cm(cm));
             }
         } else if (cid.rfind("pet_release_", 0) == 0) {
             dpp::snowflake btn_uid(std::stoull(cid.substr(12)));
             if (uid != btn_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             dpp::interaction_modal_response modal(
                 "pet_release_modal_" + std::to_string((uint64_t)uid), "🕊️ 放生確認");
@@ -419,7 +419,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
         dpp::snowflake btn_uid(std::stoull(rest.substr(last + 1)));
         if (uid != btn_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的背包！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的背包！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string old_talent, fail_reason;
         {
@@ -445,7 +445,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
             dpp::component ct3; ct3.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xE7, 0x4C, 0x3C));
             ct3.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content("## ❌ 失敗\n" + fail_reason));
             dpp::message em3; em3.set_flags(dpp::m_using_components_v2); em3.add_component_v2(ct3);
-            ev.reply(dpp::ir_update_message, em3); return;
+            ev.reply(dpp::ir_update_message, cm(em3)); return;
         }
         save_inventory();
         save_pet_data();
@@ -458,7 +458,7 @@ void handle_pet_button(const dpp::button_click_t& ev)
         dpp::component ct4; ct4.set_type(dpp::cot_container).set_accent(dpp::utility::rgb(0xF3, 0x9C, 0x12));
         ct4.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(result_txt));
         dpp::message rm; rm.set_flags(dpp::m_using_components_v2); rm.add_component_v2(ct4);
-        ev.reply(dpp::ir_update_message, rm);
+        ev.reply(dpp::ir_update_message, cm(rm));
         return;
     }
 
@@ -476,9 +476,9 @@ void handle_pet_button(const dpp::button_click_t& ev)
         std::string item_key = rest.substr(0, last2);
         if (uid != btn_uid || (slot != 1 && slot != 2)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的背包！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的背包！").set_flags(dpp::m_ephemeral))); return;
         }
-        ev.reply(dpp::ir_update_message, handle_pet_use_item(uid, item_key, 1, slot));
+        ev.reply(dpp::ir_update_message, cm(handle_pet_use_item(uid, item_key, 1, slot)));
         return;
     }
 }
@@ -504,7 +504,7 @@ void handle_pet_modal(const dpp::form_submit_t& ev)
         dpp::snowflake modal_uid(std::stoull(cid.substr(17)));
         if (issuer != modal_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string new_name = get_text();
         while (!new_name.empty() && (new_name.front()==' '||new_name.front()=='\t')) new_name.erase(new_name.begin());
@@ -513,14 +513,14 @@ void handle_pet_modal(const dpp::form_submit_t& ev)
             std::lock_guard<std::mutex> lk(data_mutex);
             if (!pet_data.count(modal_uid)) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你沒有寵物！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你沒有寵物！").set_flags(dpp::m_ephemeral))); return;
             }
             pet_data[modal_uid].custom_name = new_name;
         }
         save_pet_data();
         std::string msg_text = new_name.empty() ? "✅ 已清除寵物暱稱！" : "✅ 已將寵物改名為 **" + new_name + "**！";
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message(msg_text).set_flags(dpp::m_ephemeral));
+            cm(dpp::message(msg_text).set_flags(dpp::m_ephemeral)));
         return;
     }
 
@@ -528,14 +528,14 @@ void handle_pet_modal(const dpp::form_submit_t& ev)
         dpp::snowflake modal_uid(std::stoull(cid.substr(18)));
         if (issuer != modal_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 這不是你的寵物！").set_flags(dpp::m_ephemeral))); return;
         }
         if (get_text() != "放生") {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 輸入錯誤，放生已取消。").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 輸入錯誤，放生已取消。").set_flags(dpp::m_ephemeral))); return;
         }
         ev.reply(dpp::ir_channel_message_with_source,
-            handle_pet_release(modal_uid).set_flags(dpp::m_ephemeral));
+            cm(handle_pet_release(modal_uid).set_flags(dpp::m_ephemeral)));
         return;
     }
 }
@@ -557,23 +557,23 @@ void handle_pet_slash(const dpp::slashcommand_t& ev, const std::string& cmd_name
     };
 
     if (cmd_name == "大廳" || cmd_name == "lobby") {
-        ev.reply(dpp::ir_channel_message_with_source, make_lobby_msg(uid,
-            user.get_avatar_url(), ev.command.member.get_nickname()));
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_lobby_msg(uid,
+            user.get_avatar_url(), ev.command.member.get_nickname())));
         track_owner();
     }
     else if (cmd_name == "寵物" || cmd_name == "pet") {
-        ev.reply(dpp::ir_channel_message_with_source, make_pet_view_msg(uid,
-            user.get_avatar_url(), ev.command.member.get_nickname()));
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_pet_view_msg(uid,
+            user.get_avatar_url(), ev.command.member.get_nickname())));
         track_owner();
     }
     else if (cmd_name == "背包" || cmd_name == "bag" || cmd_name == "petuse") {
         std::string dn = ev.command.member.get_nickname();
         ev.reply(dpp::ir_channel_message_with_source,
-            make_bag_home_msg(uid, dn, user.get_avatar_url()));
+            cm(make_bag_home_msg(uid, dn, user.get_avatar_url())));
         track_owner();
     }
     else if (cmd_name == "寵物圖鑑" || cmd_name == "petdex") {
-        ev.reply(dpp::ir_channel_message_with_source, make_petdex_msg("嫩寶"));
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_petdex_msg("嫩寶")));
         track_owner();
     }
 }

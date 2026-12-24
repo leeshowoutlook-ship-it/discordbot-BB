@@ -15,7 +15,7 @@ void handle_roulette_message(const dpp::message_create_t& ev,
         if (roulette_rooms.count(ch)) {
             dpp::message m; m.channel_id = ch;
             m.set_content("❌ 此頻道已有進行中的輪盤！");
-            g_bot->message_create(m); return;
+            g_bot->message_create(cm(m)); return;
         }
     }
     // 解析 "!輪盤 [amount] [@mention]"
@@ -26,7 +26,7 @@ void handle_roulette_message(const dpp::message_create_t& ev,
     if (rest.empty()) {
         dpp::message m; m.channel_id = ch;
         m.set_content("用法：`!輪盤 [籌碼]` 或 `!輪盤 [籌碼] @玩家`\n例：`!輪盤 1000` 或 `!輪盤 5000 @someone`");
-        g_bot->message_create(m); return;
+        g_bot->message_create(cm(m)); return;
     }
     std::istringstream iss_rl(rest);
     std::string amount_str, mention_str;
@@ -35,7 +35,7 @@ void handle_roulette_message(const dpp::message_create_t& ev,
     try { stake_rl = std::stoll(amount_str); } catch (...) {}
     if (stake_rl <= 0) {
         dpp::message m; m.channel_id = ch;
-        m.set_content("❌ 籌碼金額必須是正整數！"); g_bot->message_create(m); return;
+        m.set_content("❌ 籌碼金額必須是正整數！"); g_bot->message_create(cm(m)); return;
     }
     {
         std::lock_guard<std::mutex> lk(data_mutex);
@@ -44,7 +44,7 @@ void handle_roulette_message(const dpp::message_create_t& ev,
         if (cur_chips < stake_rl) {
             dpp::message m; m.channel_id = ch;
             m.set_content("❌ 你的籌碼不足 " + std::to_string(stake_rl) + " 碼！");
-            g_bot->message_create(m); return;
+            g_bot->message_create(cm(m)); return;
         }
     }
     // 解析邀請 mention
@@ -71,7 +71,7 @@ void handle_roulette_message(const dpp::message_create_t& ev,
     }
     dpp::message rl_msg = make_roulette_room_msg(roulette_rooms[ch]);
     rl_msg.channel_id = ch;
-    g_bot->message_create(rl_msg, [ch](const dpp::confirmation_callback_t& cb) {
+    g_bot->message_create(cm(rl_msg), [ch](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);
             if (roulette_rooms.count(ch))
@@ -99,7 +99,7 @@ void handle_roulette_message(const dpp::message_create_t& ev,
             dpp::embed e; e.set_title("⌛ 輪盤房間逾時解散").set_color(0x808080)
               .set_description("10 分鐘內無人開始遊戲，房間自動解散，邊注已退還。");
             dpp::message dm; dm.id = mid; dm.channel_id = ch; dm.add_embed(e);
-            g_bot->message_edit(dm);
+            g_bot->message_edit(cm(dm));
         }
         g_bot->stop_timer(t);
     }, 600);
@@ -114,14 +114,14 @@ void handle_roulette_slash(const dpp::slashcommand_t& ev, dpp::snowflake uid, dp
         std::lock_guard<std::mutex> lk(data_mutex);
         if (roulette_rooms.count(ch)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 此頻道已有進行中的輪盤！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 此頻道已有進行中的輪盤！").set_flags(dpp::m_ephemeral))); return;
         }
     }
     auto stake_p = ev.get_parameter("籌碼");
     int64_t stake_rl = std::holds_alternative<int64_t>(stake_p) ? std::get<int64_t>(stake_p) : 0LL;
     if (stake_rl <= 0) {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("用法：`/輪盤 籌碼:1000` 或 `/輪盤 籌碼:5000 對象:@someone`").set_flags(dpp::m_ephemeral)); return;
+            cm(dpp::message("用法：`/輪盤 籌碼:1000` 或 `/輪盤 籌碼:5000 對象:@someone`").set_flags(dpp::m_ephemeral))); return;
     }
     {
         std::lock_guard<std::mutex> lk(data_mutex);
@@ -129,7 +129,7 @@ void handle_roulette_slash(const dpp::slashcommand_t& ev, dpp::snowflake uid, dp
         int64_t cur_chips = (ci != chip_data.end()) ? ci->second.chips : 0;
         if (cur_chips < stake_rl) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 你的籌碼不足 " + std::to_string(stake_rl) + " 碼！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 你的籌碼不足 " + std::to_string(stake_rl) + " 碼！").set_flags(dpp::m_ephemeral))); return;
         }
     }
     dpp::snowflake invited_rl = 0;
@@ -159,7 +159,7 @@ void handle_roulette_slash(const dpp::slashcommand_t& ev, dpp::snowflake uid, dp
         std::lock_guard<std::mutex> lk(data_mutex);
         roulette_rooms[ch] = rr;
     }
-    ev.reply(dpp::ir_channel_message_with_source, make_roulette_room_msg(roulette_rooms[ch]));
+    ev.reply(dpp::ir_channel_message_with_source, cm(make_roulette_room_msg(roulette_rooms[ch])));
     ev.get_original_response([ch](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -188,7 +188,7 @@ void handle_roulette_slash(const dpp::slashcommand_t& ev, dpp::snowflake uid, dp
             dpp::embed e; e.set_title("⌛ 輪盤房間逾時解散").set_color(0x808080)
               .set_description("10 分鐘內無人開始遊戲，房間自動解散，邊注已退還。");
             dpp::message dm; dm.id = mid; dm.channel_id = ch; dm.add_embed(e);
-            g_bot->message_edit(dm);
+            g_bot->message_edit(cm(dm));
         }
         g_bot->stop_timer(t);
     }, 600);
@@ -205,7 +205,7 @@ void handle_roulette_button(const dpp::button_click_t& ev)
 
     auto rl_err = [&](const std::string& msg) {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message(msg).set_flags(dpp::m_ephemeral));
+            cm(dpp::message(msg).set_flags(dpp::m_ephemeral)));
     };
 
     // ── 加入房間 ──────────────────────────────────────────────────────────────
@@ -222,7 +222,7 @@ void handle_roulette_button(const dpp::button_click_t& ev)
         std::string dn = ev.command.member.get_nickname().empty()
                        ? user.username : ev.command.member.get_nickname();
         r.p2_uid = uid; r.p2_name = dn; r.p2_avatar = user.get_avatar_url();
-        ev.reply(dpp::ir_update_message, make_roulette_room_msg(r));
+        ev.reply(dpp::ir_update_message, cm(make_roulette_room_msg(r)));
     }
     // ── 調整籌碼量（Modal）────────────────────────────────────────────────────
     else if (cid.rfind("rl_stake_", 0) == 0) {
@@ -269,14 +269,14 @@ void handle_roulette_button(const dpp::button_click_t& ev)
             room_msg_id = r.msg_id;
         }
         // 發新訊息視窗（不更新舊房間訊息）
-        ev.reply(dpp::ir_channel_message_with_source, game_msg);
+        ev.reply(dpp::ir_channel_message_with_source, cm(game_msg));
         // 把舊房間訊息改成「遊戲進行中」並移除按鈕
         if (room_msg_id != 0 && g_bot) {
             dpp::embed e;
             e.set_title("🎲  俄羅斯輪盤 — 遊戲進行中").set_color(0xE74C3C);
             e.set_description("已開始遊戲，請看下方訊息繼續操作。");
             dpp::message dm; dm.id = room_msg_id; dm.channel_id = ch; dm.add_embed(e);
-            g_bot->message_edit(dm);
+            g_bot->message_edit(cm(dm));
         }
     }
     // ── 解散房間 ──────────────────────────────────────────────────────────────
@@ -303,7 +303,7 @@ void handle_roulette_button(const dpp::button_click_t& ev)
         dpp::embed e;
         e.set_title("🗑  房間已解散").set_color(0x808080)
          .set_description("俄羅斯輪盤房間已解散，邊注已退還。");
-        ev.reply(dpp::ir_update_message, dpp::message().add_embed(e));
+        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(e)));
     }
     // ── 旁觀者下注按鈕 ────────────────────────────────────────────────────────
     else if (cid.rfind("rl_bet_p1_",   0) == 0 || cid.rfind("rl_bet_p2_",   0) == 0 ||
@@ -368,7 +368,7 @@ void handle_roulette_button(const dpp::button_click_t& ev)
             }
         } // mutex released
         if (game_ended) { save_chips(); save_roulettestats(); }
-        ev.reply(dpp::ir_update_message, reply_msg);
+        ev.reply(dpp::ir_update_message, cm(reply_msg));
     }
     // ── PASS ──────────────────────────────────────────────────────────────────
     else if (cid.rfind("rl_pass_", 0) == 0) {
@@ -384,7 +384,7 @@ void handle_roulette_button(const dpp::button_click_t& ev)
             rl_err("❌ 需要先開自己一槍才能 PASS！"); return; }
         r.shots_this_turn = 0;
         r.active_player   = (r.active_player == 1) ? 2 : 1;
-        ev.reply(dpp::ir_update_message, make_roulette_game_msg(r));
+        ev.reply(dpp::ir_update_message, cm(make_roulette_game_msg(r)));
     }
     else if (cid.rfind("rl_refresh_", 0) == 0) {
         dpp::snowflake ch(std::stoull(cid.substr(11)));
@@ -394,7 +394,7 @@ void handle_roulette_button(const dpp::button_click_t& ev)
             auto it = roulette_rooms.find(ch);
             if (it == roulette_rooms.end()) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 遊戲不存在或已結束！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 遊戲不存在或已結束！").set_flags(dpp::m_ephemeral))); return;
             }
             auto& r = it->second;
             fresh = r.started ? make_roulette_game_msg(r) : make_roulette_room_msg(r);
@@ -402,9 +402,9 @@ void handle_roulette_button(const dpp::button_click_t& ev)
         // 把舊訊息標記為過期，另外發一則新訊息（跳到頻道最新位置）
         dpp::embed se; se.set_title("🔄 訊息已刷新").set_color(0x95A5A6)
                           .set_description("請往下滑查看最新狀態！");
-        ev.reply(dpp::ir_update_message, dpp::message().add_embed(se));
+        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(se)));
         fresh.channel_id = ch;
-        g_bot->message_create(fresh, [ch](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(fresh), [ch](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = roulette_rooms.find(ch);
@@ -415,7 +415,7 @@ void handle_roulette_button(const dpp::button_click_t& ev)
     }
     else {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 未知的輪盤按鈕！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("❌ 未知的輪盤按鈕！").set_flags(dpp::m_ephemeral)));
     }
 }
 
@@ -442,41 +442,41 @@ void handle_roulette_modal(const dpp::form_submit_t& ev)
         size_t up = rest_s.rfind('_');
         if (up == std::string::npos) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 格式錯誤！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 格式錯誤！").set_flags(dpp::m_ephemeral))); return;
         }
         dpp::snowflake ch_s(std::stoull(rest_s.substr(0, up)));
         dpp::snowflake modal_uid(std::stoull(rest_s.substr(up + 1)));
         if (issuer != modal_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 非你操作！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 非你操作！").set_flags(dpp::m_ephemeral))); return;
         }
         int64_t new_stake = 0;
         try { new_stake = std::stoll(get_text()); } catch (...) {}
         if (new_stake <= 0) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 籌碼必須是正整數！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 籌碼必須是正整數！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = roulette_rooms.find(ch_s);
             if (it == roulette_rooms.end() || it->second.started) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 房間已不存在或遊戲已開始！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 房間已不存在或遊戲已開始！").set_flags(dpp::m_ephemeral))); return;
             }
             auto ciss = chip_data.find(issuer);
             if (ciss == chip_data.end() || ciss->second.chips < new_stake) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 你的籌碼不足！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 你的籌碼不足！").set_flags(dpp::m_ephemeral))); return;
             }
             it->second.stake = new_stake;
             if (it->second.msg_id) {
                 auto upd = make_roulette_room_msg(it->second);
                 upd.id = it->second.msg_id; upd.channel_id = ch_s;
-                g_bot->message_edit(upd);
+                g_bot->message_edit(cm(upd));
             }
         }
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("✅ 籌碼已更新為 **" + std::to_string(new_stake) + "** 碼！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("✅ 籌碼已更新為 **" + std::to_string(new_stake) + "** 碼！").set_flags(dpp::m_ephemeral)));
     }
     // ── 旁觀者下注 Modal ────────────────────────────────────────────────────
     else if (cid.rfind("rl_bet_m_", 0) == 0) {
@@ -484,42 +484,42 @@ void handle_roulette_modal(const dpp::form_submit_t& ev)
         size_t p1 = rest_s.find('_');
         if (p1 == std::string::npos) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 格式錯誤！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 格式錯誤！").set_flags(dpp::m_ephemeral))); return;
         }
         std::string bet_type = rest_s.substr(0, p1);
         std::string rest2    = rest_s.substr(p1 + 1);
         size_t p2 = rest2.rfind('_');
         if (p2 == std::string::npos) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 格式錯誤！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 格式錯誤！").set_flags(dpp::m_ephemeral))); return;
         }
         dpp::snowflake ch_s(std::stoull(rest2.substr(0, p2)));
         dpp::snowflake modal_uid(std::stoull(rest2.substr(p2 + 1)));
         if (issuer != modal_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 非你操作！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 非你操作！").set_flags(dpp::m_ephemeral))); return;
         }
         int64_t bet_amt = 0;
         try { bet_amt = std::stoll(get_text()); } catch (...) {}
         if (bet_amt <= 0) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 下注金額必須是正整數！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 下注金額必須是正整數！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = roulette_rooms.find(ch_s);
             if (it == roulette_rooms.end() || it->second.started) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 房間已不存在或遊戲已開始！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 房間已不存在或遊戲已開始！").set_flags(dpp::m_ephemeral))); return;
             }
             if (issuer == it->second.p1_uid || issuer == it->second.p2_uid) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 參賽玩家不可下注！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 參賽玩家不可下注！").set_flags(dpp::m_ephemeral))); return;
             }
             auto cbet = chip_data.find(issuer);
             if (cbet == chip_data.end() || cbet->second.chips < bet_amt) {
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("❌ 籌碼不足！").set_flags(dpp::m_ephemeral)); return;
+                    cm(dpp::message("❌ 籌碼不足！").set_flags(dpp::m_ephemeral))); return;
             }
             chip_data[issuer].chips -= bet_amt;
             std::string dn_bet = ev.command.member.get_nickname().empty()
@@ -531,12 +531,12 @@ void handle_roulette_modal(const dpp::form_submit_t& ev)
             if (it->second.msg_id) {
                 auto upd = make_roulette_room_msg(it->second);
                 upd.id = it->second.msg_id; upd.channel_id = ch_s;
-                g_bot->message_edit(upd);
+                g_bot->message_edit(cm(upd));
             }
         }
         save_chips(); // outside data_mutex lock
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("✅ 已下注 **" + std::to_string(bet_amt) + "** 碼（" + rl_bet_label(bet_type) + "）！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("✅ 已下注 **" + std::to_string(bet_amt) + "** 碼（" + rl_bet_label(bet_type) + "）！").set_flags(dpp::m_ephemeral)));
     }
 }
 
@@ -554,15 +554,15 @@ void handle_roulette_select(const dpp::select_click_t& ev)
         auto it = roulette_rooms.find(ch);
         if (it == roulette_rooms.end()) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 房間已不存在！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 房間已不存在！").set_flags(dpp::m_ephemeral))); return;
         }
         if (it->second.started) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 遊戲已開始，不可下注！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 遊戲已開始，不可下注！").set_flags(dpp::m_ephemeral))); return;
         }
         if (uid == it->second.p1_uid || uid == it->second.p2_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 參賽玩家不可下注！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 參賽玩家不可下注！").set_flags(dpp::m_ephemeral))); return;
         }
     }
     std::string chamber_num = ev.values[0];

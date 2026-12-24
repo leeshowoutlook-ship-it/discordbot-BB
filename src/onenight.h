@@ -299,7 +299,7 @@ static void onw_start_wolves(dpp::cluster& bot, uint64_t gid) {
         row.add_component(dpp::component().set_type(dpp::cot_button)
             .set_label("略過").set_id("onw_wolf_skip_"+gs).set_style(dpp::cos_secondary));
         dm.add_component(row);
-        bot.direct_message_create(wolf.uid, dm);
+        bot.direct_message_create(cm(wolf.uid), cm(dm));
     } else {
         // 多狼（含頭狼在內）：各自確認
         for (auto& wolf : reg_wolves) {
@@ -314,7 +314,7 @@ static void onw_start_wolves(dpp::cluster& bot, uint64_t gid) {
             row.add_component(dpp::component().set_type(dpp::cot_button)
                 .set_label("✅ 確認").set_id("onw_wolf_skip_"+gs).set_style(dpp::cos_secondary));
             dm.add_component(row);
-            bot.direct_message_create(wolf.uid, dm);
+            bot.direct_message_create(cm(wolf.uid), cm(dm));
         }
     }
 
@@ -353,7 +353,7 @@ static void onw_start_wolves(dpp::cluster& bot, uint64_t gid) {
             .set_label(has_center_wolf ? "略過（不感染）" : "✅ 確認")
             .set_id("onw_alpha_skip_"+gs).set_style(dpp::cos_secondary));
         dm.add_component(skip_row);
-        bot.direct_message_create(alpha_wolf.uid, dm);
+        bot.direct_message_create(cm(alpha_wolf.uid), cm(dm));
     }
 }
 
@@ -403,7 +403,7 @@ static void onw_start_seer(dpp::cluster& bot, uint64_t gid) {
     crow.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("略過").set_id("onw_seer_skip_"+gs).set_style(dpp::cos_secondary));
     dm.add_component(crow);
-    bot.direct_message_create(seer_uid, dm);
+    bot.direct_message_create(cm(seer_uid), cm(dm));
 }
 
 // ─── Night: Robber ────────────────────────────────────────────────────────────
@@ -438,7 +438,7 @@ static void onw_start_robber(dpp::cluster& bot, uint64_t gid) {
         "onw_robber_"+gs+"_",
         robber_uid, true, "onw_robber_skip_"+gs
     );
-    bot.direct_message_create(robber_uid, dm);
+    bot.direct_message_create(cm(robber_uid), cm(dm));
 }
 
 // ─── Night: Troublemaker ──────────────────────────────────────────────────────
@@ -474,7 +474,7 @@ static void onw_start_troublemaker(dpp::cluster& bot, uint64_t gid) {
         "onw_tm1_"+gs+"_",
         tm_uid, true, "onw_tm_skip_"+gs
     );
-    bot.direct_message_create(tm_uid, dm);
+    bot.direct_message_create(cm(tm_uid), cm(dm));
 }
 
 // ─── Night: Village Idiot ─────────────────────────────────────────────────────
@@ -513,7 +513,7 @@ static void onw_start_village_idiot(dpp::cluster& bot, uint64_t gid) {
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("➡ 右移（1號牌→2號）").set_id("onw_vi_right_"+gs).set_style(dpp::cos_primary));
     dm.add_component(row);
-    bot.direct_message_create(vi_uid, dm);
+    bot.direct_message_create(cm(vi_uid), cm(dm));
 }
 
 // ─── Night: Witch ─────────────────────────────────────────────────────────────
@@ -547,7 +547,7 @@ static void onw_start_witch(dpp::cluster& bot, uint64_t gid) {
             .set_id("onw_witch_c_"+gs+"_"+std::to_string(i))
             .set_style(dpp::cos_primary));
     dm.add_component(row);
-    bot.direct_message_create(witch_uid, dm);
+    bot.direct_message_create(cm(witch_uid), cm(dm));
 }
 
 // ─── Night: Drunk ─────────────────────────────────────────────────────────────
@@ -584,7 +584,7 @@ static void onw_start_drunk(dpp::cluster& bot, uint64_t gid) {
             .set_id("onw_drunk_"+gs+"_"+std::to_string(i))
             .set_style(dpp::cos_primary));
     dm.add_component(row);
-    bot.direct_message_create(drunk_uid, dm);
+    bot.direct_message_create(cm(drunk_uid), cm(dm));
 }
 
 // ─── Night: Insomniac ─────────────────────────────────────────────────────────
@@ -634,7 +634,7 @@ static void onw_start_insomniac(dpp::cluster& bot, uint64_t gid) {
     row.add_component(dpp::component().set_type(dpp::cot_button)
         .set_label("✅ 確認").set_id("onw_insomniac_ok_"+gs).set_style(dpp::cos_secondary));
     dm.add_component(row);
-    bot.direct_message_create(ins_uid, dm);
+    bot.direct_message_create(cm(ins_uid), cm(dm));
 }
 
 // ─── Day Phase ────────────────────────────────────────────────────────────────
@@ -661,7 +661,7 @@ static void onw_start_day(dpp::cluster& bot, uint64_t gid) {
         .set_style(dpp::cos_danger));
     msg.add_component(row);
 
-    bot.message_create(msg);
+    bot.message_create(cm(msg));
 }
 
 // ─── Vote Resolution ──────────────────────────────────────────────────────────
@@ -855,7 +855,7 @@ static void onw_resolve_vote(dpp::cluster& bot, uint64_t gid) {
             .set_label("再來一場").set_id("onw_again_" + ch_s)
             .set_style(dpp::cos_primary).set_emoji("🌙", 0));
         m.add_component(row);
-        bot.message_create(m);
+        bot.message_create(cm(m));
     }
 }
 
@@ -895,7 +895,7 @@ static void onw_begin_game(dpp::cluster& bot, uint64_t gid) {
         if (role == "失眠者")   desc = "你是**失眠者**！最後會看到自己當下的身份。\n目標：根據最終身份決定陣營。";
         if (role == "村民")     desc = "你是**村民**！沒有特殊能力，靠推理與說服找出狼人。\n目標：投死狼人。";
         e.set_description(desc);
-        bot.direct_message_create(uid, dpp::message().add_embed(e));
+        bot.direct_message_create(cm(uid), cm(dpp::message().add_embed(e)));
     }
 
     // Build role distribution from players + center
@@ -919,7 +919,7 @@ static void onw_begin_game(dpp::cluster& bot, uint64_t gid) {
         e.set_description("角色已發放，請查看私訊！");
         e.add_field("本局角色一覽（共 " + std::to_string((int)role_dms.size()) + " 人 + 3 中央）", role_list, false);
         dpp::message m; m.channel_id = ch; m.add_embed(e);
-        bot.message_create(m);
+        bot.message_create(cm(m));
     }
 
     // Start night

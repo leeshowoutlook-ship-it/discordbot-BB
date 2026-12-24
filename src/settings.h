@@ -11,6 +11,7 @@ static const std::string SETTINGS_FILE = "settings.json";
 static void save_settings() {
     nlohmann::json j = {
         {"claim_verify_enabled", g_claim_verify_enabled},
+        {"owner_raid_auto", g_owner_raid_auto},
     };
     std::lock_guard<std::mutex> io_lk(io_mutex);
     atomic_write(SETTINGS_FILE, j.dump(2));
@@ -22,5 +23,6 @@ static void load_settings() {
     try {
         nlohmann::json j; f >> j;
         g_claim_verify_enabled = j.value("claim_verify_enabled", true);
+        g_owner_raid_auto = j.value("owner_raid_auto", false);
     } catch (...) {}
 }

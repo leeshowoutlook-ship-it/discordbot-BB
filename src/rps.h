@@ -184,7 +184,7 @@ static void rps_do_reveal(dpp::snowflake ch_id) {
     stale_e.set_description("請往下滑查看結果！");
     dpp::message stale; stale.id = g.message_id; stale.channel_id = g.channel_id;
     stale.add_embed(stale_e);
-    g_bot->message_edit(stale);
+    g_bot->message_edit(cm(stale));
 
     auto winners = rps_winners(g.choices);
     bool is_draw = winners.empty();
@@ -214,7 +214,7 @@ static void rps_do_reveal(dpp::snowflake ch_id) {
 
         auto pub = make_rps_settled_msg(g, winners, per_winner);
         pub.channel_id = g.channel_id;
-        g_bot->message_create(pub);
+        g_bot->message_create(cm(pub));
     } else {
         {
             std::lock_guard<std::mutex> lk(data_mutex);
@@ -224,7 +224,7 @@ static void rps_do_reveal(dpp::snowflake ch_id) {
         { std::lock_guard<std::mutex> lk(data_mutex); gu = rps_games[ch_id]; }
         auto pub = make_rps_draw_msg(gu);
         pub.channel_id = g.channel_id;
-        g_bot->message_create(pub, [ch_id](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(pub), [ch_id](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = rps_games.find(ch_id);
@@ -246,7 +246,7 @@ static void rps_process_draw_result(dpp::snowflake ch_id) {
     stale_e.set_description("請往下滑查看最新狀態！");
     dpp::message stale; stale.id = g.message_id; stale.channel_id = g.channel_id;
     stale.add_embed(stale_e);
-    g_bot->message_edit(stale);
+    g_bot->message_edit(cm(stale));
 
     dpp::message pub; pub.channel_id = g.channel_id;
     bool continues = false;
@@ -283,7 +283,7 @@ static void rps_process_draw_result(dpp::snowflake ch_id) {
     }
     save_chips();
     if (continues) {
-        g_bot->message_create(pub, [ch_id](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(pub), [ch_id](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = rps_games.find(ch_id);
@@ -292,7 +292,7 @@ static void rps_process_draw_result(dpp::snowflake ch_id) {
             }
         });
     } else {
-        g_bot->message_create(pub);
+        g_bot->message_create(cm(pub));
     }
 }
 
@@ -303,7 +303,7 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
 
     auto ephem = [&](const std::string& txt) {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message(txt).set_flags(dpp::m_ephemeral));
+            cm(dpp::message(txt).set_flags(dpp::m_ephemeral)));
     };
 
     // ── rps_join ──────────────────────────────────────────────────────────────
@@ -345,7 +345,7 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
         if (!ok) { ephem(err); return; }
         save_chips();
         ephem("✅ 已加入，扣除 " + std::to_string(paid_bet) + " 碼。");
-        g_bot->message_edit(pub);
+        g_bot->message_edit(cm(pub));
         return;
     }
 
@@ -383,7 +383,7 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
         if (!err.empty()) { ephem(err); return; }
         save_chips();
         ephem("↩️ 已離開，退還 " + std::to_string(refund) + " 碼。");
-        if (need_edit) g_bot->message_edit(pub);
+        if (need_edit) g_bot->message_edit(cm(pub));
         return;
     }
 
@@ -408,7 +408,7 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
             }
         }
         if (!err.empty()) { ephem(err); return; }
-        ev.reply(dpp::ir_update_message, pub);
+        ev.reply(dpp::ir_update_message, cm(pub));
         return;
     }
 
@@ -445,7 +445,7 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
             .set_label("🖐️ 布").set_id("rps_choose_" + ch_s + "_3").set_style(dpp::cos_secondary));
         dpp::message m; m.add_embed(e); m.add_component(row);
         m.set_flags(dpp::m_ephemeral);
-        ev.reply(dpp::ir_channel_message_with_source, m);
+        ev.reply(dpp::ir_channel_message_with_source, cm(m));
         return;
     }
 
@@ -485,12 +485,12 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_update_message,
-                dpp::message(err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message(err).set_flags(dpp::m_ephemeral))); return;
         }
         ev.reply(dpp::ir_update_message,
-            dpp::message("✅ 你選了 " + std::string(RPS_EMO[choice]) + " **" + RPS_NAME[choice] + "**，等待其他人…")
-                .set_flags(dpp::m_ephemeral));
-        if (need_pub_update) g_bot->message_edit(pub_update);
+            cm(dpp::message("✅ 你選了 " + std::string(RPS_EMO[choice]) + " **" + RPS_NAME[choice] + "**，等待其他人…")
+                .set_flags(dpp::m_ephemeral)));
+        if (need_pub_update) g_bot->message_edit(cm(pub_update));
         if (all_done) rps_do_reveal(ch_id);
         return;
     }
@@ -525,7 +525,7 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
             .set_label("🚪 安全離場").set_id("rps_drawvote_" + ch_s + "_e").set_style(dpp::cos_danger));
         dpp::message m; m.add_embed(e); m.add_component(row);
         m.set_flags(dpp::m_ephemeral);
-        ev.reply(dpp::ir_channel_message_with_source, m);
+        ev.reply(dpp::ir_channel_message_with_source, cm(m));
         return;
     }
 
@@ -562,12 +562,12 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
         }
         if (!err.empty()) {
             ev.reply(dpp::ir_update_message,
-                dpp::message(err).set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message(err).set_flags(dpp::m_ephemeral))); return;
         }
         ev.reply(dpp::ir_update_message,
-            dpp::message("✅ 已投票：" + std::string(is_rematch ? "🔄 再來一把" : "🚪 安全離場") + "。")
-                .set_flags(dpp::m_ephemeral));
-        if (need_pub_update) g_bot->message_edit(pub_update);
+            cm(dpp::message("✅ 已投票：" + std::string(is_rematch ? "🔄 再來一把" : "🚪 安全離場") + "。")
+                .set_flags(dpp::m_ephemeral)));
+        if (need_pub_update) g_bot->message_edit(cm(pub_update));
         if (all_voted) rps_process_draw_result(ch_id);
         return;
     }
@@ -608,14 +608,14 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
         dpp::embed old_e;
         old_e.set_title("✊✌️🖐️  新遊戲已開啟").set_color(0x808080);
         old_e.set_description("<@" + std::to_string((uint64_t)uid) + "> 發起了新一局（" + std::to_string(new_bet) + " 碼）！");
-        ev.reply(dpp::ir_update_message, dpp::message().add_embed(old_e));
+        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(old_e)));
 
         // Send new lobby message
         RpsGame g_snap;
         { std::lock_guard<std::mutex> lk(data_mutex); g_snap = rps_games[ch_id]; }
         auto lobby = make_rps_lobby_msg(g_snap);
         lobby.channel_id = ch_id;
-        g_bot->message_create(lobby, [ch_id](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(lobby), [ch_id](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 if (rps_games.count(ch_id))
@@ -640,9 +640,9 @@ static void handle_rps_button(const dpp::button_click_t& ev) {
         }
         dpp::embed se; se.set_title("🔄 訊息已刷新").set_color(0x95A5A6)
                           .set_description("請往下滑查看最新狀態！");
-        ev.reply(dpp::ir_update_message, dpp::message().add_embed(se));
+        ev.reply(dpp::ir_update_message, cm(dpp::message().add_embed(se)));
         fresh.channel_id = ch_id;
-        g_bot->message_create(fresh, [ch_id](const dpp::confirmation_callback_t& cb) {
+        g_bot->message_create(cm(fresh), [ch_id](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) {
                 std::lock_guard<std::mutex> lk(data_mutex);
                 auto it = rps_games.find(ch_id);
@@ -664,7 +664,7 @@ static void handle_rps_message(const dpp::message_create_t& ev,
         if (rps_games.count(ch)) {
             dpp::message m; m.channel_id = ch;
             m.set_content("❌ 此頻道已有進行中的猜拳遊戲！");
-            g_bot->message_create(m); return;
+            g_bot->message_create(cm(m)); return;
         }
     }
     // 解析金額（支援 !猜拳 / ！猜拳 兩種前綴）
@@ -677,13 +677,13 @@ static void handle_rps_message(const dpp::message_create_t& ev,
     if (rest.empty()) {
         dpp::message m; m.channel_id = ch;
         m.set_content("用法：`!猜拳 [籌碼]`　例：`!猜拳 1000`");
-        g_bot->message_create(m); return;
+        g_bot->message_create(cm(m)); return;
     }
     int64_t bet = 0;
     try { bet = std::stoll(rest); } catch (...) {}
     if (bet <= 0) {
         dpp::message m; m.channel_id = ch;
-        m.set_content("❌ 籌碼金額必須是正整數！"); g_bot->message_create(m); return;
+        m.set_content("❌ 籌碼金額必須是正整數！"); g_bot->message_create(cm(m)); return;
     }
     std::string dn = ev.msg.member.get_nickname();
     if (dn.empty()) dn = ev.msg.author.username;
@@ -696,7 +696,7 @@ static void handle_rps_message(const dpp::message_create_t& ev,
         if (chips < bet) {
             dpp::message m; m.channel_id = ch;
             m.set_content("❌ 籌碼不足 " + std::to_string(bet) + " 碼！");
-            g_bot->message_create(m); return;
+            g_bot->message_create(cm(m)); return;
         }
         chip_data[uid].chips -= bet;
         RpsGame ng;
@@ -710,7 +710,7 @@ static void handle_rps_message(const dpp::message_create_t& ev,
     { std::lock_guard<std::mutex> lk(data_mutex); g_snap = rps_games[ch]; }
     auto lobby = make_rps_lobby_msg(g_snap);
     lobby.channel_id = ch;
-    g_bot->message_create(lobby, [ch](const dpp::confirmation_callback_t& cb) {
+    g_bot->message_create(cm(lobby), [ch](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);
             if (rps_games.count(ch))
@@ -727,7 +727,7 @@ static void handle_rps_slash(const dpp::slashcommand_t& ev,
         std::lock_guard<std::mutex> lk(data_mutex);
         if (rps_games.count(ch)) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 此頻道已有進行中的猜拳遊戲！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 此頻道已有進行中的猜拳遊戲！").set_flags(dpp::m_ephemeral)));
             return;
         }
     }
@@ -735,7 +735,7 @@ static void handle_rps_slash(const dpp::slashcommand_t& ev,
     try { bet = std::get<int64_t>(ev.get_parameter("籌碼")); } catch (...) {}
     if (bet <= 0) {
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 籌碼金額必須是正整數！").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("❌ 籌碼金額必須是正整數！").set_flags(dpp::m_ephemeral)));
         return;
     }
     std::string dn = ev.command.member.get_nickname();
@@ -748,7 +748,7 @@ static void handle_rps_slash(const dpp::slashcommand_t& ev,
         int64_t chips = (ci != chip_data.end()) ? ci->second.chips : 0;
         if (chips < bet) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 籌碼不足 " + std::to_string(bet) + " 碼！").set_flags(dpp::m_ephemeral));
+                cm(dpp::message("❌ 籌碼不足 " + std::to_string(bet) + " 碼！").set_flags(dpp::m_ephemeral)));
             return;
         }
         chip_data[uid].chips -= bet;
@@ -761,7 +761,7 @@ static void handle_rps_slash(const dpp::slashcommand_t& ev,
 
     RpsGame g_snap;
     { std::lock_guard<std::mutex> lk(data_mutex); g_snap = rps_games[ch]; }
-    ev.reply(dpp::ir_channel_message_with_source, make_rps_lobby_msg(g_snap));
+    ev.reply(dpp::ir_channel_message_with_source, cm(make_rps_lobby_msg(g_snap)));
     ev.get_original_response([ch](const dpp::confirmation_callback_t& cb) {
         if (!cb.is_error()) {
             std::lock_guard<std::mutex> lk(data_mutex);

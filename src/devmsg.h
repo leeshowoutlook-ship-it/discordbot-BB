@@ -162,7 +162,7 @@ static bool devmsg_handle_button(const dpp::button_click_t& ev) {
     dpp::snowflake uid = ev.command.get_issuing_user().id;
 
     if (cid.rfind("donate_open_", 0) == 0) {
-        ev.reply(dpp::ir_channel_message_with_source, make_donate_msg());
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_donate_msg()));
         return true;
     }
 
@@ -181,7 +181,7 @@ static bool devmsg_handle_button(const dpp::button_click_t& ev) {
 
     if (cid.rfind("devmsg_reply_", 0) == 0) {
         if ((uint64_t)uid != devmsg_owner_id()) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開發者可以回覆").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開發者可以回覆").set_flags(dpp::m_ephemeral)));
             return true;
         }
         uint64_t qid = 0;
@@ -191,13 +191,13 @@ static bool devmsg_handle_button(const dpp::button_click_t& ev) {
             std::lock_guard<std::mutex> lk(data_mutex);
             auto it = dev_questions.find(qid);
             if (it == dev_questions.end()) {
-                ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到這則提問").set_flags(dpp::m_ephemeral));
+                ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到這則提問").set_flags(dpp::m_ephemeral)));
                 return true;
             }
             q = it->second;
         }
         if (q.answered_at) {
-            ev.reply(dpp::ir_update_message, devmsg_owner_msg(q));
+            ev.reply(dpp::ir_update_message, cm(devmsg_owner_msg(q)));
             return true;
         }
         std::string title = devmsg_u8_cut("回覆給 " + q.name, 45);
@@ -225,12 +225,12 @@ static bool devmsg_handle_form(const dpp::form_submit_t& ev) {
     if (cid == "devmsg_ask") {
         std::string text = devmsg_form_text(ev);
         if (text.empty()) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 內容不能是空的").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 內容不能是空的").set_flags(dpp::m_ephemeral)));
             return true;
         }
         uint64_t owner = devmsg_owner_id();
         if (!owner) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 目前無法聯絡開發者").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 目前無法聯絡開發者").set_flags(dpp::m_ephemeral)));
             return true;
         }
         int64_t now = (int64_t)time(nullptr);
@@ -241,7 +241,7 @@ static bool devmsg_handle_form(const dpp::form_submit_t& ev) {
             if (lit != dev_question_last_ask.end() && now - lit->second < DEVMSG_COOLDOWN_SEC) {
                 int64_t wait = DEVMSG_COOLDOWN_SEC - (now - lit->second);
                 ev.reply(dpp::ir_channel_message_with_source,
-                    dpp::message("⏳ 送太快了，請 " + std::to_string(wait) + " 秒後再送").set_flags(dpp::m_ephemeral));
+                    cm(dpp::message("⏳ 送太快了，請 " + std::to_string(wait) + " 秒後再送").set_flags(dpp::m_ephemeral)));
                 return true;
             }
             dev_question_last_ask[(uint64_t)uid] = now;
@@ -260,15 +260,15 @@ static bool devmsg_handle_form(const dpp::form_submit_t& ev) {
             dev_questions[q.id] = q;
         }
         save_dev_questions();
-        g_bot->direct_message_create(owner, devmsg_owner_msg(q));
+        g_bot->direct_message_create(cm(owner), cm(devmsg_owner_msg(q)));
         ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("✅ 已經送給開發者了！開發者若是有意願將會回答，回答會用私訊傳給你。").set_flags(dpp::m_ephemeral));
+            cm(dpp::message("✅ 已經送給開發者了！開發者若是有意願將會回答，回答會用私訊傳給你。").set_flags(dpp::m_ephemeral)));
         return true;
     }
 
     if (cid.rfind("devmsg_ans_", 0) == 0) {
         if ((uint64_t)uid != devmsg_owner_id()) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 只有開發者可以回覆").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 只有開發者可以回覆").set_flags(dpp::m_ephemeral)));
             return true;
         }
         uint64_t qid = 0;
@@ -288,11 +288,11 @@ static bool devmsg_handle_form(const dpp::form_submit_t& ev) {
             }
         }
         if (missing) {
-            ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 找不到這則提問").set_flags(dpp::m_ephemeral));
+            ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 找不到這則提問").set_flags(dpp::m_ephemeral)));
             return true;
         }
         if (already) {
-            ev.reply(dpp::ir_update_message, devmsg_owner_msg(q));
+            ev.reply(dpp::ir_update_message, cm(devmsg_owner_msg(q)));
             return true;
         }
         save_dev_questions();
@@ -305,12 +305,12 @@ static bool devmsg_handle_form(const dpp::form_submit_t& ev) {
         dpp::message pm; pm.add_embed(e);
         uint64_t owner = devmsg_owner_id();
         uint64_t qid_copy = q.id;
-        g_bot->direct_message_create(q.uid, pm, [owner, qid_copy](const dpp::confirmation_callback_t& cb) {
+        g_bot->direct_message_create(cm(q.uid), cm(pm), [owner, qid_copy](const dpp::confirmation_callback_t& cb) {
             if (!cb.is_error()) return;
-            g_bot->direct_message_create(owner, dpp::message(
-                "⚠️ 提問 #" + std::to_string(qid_copy) + " 的回覆私訊不出去（玩家可能關閉了私訊），回答內容已存檔。"));
+            g_bot->direct_message_create(cm(owner), cm(dpp::message(
+                "⚠️ 提問 #" + std::to_string(qid_copy) + " 的回覆私訊不出去（玩家可能關閉了私訊），回答內容已存檔。")));
         });
-        ev.reply(dpp::ir_update_message, devmsg_owner_msg(q));
+        ev.reply(dpp::ir_update_message, cm(devmsg_owner_msg(q)));
         return true;
     }
     return false;

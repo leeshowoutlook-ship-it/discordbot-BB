@@ -361,7 +361,7 @@ static void eu_start_spin(uint64_t gid) {
             }
             auto fmsg = make_euroulette_spin_frame_msg(g, display_slot);
             fmsg.id = g.msg_id; fmsg.channel_id = g.ch;
-            g_bot->message_edit(fmsg);
+            g_bot->message_edit(cm(fmsg));
             return;
         }
 
@@ -386,7 +386,7 @@ static void eu_start_spin(uint64_t gid) {
 
         auto fmsg = make_euroulette_result_msg(g, win, payout);
         fmsg.id = g.msg_id; fmsg.channel_id = g.ch;
-        g_bot->message_edit(fmsg);
+        g_bot->message_edit(cm(fmsg));
     }, 1);
     std::lock_guard<std::mutex> lk(data_mutex);
     auto it = euroulette_games.find(gid);
@@ -521,7 +521,7 @@ static void eu_start_multi_spin(uint64_t gid) {
             }
             auto fmsg = make_eu_multi_spin_frame_msg(g, display_slot);
             fmsg.id = g.msg_id; fmsg.channel_id = g.ch;
-            g_bot->message_edit(fmsg);
+            g_bot->message_edit(cm(fmsg));
             return;
         }
 
@@ -554,7 +554,7 @@ static void eu_start_multi_spin(uint64_t gid) {
 
         auto fmsg = make_eu_multi_result_msg(g);
         fmsg.id = g.msg_id; fmsg.channel_id = g.ch;
-        g_bot->message_edit(fmsg);
+        g_bot->message_edit(cm(fmsg));
     }, 1);
     std::lock_guard<std::mutex> lk(data_mutex);
     auto it = euroulette_multi_games.find(gid);

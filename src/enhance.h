@@ -209,12 +209,12 @@ static void handle_enhance_button(const dpp::button_click_t& ev) {
     std::string uid_s = std::to_string((uint64_t)uid);
 
     if (cid == "enh_main_" + uid_s) {
-        ev.reply(dpp::ir_update_message, make_enhance_main_msg(uid, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_enhance_main_msg(uid, dn, av))); return;
     }
 
     if (cid.rfind("enh_pick_" + uid_s + "_", 0) == 0) {
         std::string stat = cid.substr(std::string("enh_pick_" + uid_s + "_").size());
-        ev.reply(dpp::ir_update_message, make_enhance_stat_msg(uid, stat, dn, av)); return;
+        ev.reply(dpp::ir_update_message, cm(make_enhance_stat_msg(uid, stat, dn, av))); return;
     }
 
     if (cid.rfind("enh_do_" + uid_s + "_", 0) == 0) {
@@ -257,9 +257,9 @@ static void handle_enhance_button(const dpp::button_click_t& ev) {
                 }
             }
         }
-        if (no_pet) { ev.reply(dpp::ir_update_message, make_enhance_main_msg(uid, dn, av)); return; }
-        if (blocked) { ev.reply(dpp::ir_update_message, make_enhance_stat_msg(uid, stat, dn, av)); return; }
+        if (no_pet) { ev.reply(dpp::ir_update_message, cm(make_enhance_main_msg(uid, dn, av))); return; }
+        if (blocked) { ev.reply(dpp::ir_update_message, cm(make_enhance_stat_msg(uid, stat, dn, av))); return; }
         save_pet_data(); save_inventory(); save_chips();
-        ev.reply(dpp::ir_update_message, make_enhance_stat_msg(uid, stat, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_enhance_stat_msg(uid, stat, dn, av, notice))); return;
     }
 }

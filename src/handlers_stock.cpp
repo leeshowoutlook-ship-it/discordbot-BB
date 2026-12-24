@@ -26,33 +26,33 @@ void handle_stock_button(const dpp::button_click_t& ev)
     if (cid.rfind("stock_page_", 0) == 0) {
         auto [bu, page_str] = split_uid_key(cid.substr(11));
         if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral)); return; }
+            cm(dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral))); return; }
         int page = 0;
         try { page = std::stoi(page_str); } catch (...) {}
-        ev.reply(dpp::ir_update_message, make_stock_home_msg(uid, dn, av, page)); return;
+        ev.reply(dpp::ir_update_message, cm(make_stock_home_msg(uid, dn, av, page))); return;
     }
 
     if (cid == "stock_home_" + uid_s) {
         bool src_v2 = (ev.command.msg.flags & dpp::m_using_components_v2) != 0;
-        ev.reply(src_v2 ? dpp::ir_update_message : dpp::ir_channel_message_with_source,
-                 make_stock_home_msg(uid, dn, av)); return;
+        ev.reply(cm(src_v2 ? dpp::ir_update_message : dpp::ir_channel_message_with_source),
+                 cm(make_stock_home_msg(uid, dn, av))); return;
     }
 
     if (cid.rfind("stock_view_", 0) == 0) {
         auto [bu, key] = split_uid_key(cid.substr(11));
         if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral)); return; }
+            cm(dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral))); return; }
         bool src_v2 = (ev.command.msg.flags & dpp::m_using_components_v2) != 0;
-        ev.reply(src_v2 ? dpp::ir_update_message : dpp::ir_channel_message_with_source,
-                 make_stock_detail_msg(uid, key, dn, av)); return;
+        ev.reply(cm(src_v2 ? dpp::ir_update_message : dpp::ir_channel_message_with_source),
+                 cm(make_stock_detail_msg(uid, key, dn, av))); return;
     }
 
     if (cid.rfind("stock_buy_", 0) == 0) {
         auto [bu, key] = split_uid_key(cid.substr(10));
         if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral)); return; }
+            cm(dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral))); return; }
         if (stock_buy_closed(key)) { ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("⛔ 此股票已下市，無法買進！").set_flags(dpp::m_ephemeral)); return; }
+            cm(dpp::message("⛔ 此股票已下市，無法買進！").set_flags(dpp::m_ephemeral))); return; }
         int64_t price = 0;
         { std::lock_guard<std::mutex> lk(stock_mutex); auto it = stock_market.find(key); if (it != stock_market.end()) price = it->second.price; }
         dpp::interaction_modal_response modal("stock_buy_modal_" + uid_s + "_" + key, "買進股票");
@@ -66,7 +66,7 @@ void handle_stock_button(const dpp::button_click_t& ev)
     if (cid.rfind("stock_sell_", 0) == 0) {
         auto [bu, key] = split_uid_key(cid.substr(11));
         if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral)); return; }
+            cm(dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral))); return; }
         int64_t shares = 0;
         { std::lock_guard<std::mutex> lk(data_mutex);
           auto pit = player_stocks.find(uid);
@@ -83,8 +83,8 @@ void handle_stock_button(const dpp::button_click_t& ev)
     if (cid.rfind("stock_holders_", 0) == 0) {
         auto [bu, key] = split_uid_key(cid.substr(14));
         if (uid != bu) { ev.reply(dpp::ir_channel_message_with_source,
-            dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral)); return; }
-        ev.reply(dpp::ir_update_message, make_stock_holders_msg(uid, key)); return;
+            cm(dpp::message("❌ 這不是你的股市！").set_flags(dpp::m_ephemeral))); return; }
+        ev.reply(dpp::ir_update_message, cm(make_stock_holders_msg(uid, key))); return;
     }
 
     if (cid.rfind("stock_manual_set_" + uid_s + "_", 0) == 0) {
@@ -94,7 +94,7 @@ void handle_stock_button(const dpp::button_click_t& ev)
         std::string required_uid = def->controller_uid.empty() ? cfg.notify_user_id : def->controller_uid;
         if (required_uid.empty() || uid_s != required_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
         }
         int64_t cur = 0;
         { std::lock_guard<std::mutex> lk(stock_mutex); auto it = stock_market.find(key); if (it != stock_market.end()) cur = it->second.price; }
@@ -139,7 +139,7 @@ void handle_stock_modal(const dpp::form_submit_t& ev)
         int64_t qty = 0;
         try { qty = std::stoll(get_input()); } catch (...) {}
         std::string notice = do_stock_buy(uid, key, qty);
-        ev.reply(dpp::ir_update_message, make_stock_detail_msg(uid, key, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_stock_detail_msg(uid, key, dn, av, notice))); return;
     }
 
     if (cid.rfind("stock_sell_modal_" + uid_s + "_", 0) == 0) {
@@ -156,7 +156,7 @@ void handle_stock_modal(const dpp::form_submit_t& ev)
             try { qty = std::stoll(input); } catch (...) {}
         }
         std::string notice = do_stock_sell(uid, key, qty);
-        ev.reply(dpp::ir_update_message, make_stock_detail_msg(uid, key, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_stock_detail_msg(uid, key, dn, av, notice))); return;
     }
 
     if (cid.rfind("stock_manual_modal_" + uid_s + "_", 0) == 0) {
@@ -166,7 +166,7 @@ void handle_stock_modal(const dpp::form_submit_t& ev)
         std::string required_uid = def->controller_uid.empty() ? cfg.notify_user_id : def->controller_uid;
         if (required_uid.empty() || uid_s != required_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
-                dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral)); return;
+                cm(dpp::message("❌ 沒有權限！").set_flags(dpp::m_ephemeral))); return;
         }
         int64_t new_price = 0;
         try { new_price = std::stoll(get_input()); } catch (...) {}
@@ -200,6 +200,6 @@ void handle_stock_modal(const dpp::form_submit_t& ev)
             }
         }
         if (changed) save_stock_market();
-        ev.reply(dpp::ir_update_message, make_stock_detail_msg(uid, key, dn, av, notice)); return;
+        ev.reply(dpp::ir_update_message, cm(make_stock_detail_msg(uid, key, dn, av, notice))); return;
     }
 }

@@ -196,7 +196,7 @@ static bool nn_handle_button(const dpp::button_click_t& ev) {
     dpp::snowflake owner(std::stoull(rest.substr(0, us)));
     const dpp::user& user = ev.command.get_issuing_user();
     if (user.id != owner) {
-        ev.reply(dpp::ir_channel_message_with_source, dpp::message("❌ 這不是你的遊戲！").set_flags(dpp::m_ephemeral));
+        ev.reply(dpp::ir_channel_message_with_source, cm(dpp::message("❌ 這不是你的遊戲！").set_flags(dpp::m_ephemeral)));
         return true;
     }
     std::string name = ev.command.member.get_nickname().empty() ? user.global_name : ev.command.member.get_nickname();
@@ -204,6 +204,6 @@ static bool nn_handle_button(const dpp::button_click_t& ev) {
     bool err = false;
     dpp::message m = nn_play(user.id, ev.command.channel_id, rest.substr(us + 1), user.get_avatar_url(), name, err);
     if (err) m.set_flags(dpp::m_ephemeral);
-    ev.reply(dpp::ir_channel_message_with_source, m);
+    ev.reply(dpp::ir_channel_message_with_source, cm(m));
     return true;
 }

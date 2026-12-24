@@ -2084,7 +2084,7 @@ static int maple_pot_locked_count(const MapleEnhItem& e) {
 }
 // 潛能洗裝：消耗 1 顆潛能方塊＋瘋幣（視鎖定行數 1萬/10萬/100萬），有機率提升裝備的潛能總品質，
 // 重骰所有「未鎖定」的行（鎖定的行維持原樣）。呼叫前必須持有 data_mutex。
-// adv=true：改用「高級潛能方塊」——品質低於史詩直接升到史詩、史詩以上品質不變（不會再隨機升階），然後洗一次潛能；瘋幣花費一樣
+// adv=true：改用「高級潛能方塊」——品質低於史詩直接升到史詩、史詩有 5% 升傳說（一般方塊 2%），然後洗一次潛能；瘋幣花費一樣
 static std::string maple_potential_reroll(MapleCharacter& c, const std::string& slot, bool& ok, bool adv = false) {
     const std::string cube_key = adv ? "potential_cube_adv" : "potential_cube";
     ok = false;
@@ -2126,7 +2126,8 @@ static std::string maple_potential_reroll(MapleCharacter& c, const std::string& 
     static const int UPGRADE_PCT[4] = {8, 4, 2, 0}; // 普通→稀有8%、稀有→史詩4%、史詩→傳說2%、傳說頂了
     bool upgraded = false;
     if (adv) {
-        if (e->pot_grade < 2) { e->pot_grade = 2; upgraded = true; } // 高級方塊：直接升到史詩；史詩以上不變
+        if (e->pot_grade < 2) { e->pot_grade = 2; upgraded = true; } // 高級方塊：直接升到史詩
+        else if (e->pot_grade == 2 && std::uniform_int_distribution<int>(1, 100)(pot_rng) <= 5) { e->pot_grade = 3; upgraded = true; } // 史詩→傳說 5%
     } else if (e->pot_grade < 3) {
         int roll = std::uniform_int_distribution<int>(1, 100)(pot_rng);
         if (roll <= UPGRADE_PCT[e->pot_grade]) { e->pot_grade++; upgraded = true; }
@@ -3456,7 +3457,7 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
     // 特殊機制：每5分鐘隨機點1人簽到、每12分鐘全員簽到、每10分鐘隨機1人跟炎魔玩俄羅斯輪盤（機制同時觸發時各自都要完成）
     // 輪盤：贏了→炎魔立刻扣最大血量3%、接下來5分鐘全隊傷害×2、贏家本人×5；
     //       中彈→那個人8分鐘無法輸出，按「呼叫 XXX 幫忙」換另一人重試（三人模式／沒其他人則不重試）；
-    //       每場對決可以用一次「作弊！」跳過一次開槍；隊伍有主教「復甦之光」時，整場突襲第一次中彈直接改判為獲勝。
+    //       每場對決可以用一次「作弊！」（這一發改打炎魔，用完可以正常過）；隊伍有主教「復甦之光」時，整場突襲第一次中彈直接改判為獲勝。
     {"flame_demon", "殘暴炎魔", 120, 45000000, false, 80000, 65, 0, 0, {
         {600, {"mat_flame_demon_token"}},
         {50,  {"etc_book_god_blessing"}},
@@ -3465,7 +3466,7 @@ static const std::vector<MapleRaidBossDef> MAPLE_RAID_BOSSES = {
         {40,  MAPLE_FLAME_DEMON_RANDOM_BOOKS},                    // 隨機母書（雷針／三飛閃／女神祝福除外）4%
         {800, {"mat_flame_demon_coin"}, 1, 4},                    // 炎魔硬幣 80%，一次 1~4 個
         {100, {"mat_flame_demon_coin"}, 5, 8},                    // 炎魔硬幣 10%，一次 5~8 個（跟上一筆各自獨立擲）
-        {20,  {"sc_flame_orb"}},                                 // 炎珠 2%
+        {100, {"sc_flame_orb"}},                                 // 炎珠 10%
         {80,  {"sc_wpn_cleanwhite10", "sc_equip_cleanwhite10"}}, // 潔白 10%（武器／裝備隨機一張）
         {20,  {"sc_curse_shield"}},                              // 詛咒保護卷
         {75,  {"potential_cube_adv"}},                           // 高級潛能方塊
@@ -3827,22 +3828,31 @@ static void maple_raid_rd_apply_win_locked(MapleRaidRoom& room, const std::strin
                         + std::to_string(MAPLE_RAID_ROULETTE_BUFF_SEC / 60) + " 分鐘全隊傷害 ×2、" + tag + " 本人傷害 ×5";
     room.rd_active = false;
 }
-// 玩家自願過、被規則強制過、或用了「作弊！」：換炎魔開槍。炎魔中彈＝玩家獲勝。呼叫前必須持有 data_mutex。
+// 玩家自願過、或被規則強制過：換炎魔開槍。炎魔中彈＝玩家獲勝。呼叫前必須持有 data_mutex。
 static void maple_raid_rd_end_player_turn_locked(MapleRaidRoom& room) {
     room.rd_player_turn = false;
     if (maple_raid_rd_computer_turn_locked(room)) maple_raid_rd_apply_win_locked(room, "炎魔被自己的子彈打中，");
 }
-// 作弊！：不開槍、直接換炎魔開（每場對決一次）。第6發被「炎魔開過第5發」規則擋住時不能用（換過去也會被彈回來）。
-// 呼叫前必須持有 data_mutex。回傳是否成功使用。
+// 作弊！（每場對決一次）：你忽然對炎魔射了一槍——這一發改打炎魔。有子彈＝炎魔中彈、你直接獲勝；
+// 沒子彈＝這發算你開過了（彈倉往下一發），之後可以正常選擇「過」或繼續開。
+// 自己開了第5發存活、規則上不能開第6發時不能用（那時只能過）。呼叫前必須持有 data_mutex。回傳是否成功使用。
 static bool maple_raid_rd_can_cheat(const MapleRaidRoom& room) {
     return room.rd_active && room.rd_call_uid == 0 && room.rd_player_turn && !room.rd_cheat_used
-        && room.rd_shots_this_turn == 0 && !(room.rd_current_chamber == 6 && room.rd_chamber5_by_computer);
+        && !(room.rd_current_chamber == 6 && room.rd_chamber5_shooter == room.rd_uid);
 }
 static bool maple_raid_rd_cheat_locked(MapleRaidRoom& room) {
     if (!maple_raid_rd_can_cheat(room)) return false;
     room.rd_cheat_used = true;
-    room.rd_log.push_back("🃏 作弊！跳過這次開槍，第 " + std::to_string(room.rd_current_chamber) + " 發換炎魔開");
-    maple_raid_rd_end_player_turn_locked(room);
+    room.rd_shots_this_turn++;
+    std::string n = std::to_string(room.rd_current_chamber);
+    if (room.rd_current_chamber == room.rd_bullet_chamber) {
+        room.rd_log.push_back("🃏 你忽然對炎魔射了一槍！（這槍換炎魔吃）第 " + n + " 發正中炎魔！");
+        maple_raid_rd_apply_win_locked(room, "作弊那一槍打中炎魔，");
+        return true;
+    }
+    room.rd_log.push_back("🃏 你忽然對炎魔射了一槍！（這槍換炎魔吃）第 " + n + " 發是空的，可以選擇過或繼續開");
+    if (room.rd_current_chamber == 5) room.rd_chamber5_shooter = room.rd_uid;
+    room.rd_current_chamber++;
     return true;
 }
 // 把某人加進「禁止輸出」名單，從現在起算 MAPLE_RAID_ROULETTE_DEBUFF_SEC（8分鐘）。呼叫前必須持有 data_mutex
@@ -4041,6 +4051,29 @@ static bool maple_raid_can_checkin(const MapleRaidRoom& room, const MapleRaidBos
     if (pool_mode)
         return std::find(room.checkin_pending.begin(), room.checkin_pending.end(), uid) != room.checkin_pending.end();
     return !room.guess_active && maple_raid_checkin_designee(room) == uid;
+}
+// 幫 uid 簽到（跟按「簽到」按鈕一樣：5分鐘點名＋12分鐘全員點名一起簽掉，關卡都過了就恢復計時）。
+// 呼叫前必須持有 data_mutex；回傳 true＝真的簽到了，false＝現在不能簽（沒暫停／不是隊員／還沒輪到）
+static bool maple_raid_do_checkin_locked(MapleRaidRoom& room, dpp::snowflake uid, time_t now) {
+    if (room.state != "fighting" || room.resume_at > 0 || !maple_raid_room_has_member(room, uid)) return false;
+    const MapleRaidBossDef* boss = maple_find_raid_boss(room.boss_key);
+    if (!maple_raid_can_checkin(room, boss, uid)) return false;
+    bool pool_mode = boss && (boss->checkin_count >= 2 || (boss->checkin_count == 1 && boss->checkin_random));
+    bool checkin_done = true; // 輪流制：這個人簽到了這關就過了
+    if (pool_mode) {
+        auto& pend = room.checkin_pending;
+        pend.erase(std::remove(pend.begin(), pend.end(), uid), pend.end());
+        checkin_done = pend.empty();
+    } else if (boss && boss->checkin_count == 1) {
+        room.checkin_turn = (room.checkin_turn + 1) % (int)room.members.size(); // 輪到下一位
+    }
+    auto& fpend = room.fullcheckin_pending;
+    fpend.erase(std::remove(fpend.begin(), fpend.end(), uid), fpend.end());
+    if (checkin_done && fpend.empty() && !room.guess_active && !room.rd_active) {
+        room.resume_at = now;
+        room.shield_buff_active = false; // 聖盾護鎧：真正簽到完成，收回跳過期間的+10%
+    }
+    return true;
 }
 // 被指定的人送出一次猜測（guess 必須已經通過 guess_valid）。呼叫前必須持有 data_mutex
 enum MapleRaidGuessResult { MRG_IGNORED, MRG_WRONG, MRG_CORRECT, MRG_FAILED };
@@ -5510,6 +5543,14 @@ static dpp::message make_maple_potential_confirm_msg(dpp::snowflake uid, const s
           + "　🪙 瘋幣：**" + std::to_string(c.coins) + "**"
           + "\n這次花費：💎1 顆（或🌟1 顆）＋ 🪙" + std::to_string(coin_cost) + " 瘋幣"
             + (locked > 0 ? "（已鎖 " + std::to_string(locked) + " 行）" : "");
+    head += "\n-# 💎 潛能方塊：每洗一次有機率升品質（普通→稀有 8%、稀有→史詩 4%、史詩→傳說 2%）"
+            "\n-# 🌟 高級潛能方塊：品質低於史詩直接升到**史詩**；史詩→傳說 **5%**";
+    if (adv_cubes > 0 && rolled && e->pot_grade >= 3)
+        head += "\n-# ℹ️ 這件已經是傳說（最高），兩種方塊洗起來效果一樣";
+    else if (adv_cubes > 0 && rolled && e->pot_grade == 2)
+        head += "\n-# ✨ 這件是史詩：高級方塊升傳說 5%（一般方塊 2%）";
+    else if (adv_cubes > 0 && has_item)
+        head += "\n-# ✨ 這件目前低於史詩，用高級方塊會直接升到史詩";
     if (!result.empty()) head += "\n\n" + result;
     container.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content(head));
     msg.add_component_v2(container);
@@ -5525,7 +5566,10 @@ static dpp::message make_maple_potential_confirm_msg(dpp::snowflake uid, const s
     dpp::component adv_row; adv_row.set_type(dpp::cot_action_row);
     if (adv_cubes > 0)
         adv_row.add_component(dpp::component().set_type(dpp::cot_button)
-            .set_label(c.coins < coin_cost ? "🪙 瘋幣不足（高級方塊）" : "🌟 用高級潛能方塊洗")
+            .set_label(c.coins < coin_cost ? "🪙 瘋幣不足（高級方塊）"
+                       : (rolled && e->pot_grade >= 3) ? "🌟 用高級潛能方塊洗"
+                       : (rolled && e->pot_grade == 2) ? "🌟 用高級潛能方塊洗（升傳說 5%）"
+                       : "🌟 用高級潛能方塊洗（直接升史詩）")
             .set_id("maple_potentialadv_" + uid_s + "_" + slot).set_style(dpp::cos_success)
             .set_disabled(!(has_item && open && c.coins >= coin_cost)));
     if (rolled) {
@@ -7095,7 +7139,7 @@ static dpp::message make_maple_raid_roulette_msg(dpp::snowflake uid, const std::
                     + "對手：殘暴炎魔　目前第 **" + std::to_string(room->rd_current_chamber) + " / 6** 發\n";
             if (room->rd_uid == uid)
                 content += room->rd_player_turn ? std::string("輪到你了！至少要開一槍，安全的話可以選擇繼續開或過。")
-                                                   + (room->rd_cheat_used ? "" : "\n-# 🃏 每場對決可以「作弊！」一次：這回合不開槍，直接換炎魔開")
+                                                   + (room->rd_cheat_used ? "" : "\n-# 🃏 每場對決可以「作弊！」一次：你忽然對炎魔射了一槍！（這槍換炎魔吃）用完可以正常過")
                                                  : "炎魔剛結算完，正在換手…（刷新看最新狀況）";
             else
                 content += "輪到 <@" + std::to_string((uint64_t)room->rd_uid) + "> 對決，其他人只能旁觀。";

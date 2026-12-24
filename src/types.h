@@ -1,5 +1,6 @@
 #pragma once
 #include <dpp/dpp.h>
+#include "commafy.h"
 #include <string>
 #include <vector>
 #include <map>
@@ -89,6 +90,7 @@ static const int CLAIM_VERIFY_SECS     = 60; // 驗證時限（秒）：逾時�
 static const int CLAIM_PENALTY_HOURS   = 2;  // 答錯／逾時：基礎鎖定時數，會依連續失敗次數累加
 static const int CLAIM_PENALTY_MAX_HRS = 24; // 鎖定時數上限
 inline bool g_claim_verify_enabled = true;   // 全局開關：false = 所有人領取跳過驗證
+inline bool g_owner_raid_auto = false;        // 管理員面板「123」：擁有者自己的突襲自動簽到＋其他機制私訊提醒
 
 struct BankData {
     int64_t deposited         = 0;
@@ -890,7 +892,7 @@ struct MapleRaidRoom {
     // 一直開槍到自己選擇「過」為止（至少要開1槍才能過），開了第5發存活的人不能自己開第6發（強制過，一定換對方開）。
     // 炎魔固定每回合只開1槍就過。贏了：炎魔扣最大血量3%、5分鐘全隊×2、贏家本人×5；
     // 中彈的人8分鐘無法輸出，第一人輸了可按「呼叫 XXX 幫忙」換另一個隊友重試（三人模式／沒有其他人則不重試）。
-    // 每場對決可用一次「作弊！」（不開槍直接換炎魔開）；隊伍有主教「復甦之光」時，整場突襲第一次中彈改判為獲勝。
+    // 每場對決可用一次「作弊！」（這一發改打炎魔，有子彈就直接獲勝；用完可以正常過）；隊伍有主教「復甦之光」時，整場突襲第一次中彈改判為獲勝。
     bool             rd_active              = false; // 目前是不是有輪盤對決正在進行（暫停計時）
     dpp::snowflake   rd_uid                 = 0;     // 目前對決中的玩家
     dpp::snowflake   rd_first_uid           = 0;     // 這一輪第一個被點到的人（重試時排除、兩敗時兩人一起禁輸出）
