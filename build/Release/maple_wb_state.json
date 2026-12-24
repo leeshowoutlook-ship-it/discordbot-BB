@@ -12,15 +12,15 @@
     "total_kills": 277
   },
   "advanced_dojo@1392583413717930174": {
-    "dead_since": 1798122759,
-    "respawn_secs": 10680,
+    "dead_since": 1798138058,
+    "respawn_secs": 9900,
     "round_kills": 0,
-    "total_kills": 173
+    "total_kills": 174
   },
   "cactus_desert": {
     "dead_since": 1798131942,
     "respawn_secs": 5100,
-    "round_kills": 0,
+    "round_kills": 1,
     "total_kills": 993
   },
   "cactus_desert@1383364102826496000": {
@@ -84,10 +84,10 @@
     "total_kills": 158
   },
   "cursed_temple@1392583413717930174": {
-    "dead_since": 1798111826,
-    "respawn_secs": 19320,
+    "dead_since": 1798138326,
+    "respawn_secs": 26220,
     "round_kills": 0,
-    "total_kills": 100
+    "total_kills": 101
   },
   "dead_forest4": {
     "dead_since": 1798132112,
@@ -206,7 +206,7 @@
   "night_market7": {
     "dead_since": 1798077993,
     "respawn_secs": 59100,
-    "round_kills": 0,
+    "round_kills": 2,
     "total_kills": 79
   },
   "night_market7@1383364102826496000": {
