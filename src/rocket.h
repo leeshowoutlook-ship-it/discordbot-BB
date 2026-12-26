@@ -123,6 +123,11 @@ static void rk_add_replay_row(dpp::message& msg, const RocketGame& rg, int64_t c
         .set_id("rocket_again_" + sid + "_" + std::to_string(dbl))
         .set_style(dpp::cos_success)
         .set_disabled(cur_chips < dbl));
+    row.add_component(dpp::component().set_type(dpp::cot_button)
+        .set_label("ALL（" + std::to_string(std::max<int64_t>(0, cur_chips)) + "）")
+        .set_id("rocket_again_" + sid + "_all")
+        .set_style(dpp::cos_danger)
+        .set_disabled(cur_chips <= 0));
     msg.add_component(row);
 }
 

@@ -1,5 +1,5 @@
 {
-  "next_id": 59,
+  "next_id": 61,
   "questions": [
     {
       "answer": "糙你嗎",
@@ -580,6 +580,26 @@
       "question": "！什麼",
       "source": "私訊",
       "uid": 687270072385142807
+    },
+    {
+      "answer": "",
+      "answered_at": 0,
+      "asked_at": 1798176375,
+      "id": 59,
+      "name": "✨Chu✨",
+      "question": "建議新增懲罰  禁賭1H之類",
+      "source": "私訊",
+      "uid": 1036953796007448606
+    },
+    {
+      "answer": "",
+      "answered_at": 0,
+      "asked_at": 1798246606,
+      "id": 60,
+      "name": "Leaf",
+      "question": "拍賣上面掛的武器可以顯示剩下幾卷嗎",
+      "source": "私訊",
+      "uid": 741919638505652226
     }
   ]
 }

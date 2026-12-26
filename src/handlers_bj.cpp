@@ -137,10 +137,16 @@ void handle_bj_button(const dpp::button_click_t& ev)
         size_t sep = rest.find('_');
         if (sep == std::string::npos) return;
         dpp::snowflake orig_uid(std::stoull(rest.substr(0, sep)));
-        int64_t bet = std::stoll(rest.substr(sep + 1));
+        std::string bet_s = rest.substr(sep + 1);
+        bool all_in = (bet_s == "all");
         if (uid != orig_uid) {
             ev.reply(dpp::ir_channel_message_with_source,
                 cm(dpp::message("❌ 不是你的遊戲！").set_flags(dpp::m_ephemeral))); return;
+        }
+        int64_t bet = all_in ? get_chips(uid) : std::stoll(bet_s);
+        if (bet <= 0) {
+            ev.reply(dpp::ir_channel_message_with_source,
+                cm(dpp::message(all_in ? "❌ 籌碼不足，沒有籌碼不能 ALL！" : "❌ 無效下注！").set_flags(dpp::m_ephemeral))); return;
         }
         {
             BetRoomCheck r = resolve_bet_room(uid, ev.command.channel_id, bet);

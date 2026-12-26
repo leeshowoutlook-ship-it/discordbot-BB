@@ -750,9 +750,11 @@ void handle_games_button(const dpp::button_click_t& ev)
         if (cid.rfind("shoot_again_", 0) == 0) {
             std::string rest = cid.substr(12);
             size_t sep = rest.rfind('_');
-            int64_t bet = std::stoll(rest.substr(sep + 1));
+            std::string bet_s = rest.substr(sep + 1);
+            bool all_in = (bet_s == "all");
+            int64_t bet = all_in ? get_chips(uid) : std::stoll(bet_s);
             if (bet <= 0) { ev.reply(dpp::ir_channel_message_with_source,
-                cm(dpp::message("❌ 無效下柱！").set_flags(dpp::m_ephemeral))); return; }
+                cm(dpp::message(all_in ? "❌ 籌碼不足，沒有籌碼不能 ALL！" : "❌ 無效下柱！").set_flags(dpp::m_ephemeral))); return; }
             {
                 BetRoomCheck r = resolve_bet_room(uid, ev.command.channel_id, bet);
                 if (r != BetRoomCheck::OK) {
@@ -827,9 +829,11 @@ void handle_games_button(const dpp::button_click_t& ev)
         if (cid.rfind("rocket_again_", 0) == 0) {
             std::string rest = cid.substr(13);
             size_t sep = rest.rfind('_');
-            int64_t bet = std::stoll(rest.substr(sep + 1));
+            std::string bet_s = rest.substr(sep + 1);
+            bool all_in = (bet_s == "all");
+            int64_t bet = all_in ? get_chips(uid) : std::stoll(bet_s);
             if (bet <= 0) { ev.reply(dpp::ir_channel_message_with_source,
-                cm(dpp::message("❌ 無效下注！").set_flags(dpp::m_ephemeral))); return; }
+                cm(dpp::message(all_in ? "❌ 籌碼不足，沒有籌碼不能 ALL！" : "❌ 無效下注！").set_flags(dpp::m_ephemeral))); return; }
             {
                 BetRoomCheck r = resolve_bet_room(uid, ev.command.channel_id, bet);
                 if (r != BetRoomCheck::OK) {

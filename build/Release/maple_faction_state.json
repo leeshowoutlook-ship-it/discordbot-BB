@@ -2,16 +2,16 @@
   "mushroom_baby": {
     "atk_pts": 15,
     "coin_pts": 4,
-    "exp": 1817,
+    "exp": 2820,
     "exp_pts": 15,
     "level": 36
   },
   "star_pixie": {
     "atk_pts": 15,
-    "coin_pts": 12,
-    "exp": 3295,
+    "coin_pts": 13,
+    "exp": 1243,
     "exp_pts": 15,
-    "level": 42
+    "level": 44
   },
   "stone_ball": {
     "atk_pts": 0,
@@ -23,7 +23,7 @@
   "three_eye_octopus": {
     "atk_pts": 15,
     "coin_pts": 10,
-    "exp": 221,
+    "exp": 2297,
     "exp_pts": 15,
     "level": 40
   },
