@@ -24,8 +24,8 @@
     "wins": 4
   },
   "1370580104350138414": {
-    "losses": 31,
-    "profit": -10446,
+    "losses": 33,
+    "profit": -16733,
     "sb_losses": 2,
     "sb_profit": -54320,
     "sb_wins": 6,
@@ -56,12 +56,12 @@
     "wins": 0
   },
   "1398267435622203505": {
-    "losses": 25,
-    "profit": 10588,
+    "losses": 26,
+    "profit": 15795,
     "sb_losses": 1,
     "sb_profit": -12485,
     "sb_wins": 4,
-    "wins": 68
+    "wins": 70
   },
   "1500454493043822602": {
     "losses": 2,
@@ -113,11 +113,11 @@
   },
   "439624259589898250": {
     "losses": 13,
-    "profit": 2101,
+    "profit": 2183,
     "sb_losses": 1,
     "sb_profit": -64600,
     "sb_wins": 1,
-    "wins": 15
+    "wins": 16
   },
   "457478323665240065": {
     "losses": 38,
@@ -184,12 +184,12 @@
     "wins": 3
   },
   "687270072385142807": {
-    "losses": 55,
-    "profit": -5314,
+    "losses": 56,
+    "profit": -4641,
     "sb_losses": 0,
     "sb_profit": 0,
     "sb_wins": 0,
-    "wins": 11
+    "wins": 12
   },
   "724983832788598805": {
     "losses": 0,

@@ -182,6 +182,10 @@ static dpp::message nn_play(dpp::snowflake uid, dpp::snowflake ch, std::string r
     row.add_component(dpp::component().set_type(dpp::cot_button).set_label("雙倍下注（" + std::to_string(dbl) + "）")
         .set_id("nn_again_" + sid + "_" + std::to_string(dbl)).set_style(dpp::cos_success)
         .set_disabled(chips_after < dbl));
+    int64_t tri = bet * 3;
+    row.add_component(dpp::component().set_type(dpp::cot_button).set_label("三倍下注（" + std::to_string(tri) + "）")
+        .set_id("nn_again_" + sid + "_" + std::to_string(tri)).set_style(dpp::cos_success)
+        .set_disabled(chips_after < tri));
     row.add_component(dpp::component().set_type(dpp::cot_button).set_label("ALL（" + std::to_string(std::max<int64_t>(0, chips_after)) + "）")
         .set_id("nn_again_" + sid + "_all").set_style(dpp::cos_danger)
         .set_disabled(chips_after <= 0));

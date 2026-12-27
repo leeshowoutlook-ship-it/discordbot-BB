@@ -195,12 +195,17 @@ static dpp::message make_bj_msg(const BJGame& g, const std::string& status = "")
             .set_label("💰 雙倍（" + std::to_string(g.bet * 2) + " 碼）")
             .set_id("bj_again_" + uid_s + "_" + std::to_string(g.bet * 2))
             .set_style(dpp::cos_danger);
+        dpp::component tri;
+        tri.set_type(dpp::cot_button)
+            .set_label("💰 三倍（" + std::to_string(g.bet * 3) + " 碼）")
+            .set_id("bj_again_" + uid_s + "_" + std::to_string(g.bet * 3))
+            .set_style(dpp::cos_danger);
         dpp::component allb;
         allb.set_type(dpp::cot_button)
             .set_label("🔥 ALL（全押）")
             .set_id("bj_again_" + uid_s + "_all")
             .set_style(dpp::cos_primary);
-        row.add_component(again); row.add_component(dbl); row.add_component(allb);
+        row.add_component(again); row.add_component(dbl); row.add_component(tri); row.add_component(allb);
         msg.add_component(row);
     }
     return msg;

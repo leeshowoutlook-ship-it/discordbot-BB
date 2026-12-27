@@ -1,19 +1,6 @@
 {
   "listings": [
     {
-      "created_at": 1797729658,
-      "currency": "chips",
-      "expires_at": 1798334458,
-      "id": 619,
-      "is_buy": false,
-      "item_id": 96857,
-      "item_key": "etc_book_invis",
-      "item_name": "無形標母書",
-      "price": 100000,
-      "qty": 1,
-      "uid": "592685139717390346"
-    },
-    {
       "created_at": 1797801128,
       "currency": "coins",
       "expires_at": 1798405928,
@@ -549,20 +536,7 @@
       "price": 200000,
       "qty": 5,
       "uid": "1036953796007448606"
-    },
-    {
-      "created_at": 1798252700,
-      "currency": "coins",
-      "expires_at": 1798857500,
-      "id": 690,
-      "is_buy": true,
-      "item_id": 96526,
-      "item_key": "sc_wpn_bow20",
-      "item_name": "弓 攻擊力卷軸 20%",
-      "price": 1200000,
-      "qty": 30,
-      "uid": "687270072385142807"
     }
   ],
-  "next_id": 692
+  "next_id": 693
 }
