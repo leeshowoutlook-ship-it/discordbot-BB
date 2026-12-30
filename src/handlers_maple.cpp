@@ -1297,6 +1297,15 @@ static void handle_maple_button_impl(const dpp::button_click_t& ev, const std::s
         return;
     }
 
+    if (cid.rfind("maple_raidbuff_", 0) == 0) {
+        std::string rest = cid.substr(15);
+        size_t sep = rest.find('_');
+        if (sep == std::string::npos) return;
+        std::string room_id = rest.substr(sep + 1);
+        ev.reply(dpp::ir_channel_message_with_source, cm(make_maple_raid_buff_detail_msg(room_id)));
+        return;
+    }
+
     if (cid.rfind("maple_raidstatus_", 0) == 0) {
         std::string rest = cid.substr(17);
         size_t sep = rest.find('_');

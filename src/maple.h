@@ -3685,6 +3685,7 @@ static const MapleRaidTeamBuffDef MAPLE_RAID_TEAM_BUFFS[] = {
     {"haste", "速度激發"}, {"curse_assassin", "詛咒術"}, {"curse_bandit", "詛咒術"},
     {"angel_blessing", "天使祝福"}, {"crusader_encourage", "激勵"}, {"bishop_prayer", "祈禱"},
     {"knight_magic_break", "魔防消除"},
+    {"xbow_ranger4_crit", "會心之眼"}, {"ranger4_crit", "會心之眼"}, {"xbow_ranger4_speed", "最終極速"}, // 兩個職業線各自一份同名同效果，取隊伍最高
 };
 // 某位隊員提供的團隊增益，以及每個增益帶來的額外隊伍 DPS（暫時把他這個技能歸零重算整隊，差值就是貢獻）。
 // 隊上有人點了一樣高的同一個增益時差值會是 0，這時改算「假設只有他有這個增益」的加成，並標記為重複。
@@ -6985,8 +6986,6 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                 std::string line = "-# " + (m.display_name.empty() ? "<@" + std::to_string((uint64_t)m.uid) + ">" : m.display_name)
                                  + "　⚔️ " + fmt_dps(maple_raid_member_dps_locked(mit->second, *room)) + " DPS"
                                  + (disabled ? "（🚫 目前無法輸出）" : "");
-                for (auto& bc : maple_raid_member_buff_contrib_locked(*room, m.uid))
-                    line += "　✨" + bc.name + " +" + fmt_dps(bc.extra) + (bc.dup ? "（重複）" : "");
                 content += line + "\n";
             }
             if (room->has_companion) {
@@ -6994,9 +6993,7 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                 const MapleCompanionBuffDef* lb = (lit != maple_data.end()) ? maple_companion_active(lit->second) : nullptr;
                 std::string buff_txt;
                 if (lb) {
-                    MapleRaidBuffContrib cb = maple_raid_companion_buff_contrib_locked(*room);
-                    buff_txt = "　✨" + lb->name + (cb.extra < 0 ? std::string("（突襲不生效）")
-                                                                 : " +" + fmt_dps(cb.extra) + (cb.dup ? "（重複）" : ""));
+                    buff_txt = "";
                 }
                 content += "-# 🤖 假人夥伴　⚔️ " + fmt_dps(maple_raid_companion_dps_locked(*room)) + " DPS" + buff_txt + "\n";
             }
@@ -7086,6 +7083,8 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
                     .set_style(dpp::cos_primary));
         }
         row.add_component(dpp::component().set_type(dpp::cot_button)
+            .set_label("✨ buff詳情").set_id("maple_raidbuff_" + uid_s + "_" + room_id).set_style(dpp::cos_secondary));
+        row.add_component(dpp::component().set_type(dpp::cot_button)
             .set_label("🔄 刷新").set_id("maple_raidstatus_" + uid_s + "_" + room_id).set_style(dpp::cos_secondary));
         if (!defeated && is_leader)
             row.add_component(dpp::component().set_type(dpp::cot_button)
@@ -7099,6 +7098,108 @@ static dpp::message make_maple_raid_status_msg(dpp::snowflake uid, const std::st
         .set_label("↩ 返回大廳").set_id("maple_home_" + uid_s).set_style(dpp::cos_secondary));
     msg.add_component_v2(row2);
     return msg;
+}
+
+// buff詳情：每位隊員的每個團隊增益技能，各替「每個受益者」多加了多少 DPS（暫時歸零該技能重算的差值）
+static dpp::message make_maple_raid_buff_detail_msg(const std::string& room_id) {
+    std::string txt = "## ✨ buff詳情\n";
+    auto fmt = [](double v) { char b[32]; snprintf(b, sizeof(b), "%.1f", v); return std::string(b); };
+    {
+        std::lock_guard<std::mutex> lk(data_mutex);
+        MapleRaidRoom* room = maple_find_raid_room(room_id);
+        if (!room) txt = "❌ 找不到這場討伐！";
+        else {
+            std::vector<std::string> names; // 受益者：每位隊員，最後是假人夥伴
+            for (auto& m : room->members)
+                names.push_back(m.display_name.empty() ? "<@" + std::to_string((uint64_t)m.uid) + ">" : m.display_name);
+            if (room->has_companion) names.push_back("🤖 假人夥伴");
+            auto dps_vec = [&]() {
+                std::vector<double> v;
+                for (auto& m : room->members) {
+                    auto it = maple_data.find(m.uid);
+                    v.push_back(it != maple_data.end() ? maple_raid_member_dps_locked(it->second, *room) : 0.0);
+                }
+                if (room->has_companion) v.push_back(maple_raid_companion_dps_locked(*room));
+                return v;
+            };
+            auto diff_line = [&](const std::vector<double>& a, const std::vector<double>& b) {
+                std::string out; bool has = false;
+                for (size_t k = 0; k < a.size() && k < names.size(); k++) {
+                    double d = a[k] - b[k];
+                    if (d < 0.05) continue;
+                    out += (has ? "、" : "") + names[k] + " +" + fmt(d);
+                    has = true;
+                }
+                return has ? out : std::string();
+            };
+            txt += "全隊 DPS：**" + fmt(maple_raid_team_total_dps_locked(*room)) + "**\n";
+            bool any = false;
+            for (auto& m : room->members) {
+                auto mit = maple_data.find(m.uid);
+                if (mit == maple_data.end()) continue;
+                std::string block;
+                for (auto& b : MAPLE_RAID_TEAM_BUFFS) {
+                    auto sit = mit->second.skill_levels.find(b.key);
+                    if (sit == mit->second.skill_levels.end() || sit->second <= 0) continue;
+                    int saved = sit->second;
+                    std::vector<double> full = dps_vec();
+                    sit->second = 0;
+                    std::vector<double> without = dps_vec();
+                    sit->second = saved;
+                    std::string line = diff_line(full, without);
+                    bool dup = false;
+                    if (line.empty()) { // 重複：把其他隊員同名增益暫時歸零，算「只有他有」的加成
+                        std::vector<std::pair<int*, int>> restore;
+                        for (auto& m2 : room->members) {
+                            if (m2.uid == m.uid) continue;
+                            auto m2it = maple_data.find(m2.uid);
+                            if (m2it == maple_data.end()) continue;
+                            for (auto& b2 : MAPLE_RAID_TEAM_BUFFS) {
+                                if (std::string(b2.name) != b.name) continue;
+                                auto s2 = m2it->second.skill_levels.find(b2.key);
+                                if (s2 != m2it->second.skill_levels.end() && s2->second > 0) {
+                                    restore.push_back({&s2->second, s2->second});
+                                    s2->second = 0;
+                                }
+                            }
+                        }
+                        std::vector<double> aw = dps_vec();
+                        sit->second = 0;
+                        std::vector<double> awo = dps_vec();
+                        sit->second = saved;
+                        for (auto& [ptr, v] : restore) *ptr = v;
+                        line = diff_line(aw, awo);
+                        dup = true;
+                    }
+                    if (line.empty()) line = "沒有加成";
+                    block += "・" + std::string(b.name) + "　" + line + (dup ? "　⚠️ 與隊友重複" : "") + "\n";
+                }
+                if (block.empty()) continue;
+                any = true;
+                txt += "\n**" + names[&m - &room->members[0]] + "**\n" + block;
+            }
+            if (room->has_companion) {
+                auto lit = maple_data.find(room->leader_uid);
+                const MapleCompanionBuffDef* lb = (lit != maple_data.end()) ? maple_companion_active(lit->second) : nullptr;
+                if (lb) {
+                    any = true;
+                    std::vector<double> full = dps_vec();
+                    g_raid_companion_buff_off = true;
+                    std::vector<double> without = dps_vec();
+                    g_raid_companion_buff_off = false;
+                    std::string line = diff_line(full, without);
+                    if (line.empty()) line = "突襲不生效或與隊友重複";
+                    txt += "\n**🤖 假人夥伴**\n・" + lb->name + "　" + line + "\n";
+                }
+            }
+            if (!any) txt += "\n目前隊伍裡沒有人有團隊增益技能。";
+            else txt += "\n-# 數字＝把該技能歸零後，那個人的 DPS 少掉的量；重複＝隊友有一樣高的同技能，改算「假設只有他有」的加成。";
+        }
+    }
+    if (txt.size() > 1900) txt = txt.substr(0, 1900) + "…";
+    dpp::message m(txt);
+    m.set_flags(dpp::m_ephemeral);
+    return m;
 }
 
 // 放棄討伐的確認視窗：只有隊長會看到「放棄討伐」按鈕，按下後跳這個視窗二次確認
