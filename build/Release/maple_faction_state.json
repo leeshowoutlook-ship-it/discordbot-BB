@@ -2,7 +2,7 @@
   "mushroom_baby": {
     "atk_pts": 15,
     "coin_pts": 7,
-    "exp": 592,
+    "exp": 2162,
     "exp_pts": 15,
     "level": 37
   },
@@ -22,10 +22,10 @@
   },
   "three_eye_octopus": {
     "atk_pts": 15,
-    "coin_pts": 11,
-    "exp": 410,
+    "coin_pts": 12,
+    "exp": 3558,
     "exp_pts": 15,
-    "level": 41
+    "level": 42
   },
   "water_spirit": {
     "atk_pts": 15,

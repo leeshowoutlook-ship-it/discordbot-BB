@@ -1,1 +1,102 @@
-[]
+[
+  {
+    "accum_dmg": 4308813.6,
+    "accum_secs": 1200,
+    "boss_key": "cygnus",
+    "channel_id": 1567504573571014727,
+    "checkin_pending": [
+      439624259589898250,
+      1408774946267729960
+    ],
+    "checkin_turn": 0,
+    "created_at": 1798722706,
+    "dmg_disabled_uids": [],
+    "dmg_disabled_until_secs": -1,
+    "dmg_mult_until_secs": -1,
+    "dmg_mult_x10": 15,
+    "dmg_winner_uid": 0,
+    "fullcheckin_pending": [],
+    "guess_active": false,
+    "guess_history": [
+      [
+        "1769",
+        "0A1B"
+      ],
+      [
+        "5208",
+        "3A0B"
+      ],
+      [
+        "5201",
+        "2A0B"
+      ],
+      [
+        "5278",
+        "2A1B"
+      ],
+      [
+        "5708",
+        "2A1B"
+      ],
+      [
+        "7208",
+        "4A0B"
+      ]
+    ],
+    "guess_note": "🎯 <@1344707940057092237> 第 6 次猜中（答案 `7208`）！接下來 8 分鐘傷害 ×1.5",
+    "guess_secret": "7208",
+    "guess_uid": 1344707940057092237,
+    "has_companion": false,
+    "id": "r67",
+    "leader_uid": 439624259589898250,
+    "members": [
+      {
+        "claim": true,
+        "display_name": "lion9487",
+        "uid": 439624259589898250
+      },
+      {
+        "claim": true,
+        "display_name": "俊麟（ChunLin）",
+        "uid": 1344707940057092237
+      },
+      {
+        "claim": true,
+        "display_name": "leaf1002_",
+        "uid": 741919638505652226
+      },
+      {
+        "claim": true,
+        "display_name": "chiao1106",
+        "uid": 1408774946267729960
+      },
+      {
+        "claim": true,
+        "display_name": "栗子（你媽沒有告訴你撞到人要說對不起）",
+        "uid": 411917312078249986
+      }
+    ],
+    "next_guess_secs": 1440,
+    "rd_active": false,
+    "rd_bullet_chamber": 0,
+    "rd_call_uid": 0,
+    "rd_chamber5_by_computer": false,
+    "rd_chamber5_shooter": 0,
+    "rd_cheat_used": false,
+    "rd_current_chamber": 1,
+    "rd_first_uid": 0,
+    "rd_is_retry": false,
+    "rd_log": [],
+    "rd_player_turn": true,
+    "rd_shots_this_turn": 0,
+    "rd_uid": 0,
+    "resume_at": 0,
+    "revive_used": true,
+    "roulette_note": "",
+    "shield_buff_active": false,
+    "shield_skips_used": 0,
+    "state": "fighting",
+    "team_dps_x100": 276206,
+    "trio_mode": false
+  }
+]

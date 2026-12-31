@@ -1,7 +1,871 @@
-[Sun Dec 27 11:46:07 2026] DEBUG: Cluster: 1000 of 1000 session starts remaining
-[Sun Dec 27 11:46:07 2026] INFO: Auto Shard: Bot requires 1 shard
-[Sun Dec 27 11:46:07 2026] DEBUG: Starting with 1 shards...
-[Sun Dec 27 11:46:07 2026] DEBUG: Connecting new session...
-[Sun Dec 27 11:46:08 2026] INFO: Shard id 0 (1/1) ready!
-[Sun Dec 27 11:46:08 2026] DEBUG: Resume URL for session 993ab0d62952b799562b73a105f8434d is wss://gateway-us-east1-d.discord.gg (host: gateway-us-east1-d.discord.gg)
+[Sun Dec 27 15:50:40 2026] DEBUG: Cluster: 999 of 1000 session starts remaining
+[Sun Dec 27 15:50:40 2026] INFO: Auto Shard: Bot requires 1 shard
+[Sun Dec 27 15:50:40 2026] DEBUG: Starting with 1 shards...
+[Sun Dec 27 15:50:41 2026] DEBUG: Connecting new session...
+[Sun Dec 27 15:50:41 2026] INFO: Shard id 0 (1/1) ready!
+[Sun Dec 27 15:50:41 2026] DEBUG: Resume URL for session cb98ca5a1b38e835f4d3a04eee8e3616 is wss://gateway-us-east1-d.discord.gg (host: gateway-us-east1-d.discord.gg)
 Bot 已上線：分類帽
+[Sun Dec 27 15:50:45 2026] DEBUG: Shards started.
+[Sun Dec 27 17:13:49 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 17:13:49 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Sun Dec 27 17:13:55 2026] INFO: Reconnecting shard 0
+[Sun Dec 27 17:13:55 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=2832
+[Sun Dec 27 17:13:56 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 18:42:23 2026] ERROR: HTTP(S) error on https connection to DELETE discord.com:443/api/v10/channels/1521890393002872952/messages/1586695654783057962: Malformed HTTP response
+[Sun Dec 27 18:42:29 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586695683736338482/aW50ZXJhY3Rpb246MTU4NjY5NTY4MzczNjMzODQ4Mjp5OHJaeGZTNHF0TTVOVnB5cDU3dTRuZWx6SzBFWms2NWlKd2RLYVdVN0dNRkpjMnphZm81MkowMERuU2RJaDdTUDNxekVnMjQ2U2VvdUhUS3MxdmRNdlBicEdEaXBGdFZLdElibmR2VDNiMmpkRDN5b1MyZm5zZjFWbm5LVWhFSA/callback: Malformed HTTP response
+[Sun Dec 27 18:42:30 2026] ERROR: HTTP(S) error on https connection to PATCH discord.com:443/api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjY5NTY4MzczNjMzODQ4Mjp5OHJaeGZTNHF0TTVOVnB5cDU3dTRuZWx6SzBFWms2NWlKd2RLYVdVN0dNRkpjMnphZm81MkowMERuU2RJaDdTUDNxekVnMjQ2U2VvdUhUS3MxdmRNdlBicEdEaXBGdFZLdElibmR2VDNiMmpkRDN5b1MyZm5zZjFWbm5LVWhFSA/messages/@original: Malformed HTTP response
+[Sun Dec 27 18:42:31 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1521890393002872952/messages: Malformed HTTP response
+[Sun Dec 27 18:42:46 2026] DEBUG: Receiving exception: Received invalid opcode on websocket for session cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 18:42:46 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Sun Dec 27 18:42:55 2026] INFO: Reconnecting shard 0
+[Sun Dec 27 18:43:00 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Sun Dec 27 18:43:03 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586695784261353565/aW50ZXJhY3Rpb246MTU4NjY5NTc4NDI2MTM1MzU2NTppT1g5TjhidkNoalJkSWg3Ykp5b1l6eTdITEh2dzNCQWJpU2t3MDR5Q2tLaEIzU0ZOU1VSaHZGVTdoNmE0clJDM0JuOVA4NjBVZFNOQ00xR2s2WVNCTFhZRFJ0QVgxU0dUZDhMYUJiTTF0Yzdkc0p0RURVY1N0RjRRblg1cXRaSw/callback: Malformed HTTP response
+[Sun Dec 27 18:43:05 2026] INFO: Reconnecting shard 0
+[Sun Dec 27 18:43:05 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=4750
+[Sun Dec 27 18:43:06 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 18:43:06 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 27 18:43:07 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 27 20:14:39 2026] ERROR: Error: 50035: Invalid Form Body - data.components[3].components[0].custom_id: Component custom id cannot be duplicated (COMPONENT_CUSTOM_ID_DUPLICATED)
+[Sun Dec 27 20:38:20 2026] ERROR: HTTP(S) error on https connection to DELETE discord.com:443/api/v10/channels/1521890393002872952/messages/1586724841673851061: Malformed HTTP response
+[Sun Dec 27 20:38:30 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1521890393002872952/messages: Malformed HTTP response
+[Sun Dec 27 20:38:41 2026] DEBUG: Receiving exception: Received invalid opcode on websocket for session cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 20:38:41 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Sun Dec 27 20:38:41 2026] ERROR: HTTP(S) error on https connection to DELETE discord.com:443/api/v10/channels/1521890393002872952/messages/1586724909344891072: Malformed HTTP response
+[Sun Dec 27 20:38:50 2026] INFO: Reconnecting shard 0
+[Sun Dec 27 20:38:50 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=12694
+[Sun Dec 27 20:38:51 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 21:03:11 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 21:03:16 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 27 21:03:16 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 27 21:03:17 2026] ERROR: Error: 10015: Unknown Webhook
+[Sun Dec 27 21:03:18 2026] ERROR: Error: 10015: Unknown Webhook
+[Sun Dec 27 21:03:26 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTIxOTMyNzEyNzc1NDpqRWM3YmhYcUJ0RXhZODhhd3doZ2V0VmpObGJReXlzMWUwZDBWdEw3YzVTVUk3emFZUXVCNmd0WllEMlpVQjEzck84MURuYTUxWDJBSXFsbGJva25YS2VqRUhYbXpXS2R0SUhXY2NBZGU3bTBXVmtqV0RBZ2daNGdmUk9lNWJMMw, reset after 0s!
+[Sun Dec 27 21:03:26 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:03:26 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTIzMzc1OTQ2NTUzMjpkS2xuQjllRjNtdkx5S2wzRXV2RjRpSEFXQWxFc3l3eVdidFo0NXNUcGJRcldKRkFGTXZyOUE2VFZNOTJ0VW41bkNZbXhwZnpMYzJsYXNXek9pa2RrWFZIWU9ha2NTdjJkNU82ZG5xQ1cyQ3d1SXNrZkh1STI2WXh5VW9Ic0h5eQ, reset after 0s!
+[Sun Dec 27 21:03:26 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:03:38 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586731162607427616 rate limit, next request in 4s
+[Sun Dec 27 21:03:41 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586731170047987715, reset after 4s!
+[Sun Dec 27 21:03:41 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586731170047987715 rate limit, next request in 4s
+[Sun Dec 27 21:03:41 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:03:41 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586731167862755349, reset after 4s!
+[Sun Dec 27 21:03:41 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586731167862755349 rate limit, next request in 4s
+[Sun Dec 27 21:03:41 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:03:41 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586731165807546480 rate limit, next request in 4s
+[Sun Dec 27 21:04:26 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ4MjYyNDU2NTMyOToyTldZT0Z4R0JVbUcxb1l5VE1uaWZmUkJFeGNjUjZ5bXRrMEpXNXE0Rk04WjE5R3o3aHNzQlhrWXRvQ0Zpek5MY3NTZkx5eVdCRHl1ZFdCbWR1ZmFwTlprSW45Z0liN3A3RnRFd3BrU1dLSFlCMlk1TXhMWnhOSGRyUFZLQ1lNVw, reset after 0s!
+[Sun Dec 27 21:04:26 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:26 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ4NTAzNjI4MTk5ODp5eDFXUkxBenFZU0FFbEYxMXVGRnZGRjBHanBBZFVmMHQ3dWZPSTdwaEYwNkpQNUxwdkllYXlBZzZadXAwTG1qTlQ3YWdsV2ZUbW5oc2N2QzFhdTZsN285ZmVNWFJHbkQ1ZGRPNHRLZmJGY3RTOEF4b0taWXdTYWpkSGR3WTBZdQ, reset after 0s!
+[Sun Dec 27 21:04:26 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:27 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ4Nzg1MDUyODk2OTo0Qmt5dVZ1V2tZU1llYXlGNHlBS0YxQk1xWWVnWW5uN0djQWtobnA1T2IwcmFVWDU3bk5mbXdFbGZyV2cyS3dhZlZNVnJ4OUFnVmRNNzVTTnJnY0lqWk5IWFBLaDRwajU2QmZpTUp2S0QzRUR5N2hVRHBBcDcwa0FXdXVHME1Haw, reset after 0s!
+[Sun Dec 27 21:04:27 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:27 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ4ODQzNzYwMDQxNzpReWhCcXBTbXZRcHFBVU1sYURVSnRWTlIzWWRMSm9XdkcwMDU0RUNNczF0TTJMSjBlMDBJd25iTWNGd1VNYXJGNjlkODAwQnpzZG96NGF2bnZwU1dKQUpIWEFUYW93ZnNsVllub1VHbHRyUDhJNTUwYWNITFdQdjA0UFBMdnpzTA, reset after 0s!
+[Sun Dec 27 21:04:27 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:28 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ5MzA4OTA4MzU2MjpHR1NyNTYxZ2xXZkRxT1QwZnE4UXpTanFLV0NyVkJnU1phbVFPVmtPM05leXQ4SVJyeTBicTFYcEdUMk10N242M1h2VjNDbFhRUXF1TUF1ZGN5UVc4T2pYM2JXSmV2a3NLMVBXS0VKZmtDZ0habkt6VHZLdkR5OXUyanZ2MGEyUw, reset after 0s!
+[Sun Dec 27 21:04:28 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:28 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ5Mjk4NDM2MTAwMTpDb2ZWaVd0Z1lzaVZMMzVuZWJOSUdyTjJ5cTRkYkVSR1htNWFpQmlGNnc4SndFZENJSFFGNTFDM3hvczNRVDZEUXFFbVZZNUxJQXh5TVl1TkdPMm14dVY2aXNTc3lTTU5Oa09FT3dHc1RQNVNNNE5oeFdpYm90MDl1TnR3bFFzSg, reset after 0s!
+[Sun Dec 27 21:04:28 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:29 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ5NTI4Mjk3MDY3NDpjWkR4VVk5TnM5UzU2NHUzaGRnWjVMYjI3S1hTN0VraGlLRGs1dmxNNHc4RVQzZEZSdWs0ZGVjYVNsNkY0STE2ZW1VWjM4bkZMd21nMHlrSnF1NTVRYnRCUGhwNXpHSzNrbGNsTlZzU3dhZFNIY1BQSkgwaE9xVEY3emtXMGQycw, reset after 0s!
+[Sun Dec 27 21:04:29 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:29 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTQ5NTAwMTgxNzIyODpLRHplanRUQTBrUlVoMVNzaUdBcVM5dDFXbXBkZUJTTm4wVkRQYUNBNUcyWUJYTUlvbzA5NTRydDRGb0VNWlFXRHQ3cXNteG5QZVlESkdFSjdla0w4UWNhRWpqU3RvSjJRUUl3aEx1ZUhkOWJBMmtHMXI3RzgyZVpWd0dUekpRSw, reset after 0s!
+[Sun Dec 27 21:04:29 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:31 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUwMzQ3ODM4MjY0Mjp4SExMZUc4a3VnNEFnVmdMUVZEak41TnRhZlB2SUozWHJDRHl5bm5nTDkxZzdWSXVocE9JQm4zWTN5R2hsVFllT3B3T2tsa05ab1NweDQwQ3lvTVZ5SmJvUXlvSjllOXpuOXRlSk1yY1BzY0Y5NUcydUhtU2EyQ1pKMGZ1SEpjRQ, reset after 0s!
+[Sun Dec 27 21:04:31 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:31 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUwNDM2MzUwMzgzMDpLMjJoWG9XbVhpZktONzcwRXg4ZDFqSzgzbnJ5NHlWc1p2RUlDdTQ2RzdRRzhncmZlNHJHS0ptQ2EwaXZxVHgwSmdSanhFczBPTWRWeXJ4azZOY1g4WGZBSEhyV2xWeXZ4eGtIbGpEVlhROGNjbWVRYkszQm5rZWI3ampYMTB4Qg, reset after 0s!
+[Sun Dec 27 21:04:31 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:32 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUwODU3ODY0ODE0NDpnN3FCQnVmSGp3NGJhSGpQU3BxRHM4Y2RCSEI1Mm1kbnA4Yllzclp1UHJCSFU4ZFVmN0VlNHE2YnlTMGZCRmg2UHZkZ3pFbE5kdmVWQ1RXM2NlajdPcVR2dHBsazdrVHBoaHI1TGNLMHhWSk5GUVA3aXQ4NElOSzgweUF1RUpuYw, reset after 0s!
+[Sun Dec 27 21:04:32 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:32 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUxMDUyNTA3NTQ2Nzo1MktzTjMyQjYzcW9udWQzdHdQeWR1RUtXeDNEREdSRnJvWTZMdzR2aVdzZnQ3MWJSb2tlYlpveURHUURKZ3NlRUNHUFBVdFFWRkNVNjZVanNYdTVHd1U0bndDQU9jOEdodWx3aklHbWw3SXJCNU11YXhhRmJFekNjUVN1Z1VHUw, reset after 0s!
+[Sun Dec 27 21:04:32 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:33 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUxMjUyNTYyMzI5NjpTbE01SjdCVkNvdXpmeEVrVmtOdWFLMGNtTlFqSWtIUUxSanMwZFFpOHRPZ1dOT1c0bzZmaWRSdWhGeHp4c1NRNTZ3SkQxYVExdkhoNkNvNUhkMzBLT2FNZEJvNTVRcEhxdmFHakZuWDNTbnh0NzJoQ29yZzlzckhlZnREclM0VA, reset after 0s!
+[Sun Dec 27 21:04:33 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUxOTg0ODg3ODA5MDp3bXBEejJaOEFiZG5xU3czc1MydkhUYkxwdG9aSDlzYVJ4QTFmdTlyemIyWHZGb3IzSUZhalRvelhXTU5HZVZmUE1odVY3c1padHdTNEdsTG0xS3ZVVnZtenlHMlVmM3MzdkxjbEhlaktkUlVpeDFaUEMxeVpXbDBIRzBjUFF4cQ, reset after 0s!
+[Sun Dec 27 21:04:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUxOTA0MzU3MTc3MzpvMk9RWUEyOURydnVRN2Z3MHhxRUxMM2ZjM285dzJhQzd4OEMwNVZOQlA3cUQzUGFFSVo4QUdWckxmZTVpVVpzWlNsNnN1MDRMMHdQQWNQUWlVRHZ5dHk5QzRxWlBZNDlhZVF2Ull3Tktnb3BDZ3FlVUVvMk5IVTMwTEo5TGlRaQ, reset after 0s!
+[Sun Dec 27 21:04:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTUyMTM2MzAyMTg1NDpRbzlwMFZ3WVZxTGtaaG4ycThsODByVmhtWW1HeGNaUEpxZ25peFJoYXVjR3hPTnN3Y3Y2TEpjdmhzbEZ4T0dRTlJSZUdsNXpvdVJlbnF3bVlWWFVwUGNtaWxXNFloT2N0S0lxb0JOQXJtV3lSb09rY2JJc0dNSXpGU2ZkN3BBcg, reset after 0s!
+[Sun Dec 27 21:04:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:42 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTU1MDQxNjk2OTc3OTpybjdNeXlGWmlBd2NkY0t3MDJ5ejhxSTRwYUFUR2N2RnpUdFFUVUFFRElTdEFHUk9qWDNRVUNYYXZ6bHIzTTI4R0c5bXhQWXdWekdzMXpibkszY0ZVWGs1dUJsRk8ydXd3M3lhNEU3eXlnd3NlYzNSMTNyVVE2Sm81dlhMdVZzag, reset after 0s!
+[Sun Dec 27 21:04:42 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:45 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTU2MzEzMzk2NDQzOTpCVHlZSDM4c1lBTjBIY3FWZ0xrWllKQ1JnRnNjazk3allsQ2pXUzFFNG1ObnBPYUUwb2xZSVRRRTFUZnNFbGhHNjlxVTFsbDU4RE5peGoxUnJHaTJ3YnZLQzdIV2d6VzM5bG5XQXRUUndQVXN4NjZ4TEN4eXQ1eUU0RWUxcFNpeg, reset after 0s!
+[Sun Dec 27 21:04:45 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:04:45 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NjczMTU2MjIyODI2MDk0NTp6b2p6NmZpZGk0dXBnVjN6THNhYUk2QnJTTFlDdjc0N1dJT1hDWEZKRmpzbUtSdzhHZEdMTGlrczc4U1lvdExOeGM2VDk1Tk4zbGI0dTZhQ2UxM2lmTFlkSE5iZlo1akF3WVRTMHVwVWRRelcwMFFvckFLdkNUUDE0T2ZOMkxUWQ, reset after 0s!
+[Sun Dec 27 21:04:45 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:17 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Sun Dec 27 21:44:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586741520395018283, reset after 4s!
+[Sun Dec 27 21:44:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586741520395018283 rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:44:22 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Sun Dec 27 21:44:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Sun Dec 27 21:44:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586741515957571696, reset after 4s!
+[Sun Dec 27 21:44:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586741515957571696 rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:44:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586741533074391091, reset after 4s!
+[Sun Dec 27 21:44:22 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586741533074391091 rate limit, next request in 4s
+[Sun Dec 27 21:44:22 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:44:29 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU2MjQyNjI2OTg1OTpLZGFrN0trb2dPU2c4UEZiSURNajcwWW1hb05tM1RtZG52WnJ2YWh3NXI2OVRsbXFFeGFnakVqWlJ4NGZ2clMwbnl4QmlGdzFWZVk1OHQ4Qm1YY0hYazEwa0hXRDN5Y1I4dGRxbjA3MkM2YUVxcXd1QnlSdFRrcU9Sd3luZkJFaw, reset after 0s!
+[Sun Dec 27 21:44:29 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:29 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU2NDgyOTMzOTg3MDpkUmcxVFpGandDOEhUZDk5MEIzdFEzcEFTcW5YeHFETmxEOHdHaDlHckxya1lVYUM2SUd3WFV2OUVKVlFmNUtQNjFOWVlwcDZhanI3T1prWHlGNHFGV3hGREtQQXlUVzNYNTM1dmpyNjV4czRiT2x3S0JLa0UzWjdPajd0NHJSMw, reset after 0s!
+[Sun Dec 27 21:44:29 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:30 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU2NTcwMTg4NjA3NTpzSHpqWmpUcVVYbWlwY2U1cEZxUFF5U1hzNzlUNUx5amV6eWFhandwRHIzclpxQ1p0QnNKVmVLTVhqbmtYbzNMaUJ4Q1FOYlI1a1FTaUtsaGd5cEM4VTgyZ1ptVzRYdGdVZVFhYjBDbUlzMjFwckV3SHlLUkhmakU1Umo1QlFIRQ, reset after 0s!
+[Sun Dec 27 21:44:30 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:30 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU2NzI3OTA3NTQyMDpBeUVReGk4eXZSWWZadnJrZHAxblBuRnlSdTNuRHZKSjBrcTdEQm1aVXAxMUhHa2ZBbkQ5b0dBaG5YcEhIZVhZc2hSQzJRazlxM095Z0lvU0dUQjlhQzdXVVp4TUM5cXB4MWVlQlhlMUFlSEs2Nmt3Wks5T0tQOUJBSUlybnpHdQ, reset after 0s!
+[Sun Dec 27 21:44:30 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:31 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU2OTcyNDIyMzU2ODpINWd5MHZJVkJBRGc1aVpKUm9nakxOQmpFMEN6UTFKNTBZOUNJQU9HNFBRcDF0eHRHWExJenZWN3Q5UUpLM0Vxdmw4VEtTVjJ3R2hacUFycTVMUW5HMVFwQ3QxYTVjZkt4ZW5Oc2I1eUFNTWE2RjlqaXlIUUx0MmhvM2dxMUZ5OA, reset after 0s!
+[Sun Dec 27 21:44:31 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:31 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU2MTU3MDM2NTQ1MDp0N3lKVzlDRG5ySTZ6UnR3Wkx3NjdMZ3ZKZzFJOHhTbU01NklMU1R4SDdBSXUwZ1F2Snh6ZGRrblJibWd2VHFHMmY5Yzg1ZWxKUjBPdUlPNnpEdHpJa0lORDBCM0V1OEZraVJhNzVPa1FZNlo4VGhFNTczVENrRVpKU3J5alFqOQ, reset after 0s!
+[Sun Dec 27 21:44:31 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:31 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU3MDcxODI3Nzc2NDpDSFZRcE8xZWxGZkViQWVkZTZhUFJ2emJtSElNckZCN0UxbzlUUmlvRWFPTVc1TWdXQ1RPY1B0TnRCRFFJMmdHeVN4OWxsVTJBOVZYT25xclhCSXkzTmtKR2NvbWlpSzc2TUZ4YVdRVGxRbmM0ZGJWcWxUUDFzaW5HT00wVllCNw, reset after 0s!
+[Sun Dec 27 21:44:31 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:31 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU3MzIxNDAxMTQ2NDpVY1FlckFOdUw2NVhzRVZWdWh0aUM1SW5heE5mRUQzTktWVHBPSzFxcG15WWdSNXZPU1lJOXlSV0hFamh6WllFcFF6a1cxNlQ1dG5lMlZxTUFpRWF6OWZ2RW0yc0xtcDhoQW92UmVYc1FMN3hDYmY0eTZpMVJNeHE3a094NGlhVQ, reset after 0s!
+[Sun Dec 27 21:44:31 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:32 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU3MTMxMzk5NTkxNzpwdUJ0MjBMVHNPaVlTM2hpaG9hUVZRNGpvdXFTRUt0eW1WOHdzSm5DanpTZVRxM0FibUFjQW1SRzhRbmNqUjhRaHRuVnRPS2xVRTRiN2VRNEc2SUFSVG52M3FQaW9oMURJODdiNnRZaW40dmVHQ2RhdXlRMWtTWFNwNDRJY3lHMA, reset after 0s!
+[Sun Dec 27 21:44:32 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:32 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU3NTQzNjczMDM5NDp5NzhwVURqSFZabDY2bkNKYU9PSDdlUzNKZHlkWFl2VzdNSW9IWnFVdHN4dFFyaW5uaThoQUpMWEhnRDB1ekV3RUc2bE5SVVpjdFBMTkZ4ZWRkSVFKMU54SzhDY3doTkttdk5CSE94empQYkNneEJpS296WnljYmh5M01SOEpDSA, reset after 0s!
+[Sun Dec 27 21:44:32 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:32 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU3NjMyNjA1MzkxOTpsazhZemlPd2pwbU9lSUJienlleHN3U0tiUkhTemY1eTRRUTFyTWpQeTlZR1N1NlpRYWdTNmQ1UmpaUTRvVDc1eEFaV09jaHVhQlhndnV3QlZKblR5a0UwaUhVc1VYY0psS1R3OU0yYmhkRW0weWIxa05xdks4Y01pdVcxZk1WYQ, reset after 0s!
+[Sun Dec 27 21:44:32 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:33 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU3Njc2MjEzMDQ0MjpHWUtmOW5kZDlKT0FwT0FCM3BVZ0s1eldGMkFvd251R1dDdzJtNDhTTEs4Z2pjZnhuZERYQnlHMWxyYmJsNEpLNVZmSkJqM1FETklJZnp1bjFBc2FKOUpDekE1czhXaHp5Q3dFaUc0bW9nUFBHWHdKd09tTXFrZmhoVG1DdDRzZQ, reset after 0s!
+[Sun Dec 27 21:44:33 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:33 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU4MDM3MzY5NjUzMzpyRGM1U1A0V2ZzeW5oN01JQjNtTzM1ZDdkYlNvazNDU2RUb3g5dVR2SnZtbEs2cHA0S3dDbjl4RUV6V0ZZMVZITEhWajNKdU9WcGxhRVVtakpESU92d0p0ZXJDSzBlYTF6TnM1N21HOE51Mk0yTWZZdFJLNTJ4RzJaVlBqOTJBZg, reset after 0s!
+[Sun Dec 27 21:44:33 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:34 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU4MjU0NjA3OTgzNTp2dGRGZWNkQkdSTHhPSVJzZzJFUk9IQnd3WkU5MjdMRFc1Q1E3Z3pqeXdhSGh2Slhaa1ZGaGpzWFdtRGw1Y2tMWWJvbFNXVnRQTWF3MDAxZWMxNldYSUE3QVEwQUN2emQxOWlJeWV5aUdTTko1U3VOOWdETGNQQXZFT29VMzNQYQ, reset after 0s!
+[Sun Dec 27 21:44:34 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:34 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU4NDg3NDE4MDcxODpPSEVjUHloTkhMTkVKdUJDSGwzU2ZaalpHbmxMa3l6WDBsZ0xCZXFqelhZdGVvdUZtY1ZsWFlEZGU3OEU4TWYwaUVSWGEydGNCV092dWtBbEFTWmw0bmVPQ0Uwa29iNk1KNE5zbDFYQkk3UW5GdUxNNTJvbVFrcEZTQTB2TzZyVg, reset after 0s!
+[Sun Dec 27 21:44:34 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:34 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU4MzkxNzg4MzUwMjpvRERadm1iWEo2Ym1WUDFFWWtnNWs5ZUE5UGJwcTcwV2o1c3pBWEQ3WU1tRUFLNnF3T1RId1FLbFdwR1hFWkxzSjdEREg2Y0I1Z0F4akQwcVA5VFJocWFJQ2JQZjhmamRyTEZZdE5VNWd3YXlEb2plZHZna2pPcTF1aGpPNHI5Tw, reset after 0s!
+[Sun Dec 27 21:44:34 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:34 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU4NDI0NDc3Njk2MDpmT0xMNTN0TUw0SXVoUmNhZWFiZ25leW40MEZyYVVzb2JXeldHZDFnWXM1VmgxMXBpQmxoV2JyMUc2UXlsY1FjRlpaRzYzMHFEb3lPYU9Nd3JUV3ZYQUtRamhBQWtSNWpBRFI4WENUWU9rMmk5TTVZV3BnMHIzNmp5TURSVkQzNg, reset after 0s!
+[Sun Dec 27 21:44:34 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:34 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU4MzA1MzcyMTcwMjpHQkR6cWZLUUNJOGUxVm1UTzVYc2ZCN215d1Y0a1p4QjNpUjNGQUpXTmlVZjhOT0YzTnhYOHBZSDBsVUNWQ0hXUVJLYmUyVFZWUnBReDdnMGNrNGR0ZHVEU3FoSFk3OW5TQTdBWUdRRTBrUVZLQjZxNm1KYTNueEhLTFRNTThmbQ, reset after 0s!
+[Sun Dec 27 21:44:34 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:34 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU4NTIxODExMzU2NzpKV0JuNFF1cDVQOG80MGIxY3VzT2dLTUJxbkNKSGl4Yk43RWlIZ01SM0trd3pBMUU0NUxWRzNsb3BGOFp5Mnk0T2h6OUJqcFYxMDdaMkZvUE1IMTdZVzFVTjVRNHE4Vm14NFI4Y1FzOW5hMXpHZTlYTGM0MXlwS3E3WE0zQVhVVQ, reset after 0s!
+[Sun Dec 27 21:44:34 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:36 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU5MTQ4NDEzNzY4NzptUmJBRGpaT3AwZ0NoNm9yQ20xV1pINnpCc0NRZmJ2Qm5IZXJKMDJ6S25VVmFlZ3RybXcxQ1NjMjN5RG83d0QyOU9kbDRiNEdFMzdEc003NkRoRUhEa1Brb0xRVXlmQ2gyMlVONVdFdFBOT0c3ZFg0YVNMazdQUktSN1BBeXFLOQ, reset after 0s!
+[Sun Dec 27 21:44:36 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:36 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU5MDIzODQyOTM1Nzo5TkUzcUtOYTlYOGtJU3dCU20zVTZ6dHZWcWpEeFBUM1RoT3YwM0xJQlR5Yk1sUXg3RWJydkpNcjNCMHVKQ013VmV0NGt2bWVCMWFHTWFkdDEzTHBuUUtpejVMWWN5cDlzdWJLaTJkOUY3NUdqZjRJTTlrUWN6dG5HZ2F1dDlGNA, reset after 0s!
+[Sun Dec 27 21:44:36 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU5Mzc1NzQ1MDM3MTpoTnJLVUIxRU9ESVFWQVRkSGZHbU12UThkdFRoS3UzVFhBVWN0bjNuT2ZZcFM1cDF2Y1A3R1liZWgxT0QwWm03MURRckNUT3VUYkc4VVR5aGd2Wjg1WUpScGU3UlloSTl4dFRtR000T3pQTWdUNmhuV3d5QWM1Tm9ZS1Z5RHM3Rw, reset after 0s!
+[Sun Dec 27 21:44:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU5NTgwNDQwMTg2NTo2Rmo4NTA5S2lPMVpwUkYwTXJ3bDQ2NHpDNDdyTlJOdnJNZlcwVmdnZHp6T0RCRk5nelNUMEJoTlJscmNyMDRwRDQ4YmpEVWtaSW55Slp6akFJeklvMlRWemZmbVQwZUJMYUpPdE5tVFBraXVrbHNhcUJXa2FpOW4xSFR4OElwaw, reset after 0s!
+[Sun Dec 27 21:44:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU5NjUzNDM0NTgxODpBV3hMcGx0Vkp1azdNWGlsZExPd2MyUU11bzNUUVhiZk5UUEJQQlVoUzBVUE4zUzhzcUVBV3pEWFFQN2ZVdXBzQmVRMHNoVzdOQlJJWFcyRlhTZWJOSEs2dzdSTGo3WXVZVEVXTUZuWVBDWEJsQjI4dEdUTlc3TEMybFlkNGtJRw, reset after 0s!
+[Sun Dec 27 21:44:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU5NjgxNTIzNzI0MTp6S2VJWnhOYVNPeUVvcDJDMHpFZFo1ZlpmZFhKcE56YndRUWQ2T1REa0l4WmJ3Y1FieTR0SFBPc2h1Z2NIblk0THB4Q294VGFaTk95aExLSnVvaHRWNG5INVA1MWtTQzc5d0llWnlqUEZLMG9yNHhpSnVJSG9WRGJ1dGtvNU1KMA, reset after 0s!
+[Sun Dec 27 21:44:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:38 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTU5ODI3NDg1NTA4NjozaWptck80elZDQTl1NGZvT01ScjNsUGpKVXc5NUVMaFlLSTd0a1JqaDEwbWQzQ1lQZkZRcVoxNjdMQW9BaXloYmNqS21FZGZvc251S0VERG12VjA3TGFrYlZBeE13VExvQmZTVE5UTEdVU3JUdTlvUDZsWVZIZUtQNkl2U2VadQ, reset after 0s!
+[Sun Dec 27 21:44:38 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:38 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYwMDA2NTgxODc5Njo2TWY2cXpyOEV6bmVQOElxZnY2Ymdsd21Gc2Jhbldka3AzeVMzT1I5cWMyQmxTbEk5dzBaYUxUZmlpUW1lV3Q3cE9XMGJmSno5NkZGTTBCVUJBQVd5N2xhY09MbXg0dlppRk5vcnVSME9wUVhDeTdmZ0hZa0dkcWl6ZlpCVElQUA, reset after 0s!
+[Sun Dec 27 21:44:38 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:38 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYwMDc0MTIzNjc4NjpkeDRyM2NQTXhDUXpFd2dKWUcxU21ySTFMelBWN1F5a3pVb3BEcG1MZEY3Q013SURPMk9BbjJvTWtHbFR5cFJZZkQwVlFTZWp4YXlwdW1tNGpEUUVJS3VCeXU4emN6UmxOcTlSdkRPMWFaakFaekh2WUY4RlpBZG91eHI1V0VhQw, reset after 0s!
+[Sun Dec 27 21:44:38 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:39 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYwMzYxODM5NDMwNzp2cjhZMTJvZkRCRHhPRFVwalR1SU44M3FZaUhKVnV5R0plM2V1bDYxSVVFVG54STAyZ0lkZFZvQlNPWFRjYkxWTlgzSENRNjVpOWh6S0YwRDFwMnlTN2VqbVFsQXJsWlNnaUJ5dWNqUlUyZGg2VXFNb3M1TERkSHg5Mno0eDl2OQ, reset after 0s!
+[Sun Dec 27 21:44:39 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:40 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYwODYzOTExMTM1Mjp4UG1zb2FFQlJjREdjZ3N6aFd1alhzVWhaSGo1cHFqZ0NkMU93ZGdRNlZvTVVRMzF6V3M1eFFiQUVyeWpsR2x2N3BjVmxmRnFqWWNRc0VNeWZ6SDNBQUZxaUJVUzdETWZ0bHJZRDJMOVEzdkYxSXdKVGkzVVJReUQ3V0JqR25FVA, reset after 0s!
+[Sun Dec 27 21:44:40 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:41 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYxMzExODYyMzgxNDpna0NMaHZlUGs5YmlaV1JiM2xTNjBuRmN1TWFDUkRrSUQ5VVZxWUlmT2JSZ0s3SU42cVhETDFhbkVSNkw0YW9MWkhHTkdYNTFSNnNySk56SjY5TE5DZUJsRGJSMU5ET3IxSlFOeGNqZUV3VFE2Sk9zeU1ad3Nlc0tVRXh5YWM2aw, reset after 0s!
+[Sun Dec 27 21:44:41 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:42 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYyMDAzNDg5NjExMzpLVDU4UTZpRVZjWlg4dUtzZnZxNTNNTXBvcHZvNVcwODdHTlU5NDdid0loZDRvajV0RGQzZll4Tk1CVVBMbm9WZkVqRWdXRjNaTXZjekdRUFV6V3lzc3Z6WUZMWjBJWXNMQ25hRHAwWGZNMkM5eGFrY1QxYkh4S2htM1hYaGdzTA, reset after 0s!
+[Sun Dec 27 21:44:42 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:42 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYxOTI3OTkyNTM0ODptQm1abzRIakdIZjk0Zkl6Z1pNNTdrQVV3YTkzaUNpd3I4WW1aSzA1UmM1RWZETTB1T1FDbGh6NVFjUFFBU2FxNVhCVVllMVVOSDJvTGdWSE1BUUJlWlJmZkFqVlZRYjNkQU5lM2V2UHhZdGlXaXNGeTN2Z2REV2hYenFtWFFlUA, reset after 0s!
+[Sun Dec 27 21:44:42 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:43 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYxOTg3NTY1MTYxNDpvNmNTWHUzSmhpck1BemhvNzdEaVhnY25kazdjdG82M2RvaDdrRjdnN251TlZWRGJHY3M5UUtHV1VKazk3M01TNmNiZlYweVhsU2RUZ21xeW9NbWFRT1Y5S2JpeTA4eXliZlhLSG90S0VVSkRDTnFDV01BZjNGbG1GSFlGdHN5WA, reset after 0s!
+[Sun Dec 27 21:44:43 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:44 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYyNDEzMjg3MDMwNDp0N2NmME5QOTJaelRYdXExa25nMHgyVGpmQUJpUDdyOFJXSjFkaU5ra1NUeTRUTktxVkQ3cVI4TDA0N1NJVE1WRWhscW5ySk5UZnY4NjE5RXVjSmV4WUdkQnNtbllyamdndGV2UkU5bTFsT2hJM0VEUzBSWXNYYU5PZXhzV1hlbQ, reset after 0s!
+[Sun Dec 27 21:44:44 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:44 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586741496126771332 rate limit, next request in 4s
+[Sun Dec 27 21:44:44 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYyNjQ2MDU2OTg0MzpCWklRdDJIZXo2Z1RwbjgweFV3WWZRbDFWdlF5VXdEMEp3YjVPNFc4eXdQakw1VFZvbnpZUmV4T3FFMlZEQ3RUeDlYYWVXcUlVQXM1aDZFd2NFeUV1T0Z4ZTZ4djEyT0x1RzhUV3VGMkFIV1dxUTRtUExwNXl6ZXBnMnRvSjM2bg, reset after 0s!
+[Sun Dec 27 21:44:44 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:45 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYzMDE0MzE3MjY3OTpnOTlQenRNT0d4RjRONXh4bHByYTlQSzNLa1hCeUx3RXhrQmFPdzJMNVhleHdkUm5OejR3aDg5S3VTSWpyQlFBdEhNdnhFZXVOdlVTNWVDRzlSRWZEcTN5ZlFjbFlVUlhRMVdLQUQ2dEpBRlNXZEkzTUpGQjlJU2d1WWVjcEdpcg, reset after 0s!
+[Sun Dec 27 21:44:45 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:45 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYyOTY5NDM3ODE3NTpOSE1wa2lEb1pxTEExYU02ekFZVDN5NEE0SzJVbUhTa2VSUkwyUWdLRE9xanNGY3FtYTdxVm1OaEcwdFk3YjZQcFZRZmNEdEJPeVluc0tZWkw3Nlo5UXBOVll3Q21tTlQ1OTVIRjBWM0dMcVdkNW9YWWx1WUtGSGZrMDkzWjJwOQ, reset after 0s!
+[Sun Dec 27 21:44:45 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:46 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYzMzE2MzA2NzQxMjpBNUIwUDNJeWdQYzZkZjdWc0k1Yk03QzFqYk02ZEZyMVJZSGZqU3gxakJxSEdvSENjbzQwRklQekU3NHc3SzVJSVZTSHR4UW1rdjFOUXNaZUp5SHdsMXJuczFpM2xaRm9VVmh4eXVsbDdNOFc4MGk0QlFNZ29mc2VwWFVjb2ZLSA, reset after 0s!
+[Sun Dec 27 21:44:46 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:46 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYzNDUwMTE4NTY4OTp1WWtqZVNnQTNJVndxTFhXQUdNVUpnWDNIZlVSc01KZFh3MndtZVNmOXpOTUhlUnR4emRaeTN2dDhQNU5HZHhSeGd3emlDNGFZQTcyejlxajFzcElsSGxyRmI1THVQbnpVZTFBUDllczNnOUtCcWpBN0IxenFBd0Nja1ZMSm9lTg, reset after 0s!
+[Sun Dec 27 21:44:46 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:47 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYzNjgwNzc5NDgwOTp4TXdDeUZYMm9QZVBYd1JLbXRYOG1kaFN0bGZ5M2d6QWVRYnpaWGdGSmJidmRMWHNXdnVSZFk2T1NUb2ttU1lXM0M0dW1TOE5zbG9HZEZkaG44bmNBS1Jia0k0QW5HdGJvQm85RlppaHBzb1FRUnl5RnVxWG5lVm1hazJONXpwVg, reset after 0s!
+[Sun Dec 27 21:44:47 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:47 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTYzNzg5NDM3MzUwODpEQVRHTnZDTGQ5UXJscmg5WlZpS3owR0ptdzlJWFNKUDlKY3JtUDFLd0Y2SUE0NWo5cndQOHF1UVlrQnNXeXFpdDRwRGVPamQzc3oxRWw2dnBqMmtQcTQ1NXVHMkxMdzdPNXdxeDI4V2Zla2JJaVA4dkNkTlRxSUt4UkF0aGQ2eg, reset after 0s!
+[Sun Dec 27 21:44:47 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:50 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTY1MDUzMTY4ODUwMDpKQmRsMHV4RVg2RjJkSkFmcWthNDljQTliWWNuM2p4RTVYZUFCTzRmeFVaa0Fhc1FRR3VDTDdBRGxISnZVN2plUXdJNlJzeHNDZzdOV0g5MHFmb25lMEhQWW10cmxheU8zOUM0c0ZvRHhpTlg4UndmU29GTDFUNkhJb0JtQ2ttVg, reset after 0s!
+[Sun Dec 27 21:44:50 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:50 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586741535767003250, reset after 4s!
+[Sun Dec 27 21:44:50 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586741535767003250 rate limit, next request in 4s
+[Sun Dec 27 21:44:50 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:44:50 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586741536098615467, reset after 4s!
+[Sun Dec 27 21:44:50 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586741536098615467 rate limit, next request in 4s
+[Sun Dec 27 21:44:50 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:44:50 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586741536228646993 rate limit, next request in 4s
+[Sun Dec 27 21:44:54 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTY2ODIxOTE5OTYwODpsbVZMT0JkUVF0emNuUTVSeXE2aWdFQmJsODJ4MUFhQ1hoTEwxMHJtb0JsMHFBaE9xSjdIVDFFNzdXSHVsZzZkcGVreGFZaWU5SEFUdTBYVU9tREVweHFwWTFlMVFEZDJuaU9vVnNjR2Qwcm04TUJiTmN0N0llWnB5bDNadU1QeA, reset after 0s!
+[Sun Dec 27 21:44:54 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:44:54 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTY2ODQyODc4MzY3NjpSbUVPUWZXRUFSclRKZXFmQjRVR25yRTJBSG5HbDJNMFppbGZNdmVjMlNIYkdhQ1J4RlFlRU15MFZMYnhxMTlrRjg5a0JBb0toUnNGNjlRTmJXdWRJMDhhem5GZ0JuMktDM3FuZGthNEE1Z3ZobGdNWkJKMHZFRWYweXZsYVRsTg, reset after 0s!
+[Sun Dec 27 21:44:54 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:32 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTgyNzMwODg3OTkzMjpyb3pKamRuNU01VTlCYjNyNU9rQ2U2TmU1bGtnOUtnSkpBVmZLdW5qY1IxbGZGNE00bmUwWDRKc1Z6TkREWG9ZVWVlSktqRzh3Z2p3T1BiVDVhU1BZWGNRV0xQSVIzTWZtN0FsSmt3Wkw2RldxM3BKT2VKU0ptV3htMGZkNVIybA, reset after 0s!
+[Sun Dec 27 21:45:32 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:33 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTgyOTU3NDA2NjM1MDpROEhCbVp6UlRBaWQxZmpxdzF4dGg5NGxwTXhIaHJmN1A5bjVwcDcyb2tvanUyZE9Fb3UwUmlPMHBLZW11dDVSN1V1VmtTcGFJTE9oNmJBOFVnWmRVbFdnS3FvY0gwOXNzNFIwOU0zTjNJWDJteGRDbnBKMHI1STlndWJlaXRwMw, reset after 0s!
+[Sun Dec 27 21:45:33 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:34 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTgzMzUyNTEwODc3NjpvWVNxSFJjSVN5R0tqZ1JyMHk0VXIzZzVvekhnMmFoMWFnc2g3c29QM0ZKREtVZnJDVG8wVHl1a1pDOHZVZFN4ZmJrWmozRXBLcHlmdU11WVNobTZRY2thNlhmUVpCN1o3V1gxQW5rbVM3SnZvdVp2Nm1UbDFXbUdSY3k3UlZWMA, reset after 0s!
+[Sun Dec 27 21:45:34 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTgzOTE3NDgzMjI3OTo4RE9iZzVJQ1lPYTNxMmc5VnRpdUI3WERhdTUzYVh3a0NzekxZTUJ1NGo5N2VxWnNwWjhla2FWZ1dmWFdCa1Q3M2xiMGdITHpNeUM0dnNBZVVBVGgycjdOdnJFYW9ORFZGMGY5ZDEya3RlWDNFUGZpSFhsVUMwNVB5UEhtZ0ZKVg, reset after 0s!
+[Sun Dec 27 21:45:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:36 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTg0MjM1ODA0MjY2NTpZZDVYa1V3SWs1MTFnYm1tMWQ0dEZ0Q2wzU1dUbmFKR21XaGs3TzhuM3dVUjk2a2g4SnZ1MHQ1N2x0cXE5eGtLT0Nid2hZckgxVXAwQ1g0eVR3TDJjeWR0MlZLZU0ydEVQM2c4aWZNSFNCWjhxWWxseVFQU0cyWEFDQVc3VkF4SQ, reset after 0s!
+[Sun Dec 27 21:45:36 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:48 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTg5NDQzODg1NDc3NzpJdjhLS09MWHRXTktXMzhDckVqbXE2VWJCUnU1MWFIaGV0dEhqUkJSU0RQWW1jR3hLNW1PTzNWY1U5ZUF6N25VMjlYVHA2N3J3ZGFveWNsOVNsMFQ1YXRyeEtvWEh1cGZocWRqUHl3WTVLazg5Nm5sckJlSEZicVU0RU1kNU5BaA, reset after 0s!
+[Sun Dec 27 21:45:48 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:48 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTg5NDI1ODYyNjY1MTpJQUhZUVIzcEt4NDduaTlJSjFBNTRsa2VOOVFEbjFoM0lwRGpzeW04ZEdnQllOeXlYNmxKWjlVbHVlSE5YWlhvYnVETU8ydEs2MjlxRW5WQkFCRmRvUGpvb2w5MWEzSzY4SUdySXZ1cVJydkZpYnZCaTFUY05mblRBcHRqNE8zNg, reset after 0s!
+[Sun Dec 27 21:45:48 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:48 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTg5NTE4MTM3NzYwODpLb0RiY1dPU2ZEd254Mkg2bGZnYXBvbklTUHJuU1ZiVEJDWTV6ZzlvYjlNak9DWTg2MnlQc2Zrd1hsanFCWHNnWWsxUlRlZUdlbDl5aUtqcWg3T0lrWE5hQlhJNmJNalNWVFdqYjA1dWR1MjBzOElqcWpFbUpIajB1NTNnWVoybg, reset after 0s!
+[Sun Dec 27 21:45:48 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:49 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTg5NjE5MjA2OTY2MjpJdlh2MXBsTUJycjZnbVA2SUY3azRvdGZyUlNjR2VLdWRMZk0yTjZxV01EVWJPejBCbzhwbU1yWkpLcjdQV2xVdXBYa3ZOYndTQU1FQ0RYY0NhbmVPZmhjQzlhZEdjV0R6TU9HS1VobFB2dDB1WHJNUDJvMEdhZzNmT3Z1ZTloOA, reset after 0s!
+[Sun Dec 27 21:45:49 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:49 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTg5NDM4MDI2NTQ5MjpPbjY0MlIwSDExWkl1TWd6UUMzOUxuZTZOejU2Y0wxa2IxbGc0bUhXejBpTlh2RlVtRW9jQXNOR0lZS3pKWU52T1pBQW5nVklKVk84RFRqTW1MZVlEeVJaaVlVZFF6NGdGSDFyQzExZHR1NGNKZnRwb3hOVnBOa09kSVFZNEVXeQ, reset after 0s!
+[Sun Dec 27 21:45:49 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:49 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTg5OTUwOTg5OTM3NDpiQ1BrYXpSMVBJc2pkY1hGeWZyNHdzb29nM2t0RjFwUkppYlAzNXgyaGk1RWQyTkhMcmk3bml6UmdWR216dzZwS09Id3lsS2hIZU9KUHM3OVFxMkVwQlhFUk5RSVREcG1LTmJPS21VaDM1WnNoNXZLeXg3UnRPR0VYaWl2S0RYYw, reset after 0s!
+[Sun Dec 27 21:45:49 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:50 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkwMDg0MzU1MjgyMTpJbWJJaFVjU3hIRWFGM0taYk5JcTVGaHFmaE9INnUzWFNpcG9tYm9KOE01dUZrSVl6Y3pDTFdXYXo1YjNzSTlFWDBPOTNkSU5RdW5Qc3ViQTR2ZXV0cGFKbjZxc042ZFpOcTgwUkxKcW01ZjJ2Y3Y4VXRtWFRQU1o5TEQ2NDI5dg, reset after 0s!
+[Sun Dec 27 21:45:50 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:50 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkwMzQyNzExMzA0MTphajEzTTVSSjIyMlJRQU1GajZiRmZaRzBVdnlXcHp4V2FhRWo1UktxcDNUdDBaVnprbFI1NXdGMDJOcnVieFZEUFM1V3I1QkE5Nk1jVzlzWlBXNmRnVTZZeDVYMEVGTHJHZms1V1JJeDVRYlhVSk5lcVl4Z05qckM3TE5sZGJvNQ, reset after 0s!
+[Sun Dec 27 21:45:50 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:51 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkwNjQzNDY5NTE3ODozMVJHTzBYZTJ3ZTVKbVpDbXRIeERVRGkybnJCVXV0U0RCSkdHbGRRN1NhdW4wZzFlMXY4b3gzYU1JeVN5TXdITTRJUzlhcmdLb2ZpZUlSM25BdkU4RzBSTFBhS0NjR3F0Y1pMZE92QTdNeks1eWNVM2J2ck5HS0VEdWQwblIxMA, reset after 0s!
+[Sun Dec 27 21:45:51 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkxMDExMzA5OTgzODpXUlFrcU5GQ1Y3OEZGYlJPckE3R2dXSmZjbUVFQkdTbWZieFZQMUlwTG9RbkVPcXRxcHZ1MTdRUmw1U1RWSHlKdEc0MkVsU3VBZlBiYkpKVWVSSlc2aHk5NWFoRDlQblhrSlJReXltZVN4MHZNWFFQUXo1RkZWc1NYTWgzMlNGeQ, reset after 0s!
+[Sun Dec 27 21:45:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkxMDgwMDcwMzU5MDo1Y2VYczFRd1VwbVRvb0t5eWJhQ1A5a0l4V0VaRmQ0MUN3V3JxY3Zqb0tLbnJ0cExmQkxsUHJNS1ZCUW1LVU41VUI0aDZmNnFWRmVrNm91TVhMQ3ljUmhHa3VuNVhmWXVaeU5sSjdvaXNRUjV6WXpYNkdaZnRTWnN2MGN2Rk9taw, reset after 0s!
+[Sun Dec 27 21:45:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:55 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkyMjYyMDI0Mzk3ODptS0RNSENSa2JNSGVSMVd2VVhiQk8zUDR2U2psRkUwanJFSUoyYmlZdkRUMTRUQ0pxU1d5Z0hsMzB3THg4QUNFa1pRZUhSRTl6VUd3Yzk2blVWaGY1VFh1Ukh1bGtOWWs3VkhrVjlVemZXWEEySFFyNkNlenZHb0gxMHFHVmJ3MA, reset after 0s!
+[Sun Dec 27 21:45:55 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:55 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkyMzAxODk3MzM1Njp0bWdLRGhtd2dQSDJYVTF0Q25pNExBU0x6NzRGRFpVMkN0WjE5blRvYkgxZ0R4Ykx0S3hnM00yVnN6dFd1YkJiVkQyc1JkT1doTmhmWFA2VENwOUJPSVFnZWVwNWhpb3VXOUM5OGV6Y1VBYWk3ak5yVlR1MXVSR29aWjU0SFFpNQ, reset after 0s!
+[Sun Dec 27 21:45:55 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:45:57 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MTkzMDg0NTI3NDE2MzpZWEhBQXdRaDh2U1A2OWthUU93eGkxT1BkNEhsdHZkZUE0QlRjbERlZlRWZjN0cVoxQnNFRDB2dzBiRzJ5N3ZZR3FoMEhLNE9HZjRJbVI5RGlIUHpuRXRHTTM4VTZJNWdqSm9BZFRiYlp0WGU3MjZ3bWtnTlEzNVl4YlpaYmFmOA, reset after 0s!
+[Sun Dec 27 21:45:57 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:51 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkxMzA5NzAxNTM5NzpNWkRSVWRKWXp0OWYyM0xIbEtXUmJBb2JWRlZtZFpvZThpTkdiajBxNlpPeU9BUG1vSTZXcTVDS0xnOENnTTZ5bTE2WEZ2TDZEejl4OG1XY1BoTTBWa2RpejhuU0pNVk9DcHNiZUxMQU94d0l6SmtpUWp0YUtXN2l5ekVaMElROQ, reset after 0s!
+[Sun Dec 27 21:49:51 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:51 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkxNTA1OTgxMDMzNjpmYXpWckk0S1lhN1J6YnRVRWlYNTExZFk1Q1BKYWx1WmVGSVJaMnVwZGZoQUFDdE43TWhaSDFuckQxUGtDNzIzU0ZFaUhMSGQya244R2t2OTN1RmVveHhOSUZtaVdjSlFrOFhHOHV6WGFWbzRoajVyMkJZdUE3TnI2SXpwMzE2cg, reset after 0s!
+[Sun Dec 27 21:49:51 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkxNzA2ODg4NjA1NjpycnUwcmdpMG11OWdjYUp0eEZTNGMwSWtTZ01DeHlFZG9uQlhzUDJDVDZIZENyZFpYTXBlbERwWkU2cHBQUTJVdHFYR1M0NUFlNHk5eEFZZnVlRGZvMjN6cnJwdlo2TUFNM2RHNzYwOTdGVWZ5T2FDeHVyc3ByUEhvcHhvQkdqUQ, reset after 0s!
+[Sun Dec 27 21:49:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkxNjk2ODM1Mzc5MjpHWWhldmt5bFhJbjJzT1hmYld3V000RUNHYWdxeEc2OEZ5OVVmajYyN0pZb3BCbDZhUDI3SGZTZTRWbmR0MDBzVUZ0bm1rcHJNQlBNVFljYnJBUGxrdkgyem9pUGFwamJ2dHBUR0s1WnFnWnJKRmJqbndvalNJNERVbWplQ00yZQ, reset after 0s!
+[Sun Dec 27 21:49:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkxNzI5NTUwNTUwMjpFclhaY2NINURYTWFBOEFwamt3eUlvWjdzT0hxUkpJR0tTNHBqcU9RRjZLZkt4SkZwWWtNTzM3OXZjbElkczJESzdZRmxwQTdZd0ttMXZ4Z08wcW5vNkNIUUk0UG02bXI4amNmVHg1c3F6QjJ6Q280dW9TV01ab1N5dHQ4U0dTNA, reset after 0s!
+[Sun Dec 27 21:49:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkxODAyOTI1MDU2MTp0NHBPRjFnRHlDOHRLNUVVc2p6SVI2TTFyeTBRRWRWajYyRnM5SEFKUlFCVlhsbUtpOFgxRW11clBHekdsVkk0aUZEZWlHOG95aUJ0YVhzZjdwaERUMWtUQmN2c0xyQmw5MENIalVwWmZFc0labUhOWUhSb29KSG94T29HUzYwUA, reset after 0s!
+[Sun Dec 27 21:49:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:54 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkyNDQ4ODQ3ODg5MzpYWUh1dUZuclhFdWFIN1R3bUc5bHFDUmdGbk5hbmhQNlRQMXozR1VZVEFrWWh3NGl1azFXSlloQjV3UmxnYUhNN25rSEtlWXhxRVdNcmRVWVhwSHp1SDBjTEVRZWtUZnE4cnRjNkJ4ZmNpSHhUaUprc1BqRnJKN3ZSOGNnNjl4Uw, reset after 0s!
+[Sun Dec 27 21:49:54 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:56 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkzMjE3NjY0MjE2MDpyZkZaRDhtTW50V3RSTktSTlFzZDZiQ3lLdklxdkRadzlUY3AzRHdCUG1TQkFucVNpbGJQdzVMY0VBcTk0TFpocFVzd0dEY0JQRHljSWViVjRQUmZvM2V2MndhNXpJR3BoQmRxSWR1N1BtN2luRGpuMERaMTdHMmVaS0oyVVRvdA, reset after 0s!
+[Sun Dec 27 21:49:56 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:49:56 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4Njc0MjkzMzUzOTc4Njg1MjpzQ25wd1RBWlkyOFpmS0FydzVadkxhU2U3ZlZLdWlTUngxVklDYW9KNUxzaWhzUGJVajFURFJvVVh3Z0NVRjNuR1Q3c25XSks5Skc4OG83UUVNa3J0d2M2OVZaQlkxZjk5TDZERjlITE9mNjdodVdSa3lQbzhqRTFheTZSM1pxSA, reset after 0s!
+[Sun Dec 27 21:49:56 2026] ERROR: Error: 0: The resource is being rate limited.
+[Sun Dec 27 21:52:56 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586743663936143484 rate limit, next request in 4s
+[Sun Dec 27 21:52:59 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586743685372977265, reset after 4s!
+[Sun Dec 27 21:52:59 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586743685372977265 rate limit, next request in 4s
+[Sun Dec 27 21:52:59 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:52:59 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586743682097225874 rate limit, next request in 4s
+[Sun Dec 27 21:52:59 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586743679433842830, reset after 4s!
+[Sun Dec 27 21:52:59 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586743679433842830 rate limit, next request in 4s
+[Sun Dec 27 21:52:59 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 21:53:00 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586743690485956629 rate limit, next request in 4s
+[Sun Dec 27 22:10:27 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:10:27 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:10:27 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586748100406542458, reset after 4s!
+[Sun Dec 27 22:10:27 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586748100406542458 rate limit, next request in 4s
+[Sun Dec 27 22:10:27 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 22:10:27 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Sun Dec 27 22:10:27 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:10:27 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 22:18:24 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:18:29 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586750104952635453, reset after 4s!
+[Sun Dec 27 22:18:29 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586750104952635453 rate limit, next request in 4s
+[Sun Dec 27 22:18:29 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 22:18:29 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586750102004039733, reset after 4s!
+[Sun Dec 27 22:18:29 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586750102004039733 rate limit, next request in 4s
+[Sun Dec 27 22:18:29 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 22:18:29 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Sun Dec 27 22:18:29 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:18:29 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 22:18:29 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Sun Dec 27 22:18:29 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:18:29 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 22:18:30 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:18:30 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages/1586750123864494131, reset after 4s!
+[Sun Dec 27 22:18:30 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages/1586750123864494131 rate limit, next request in 4s
+[Sun Dec 27 22:18:30 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 22:18:30 2026] WARN: Rate limited on endpoint /api/v10/channels/1521890393002872952/messages, reset after 4s!
+[Sun Dec 27 22:18:30 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Sun Dec 27 22:18:30 2026] ERROR: Error: 0: You are being rate limited.
+[Sun Dec 27 23:00:48 2026] ERROR: HTTP(S) error on https connection to PATCH discord.com:443/api/v10/channels/1521890393002872952/messages/1586759731295428669: Malformed HTTP response
+[Sun Dec 27 23:00:49 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1521890393002872952/messages: Malformed HTTP response
+[Sun Dec 27 23:01:06 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1521890393002872952/messages: Malformed HTTP response
+[Sun Dec 27 23:01:18 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1521890393002872952/messages: Malformed HTTP response
+[Sun Dec 27 23:01:20 2026] DEBUG: Receiving exception: Received invalid opcode on websocket for session cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 23:01:20 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Sun Dec 27 23:01:25 2026] INFO: Reconnecting shard 0
+[Sun Dec 27 23:01:30 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Sun Dec 27 23:01:35 2026] INFO: Reconnecting shard 0
+[Sun Dec 27 23:01:35 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=24292
+[Sun Dec 27 23:01:36 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Sun Dec 27 23:01:36 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 27 23:01:36 2026] ERROR: Error: 10062: Unknown interaction
+[Sun Dec 27 23:01:36 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:13:44 2026] ERROR: Error: 50035: Invalid Form Body - data.flags: The MessageFlags.IS_COMPONENTS_V2 flag cannot be removed from a message once it has been set. (MESSAGE_CANNOT_REMOVE_COMPONENTS_V2_FLAG)
+[Mon Dec 28 00:40:34 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 00:40:34 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 00:40:40 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 00:40:40 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=30713
+[Mon Dec 28 00:40:41 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 00:46:11 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:46:19 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 00:46:25 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 00:46:27 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=31090
+[Mon Dec 28 00:46:27 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 00:46:33 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586787274949927134/aW50ZXJhY3Rpb246MTU4Njc4NzI3NDk0OTkyNzEzNDpQUTFIRHV2bXNHT296eTRlSlBRYTNId21CQ0E3VGV2QzBtZ2VZcjl4SnMxd0ttVkkzWnpPRnFsakJCQmZvUHVqQ0RtaVE4dW4wMzQ4NDNYS1VoQjV0NnZwZ3BWblVRSHFzcktwUERUNG9FNmgzZnhrQ2U5Q2lqa3pGdFRMNFk2OA/callback: Malformed HTTP response
+[Mon Dec 28 00:46:50 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:46:59 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:47:02 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586787477010513991/aW50ZXJhY3Rpb246MTU4Njc4NzQ3NzAxMDUxMzk5MTpXbWdrV1BianIwamcyaUc1Z0tlcEQ3eHowMEFyRjFSUWRIOTA4RTFENlVtcjVLMldQSldIT2V2UFhXQUVsOTg5djRKemxjalBrR25IMjl1TUcxM1lUMnJFSmFxa05BRVR6eHJXMlVkak9zdnh0ZHM3M0F2THBhaUc1WGRSM1k3bw/callback: Malformed HTTP response
+[Mon Dec 28 00:47:04 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586787451932770444/aW50ZXJhY3Rpb246MTU4Njc4NzQ1MTkzMjc3MDQ0NDoxbnVGOEhobGM5cXpmWFhGUTlDMTR2NW85eFVobUppZTZxbFdCaWhURTBHVXF6SUMySUtYZnRncWFuSmtVUk5waFZ1eFZiR3NLT1pCc3dzNFZIQUJGdUhJS0NaYzlhZGxsTTZENThBbmtYOEQzc0Jnb3JSOE1sVVdsT1dXdjBWMA/callback: Malformed HTTP response
+[Mon Dec 28 00:47:09 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:47:24 2026] ERROR: HTTP(S) error on https connection to PATCH discord.com:443/api/v10/channels/1573153612895363204/messages/1586781413590700134: Malformed HTTP response
+[Mon Dec 28 00:47:25 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:47:35 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:47:36 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586787562431713481/aW50ZXJhY3Rpb246MTU4Njc4NzU2MjQzMTcxMzQ4MTpPeFJSQlUwd3RwOGo0WVRQZUR2eGFta2VEVnFNT2xOSWo2VGNwWmdpYXRRcEo2ZkYyYW9hMGN5YVdvNGdLODFnQ1B3R0VUMDNVWVkyeURDR2NoYWdXUVo1Y2dMOUszT0dya0FaSUphTkE5eXNocXkwVmsxRjRMMVJlR1ZVVWFQeQ/callback: Malformed HTTP response
+[Mon Dec 28 00:47:41 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586787524099969176/aW50ZXJhY3Rpb246MTU4Njc4NzUyNDA5OTk2OTE3NjowZnU5TDcwbGk3a3VOd0Q4SldxeWd0MjI4UGFPYnZ1M0J0SFVWN210VVcyY0JoQ1pSZUpzOVhTdnRmN2dIOEdBMFNTdGdjOEtka2dEMEx1RllyMk5NYVh0MVF6NlV2R2ZlVE1FdGVvV1hrdWprM21yQ1loUGM3WERheGR3eVBBbw/callback: Malformed HTTP response
+[Mon Dec 28 00:47:43 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 00:47:43 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:32 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:35 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:37 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:39 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:40 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:42 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:42 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:45 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815280355746074/aW50ZXJhY3Rpb246MTU4NjgxNTI4MDM1NTc0NjA3NDpvWlJ4OWNqZlI5UllBUUtpTWFOQXFPTnVhaHZSMjNySWlqUGRsdkE4YU1Ld3FiNklRVjJZM082ZDlqdGNJeW1XVTB5VG13YnN5WklYQkFQcm1FV2dFd1dQSHpWQlVuNU1TRFFVbUxrMXBodDROMmZSNEllcHNtbUZsMlRCbnRSbw/callback: Malformed HTTP response
+[Mon Dec 28 02:37:50 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815345786888243/aW50ZXJhY3Rpb246MTU4NjgxNTM0NTc4Njg4ODI0MzpHVFBHeExoYmJiankwd0ZqaENwQnpzMm9MRG1nS0dOYjNLMUxIWERjcWRUNkg4Zm5qaFc1cjl0ZUp0ZTVYWlZvbFNXMENkN0JtODl4b2c2MHNENkUxd1dRTFp4ZkZ6QjJSOEMyVkpaRVlkeGlJbHZjQlVYdXlKWUxGV05kNTlhaA/callback: Malformed HTTP response
+[Mon Dec 28 02:37:54 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815340065591388/aW50ZXJhY3Rpb246MTU4NjgxNTM0MDA2NTU5MTM4ODp5Vm0yMzRWS3ZlYmxDYjhOMDM1aFJWSFBOSWVZckdCZHlwQTFLeUhYd29TTUxXM0lDcmxGV2dsb1Z0bXlKaFVWTlc2dU5IaHpFNHlyYmhVTzNCNDBGTGcwY3NkcWNSalNGbDRpSFpaZGJIa2xJNjlWelVjcVg5a0l0RjBGY085Qw/callback: Malformed HTTP response
+[Mon Dec 28 02:37:55 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815343689736422/aW50ZXJhY3Rpb246MTU4NjgxNTM0MzY4OTczNjQyMjppS2Vid05taERTdnRIZU9xQUJZdjByREF3QWdzSnV3UUtOVzJSY1phWXY4MWdMbEhRU1VsNjk0dFQwVkRTZ3JrMXdXaVFCT2FTWXk4cUJ3UmZhZHluZ0RsTXRsM2E0cUoxbGlaT09UOXdGOXBnZEJCb1RVVjVGSk5RV3JIMUFtTw/callback: Malformed HTTP response
+[Mon Dec 28 02:37:57 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815346050994298/aW50ZXJhY3Rpb246MTU4NjgxNTM0NjA1MDk5NDI5ODpmdlpDN1JuUjJ1MG8zZXJZWEtnTmE3QWRlQWE0a1V0VW9Tdkt2RGQzWTJ2TVo5REI5bUVjSTdxNjBqemsxTVVwQ2tEb0M2SGJtTU5XOFQwT1NYTDhLNDY5UWNwUzJiSEpBWmE4WHdxVWtHMWJWdUUxUHF4UUxpUDZiRDl4Q2VzQQ/callback: Malformed HTTP response
+[Mon Dec 28 02:37:58 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:58 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:37:59 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:07 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815377290305647/aW50ZXJhY3Rpb246MTU4NjgxNTM3NzI5MDMwNTY0Nzo3QWJDdDB4VUdlVEJnQXUySXREOWJBUXJJWFV2OVAzWEtWSmJBQUJnVmNlcGtRT05UaXpMY2IwTXJjOWpESjdPdk90aFc1VUVSUnVudmdtYnRVWjU4R2VpV3pqazM5NXcyM3gyV2QwcEVXZ2hhV2t4a0JvOGJHVjB5cndUMjZUSg/callback: Malformed HTTP response
+[Mon Dec 28 02:38:07 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815360823468104/aW50ZXJhY3Rpb246MTU4NjgxNTM2MDgyMzQ2ODEwNDpkNlVZdmI5ZWFKd2ZXNEtoT093RXBQWkc0eEY2aFNPdGQ4TGhQWFl0R2xBZUFMUWljdjdHWFJ5b3B5RWNtTnpMUWtrckx6Q2FlOUFtdXExYWpLYnFFQ3h5cHU4SE1VWHZCRURJWkwyOW85eVFyZzhBWUdLN0NtOWVFd1h1S0NmSg/callback: Malformed HTTP response
+[Mon Dec 28 02:38:08 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815361133580420/aW50ZXJhY3Rpb246MTU4NjgxNTM2MTEzMzU4MDQyMDpLY1JZeXRsWExXc2I3RWc2Q2NiY1Roamx4c25reVkwVVNLcE5FT0VNdXRuOXN3V2c4UGZoUkt6cDRhaTVWWlVHTnhtbVNxWmxSSzI1a3ZheWEzMjNyQmR6MDRCN2NQTk5zVHdqRkpiSkFHQzlnMkNEVGpzY3Q0VE9vWDNITEZkdQ/callback: Malformed HTTP response
+[Mon Dec 28 02:38:09 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815393589362928/aW50ZXJhY3Rpb246MTU4NjgxNTM5MzU4OTM2MjkyODpuSlJkazZZaVY2SUV5UEY0S0RUSmZpcFFMOXF4cDFlZmJrbHRnMExyVFRHUHUyN2FOc1VOdVB6ajN2aDNRRXpvN3Rib01mNG1CZjJ3M2lqOWRmdmJublJKYXJvSmNuYnFLSVRQNXZaMHVYRjluZnR2cmdLeVhaQ1VhY1JSUjFJNg/callback: Malformed HTTP response
+[Mon Dec 28 02:38:09 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815396332314654/aW50ZXJhY3Rpb246MTU4NjgxNTM5NjMzMjMxNDY1NDpIZG9HNmJtY1hvbVN2eGhXRVNuREFTcTlhWFB4ZE9hWXB0T2w0YUtYNVF3Z3NGOUt2aVJoYTNQdVNwM0FsM0dhRFc1eVRYVXFpRWdhRDUzOVVnZzEyY0t1QnZvRFNSWE9MUXRTS3JlT3dwNzVwclVUWktaWTBNalBacVpWTGxxcA/callback: Malformed HTTP response
+[Mon Dec 28 02:38:11 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815393853603992/aW50ZXJhY3Rpb246MTU4NjgxNTM5Mzg1MzYwMzk5Mjo3bjNwSnhXN213S2ZEQVRLMFhTTDlOb1hJc29weVdyTE1aVXBjSjdYeENVV25QZ3l0dGpIdnhZdjNQb1N6UTIwcXhEMDMxZWJsVEs5NHVuZm5EVVRlZmwwOHc3dGM1TzE2ZjZaZ0N1ZmVWYWRESEppeUZLMmN6TVZHSkdFa013Sg/callback: Malformed HTTP response
+[Mon Dec 28 02:38:13 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:14 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:15 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:15 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:16 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:17 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815426556600604/aW50ZXJhY3Rpb246MTU4NjgxNTQyNjU1NjYwMDYwNDp4TzBPZEF5b2ZOa0ZZUTlud0t6eGVwdjlZc1Z0OXVCMExsZWhMS0dBWUpkNU43YU5TYjJYTEo2TGoxbExpbzJ5cnZ4WE9TTExGc1p0dkxPRGtJbVlFNGJGN1htekxZUEZqMkFTWVhYTGJKWVcwQmpGeGNZemdhRmE2bkE1YmZGTg/callback: Malformed HTTP response
+[Mon Dec 28 02:38:17 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815452472942744/aW50ZXJhY3Rpb246MTU4NjgxNTQ1MjQ3Mjk0Mjc0NDpKdDJsd0pUaTZxRHNBVEJKNk0ySGdEMXlQakZkc3VVRjBSTFFzN2hTNGNNRmN1M09reGtLc0s5MWRWUlBCSDVMTEVhdW8zWm9UbHFqRDgxd2d1OFRhdkp3TTd0bmFOSlFQeFFzeFE5ZHFhU0tIRzZDY0ZwZUZFelFFSEVLSWY4TQ/callback: Malformed HTTP response
+[Mon Dec 28 02:38:18 2026] ERROR: HTTP(S) error on https connection to DELETE discord.com:443/api/v10/channels/1569335485677969529/messages/1586815406276870195: Malformed HTTP response
+[Mon Dec 28 02:38:18 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815442993807553/aW50ZXJhY3Rpb246MTU4NjgxNTQ0Mjk5MzgwNzU1MzpZWXNCU2c2Z2hLVnJ3bHhVUFNETXZ4bm5HWE9DcDYwWkZEcUVlUUE0VDVsaXVHd200Z0dld29EVGtjWjV5dkJxWE1TbFRZRGRKdGs3MVo3REVRdTlUaFdVOHhKdklic3V3Q1ZvM21OcGNxSWhnMGlXcXVMMmVDMGE1Q0FYcTB4Sg/callback: Malformed HTTP response
+[Mon Dec 28 02:38:20 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815372974358548/aW50ZXJhY3Rpb246MTU4NjgxNTM3Mjk3NDM1ODU0ODp4amhUS080d2NhRGhpVFpZNjM1QjRvWTNCYWtJaFZKRERiUkxDS0hNQWJhVFRZY3RVbHpPR1VMRHRFMnFObG5VeG11QzFqenZ5SjhrbzZxUW9pVFBFOTVVd2JaRzhJNDdxVVlRdWo3b2Q4UnBYakRYRGVZbW1OUTBsMDlSdjlrUw/callback: Malformed HTTP response
+[Mon Dec 28 02:38:21 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815429945598044/aW50ZXJhY3Rpb246MTU4NjgxNTQyOTk0NTU5ODA0NDoxcHNIRU1DbHdZbkVzeTdydmRkcDF6UGtWODZCSVhaUHdaN0Q2alk0N1JycmFSUU5RbUVvZ0tMZVhkMlcwOGZTRFlQaFQ4MEVaQUhEQ2JlWmg1ZUV4SklBVm45MnRIR3NGZFNyazJmemdYODNUdGE2WW83QnBINnlOMkJFUUtGZA/callback: Malformed HTTP response
+[Mon Dec 28 02:38:23 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586815430675140821/aW50ZXJhY3Rpb246MTU4NjgxNTQzMDY3NTE0MDgyMTp6dUVzZjB6aEdqUHBQV2lGZm9kUVRyWGhYYzZQU1FJUFhEeEZmMkpwODZ4RW8wQzJaS2RndG9mdDRtMEJyTzdHUmo0cXloV3RoVGd6aXFiVFdzNXFJN1dUUUl6TU44V2Z3TjBNZHp1RTFuSlJwNWllcHBTcURid1hITFJ5ajM5Tg/callback: Malformed HTTP response
+[Mon Dec 28 02:38:24 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:24 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:24 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:24 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:24 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:25 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 02:38:25 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 03:35:44 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 03:35:44 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 03:35:50 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 03:35:50 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=34358
+[Mon Dec 28 03:35:51 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 03:35:51 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 04:24:35 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 04:24:35 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 04:24:40 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 04:24:41 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=34880
+[Mon Dec 28 04:24:41 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 04:24:41 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 04:24:41 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 05:46:06 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 05:46:22 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 05:46:22 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 06:04:54 2026] DEBUG: Receiving exception: Received invalid opcode on websocket for session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 06:04:54 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 06:05:00 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 06:05:05 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 06:05:10 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 06:05:11 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=35395
+[Mon Dec 28 06:05:12 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 06:12:37 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586869376705888376/aW50ZXJhY3Rpb246MTU4Njg2OTM3NjcwNTg4ODM3NjpveTFRbG83UkJrSVpncm05dFJOUGpvZ0VsbEpkZ25JREo1NjFsNDlNaDRaeExtcVBBZFpsT1ZsamxuNXVGbmJLYWJBSFE1NzlIQWpmYTBYTWl5R1pVSmNwejdSRUs3T25OTTV4SkRpNHF4UlRSVk9PaWVhajNzaVhlUWxqbVl1dg/callback: Malformed HTTP response
+[Mon Dec 28 06:12:46 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586869418565177414/aW50ZXJhY3Rpb246MTU4Njg2OTQxODU2NTE3NzQxNDp4VlRXclJtZ1ZkbVlHNGVLdmNuSjFjSEdpeXNoUk1GajJ1ckh3UDhMTHQxMTVXOWVrajFCZ0xEcENBb2V5QlhzQUpIY01xWjQ0NUdRTjlZWk95MVJtbGRpR01DOWp0Q0FXc3FLSmV5T1JDaERCTnhZMmRPWURLakFaZGl4RW5wWg/callback: Malformed HTTP response
+[Mon Dec 28 06:13:06 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1586869483299934392/aW50ZXJhY3Rpb246MTU4Njg2OTQ4MzI5OTkzNDM5MjoxM1VIa0E0S1RtdFgyOHhuaElNckhnclNQYjRmOHRYc0MxYTNQZXo4bWlvaHM5RFR6anpoUlM5OWl0VmhhaTBRNW41U09qdWh0bE96dmI0WjZpWTJCdkd4Ukwwb3c5SnQ2M2FJcEtWN3ZQZHNlWVFVYmhWVTRuUXN2RGRyV3h1Rw/callback: Malformed HTTP response
+[Mon Dec 28 07:33:01 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 07:33:01 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 07:33:10 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 07:33:10 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=36447
+[Mon Dec 28 07:33:10 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 07:33:10 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 07:33:11 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 09:41:20 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 09:41:20 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 09:41:25 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 09:41:25 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=40158
+[Mon Dec 28 09:41:25 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 11:14:50 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 11:14:50 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 11:14:55 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 11:14:55 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=44066
+[Mon Dec 28 11:14:56 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 11:14:56 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 15:05:32 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587003487290527846/aW50ZXJhY3Rpb246MTU4NzAwMzQ4NzI5MDUyNzg0NjpNZVdXWFh0ckl2cUR0M01WR0ZQZXBkcDdhZE10NWZWdXVQb09BdEdrSFUwVUFyS2JsY0dNM0lobmNuT0t1YWN5STIwQjY0TXVNQUF0YVhIemEydmswbk5nSWdsRjJtaFpFR0tSUFVGZG8wZEFvYTFCak9SbVAxVGdnOGRGSWFOcA/callback: Malformed HTTP response
+[Mon Dec 28 15:05:39 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587003509725995129/aW50ZXJhY3Rpb246MTU4NzAwMzUwOTcyNTk5NTEyOTphWmFhVVVwTE50eXVLRFE0YkE1ZkNIQmRZUldjOHdMaFcxVVRzVmZkRkcxRzhtYTFlcjVsRGVKQ0RXVjNZSWgxWUJNUlpXbFRoc1NHd09Bc0dRRDRseTE4Q3ozbTVOVGVWSVdNM3dNVHIyU0trejg3aU9MZzRQZWpNQkg0VE1Odg/callback: Malformed HTTP response
+[Mon Dec 28 15:05:43 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 15:05:43 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 15:11:51 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 15:11:51 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 15:12:00 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 15:12:00 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=54711
+[Mon Dec 28 15:12:01 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 15:12:01 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 16:30:05 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587024764378026016/aW50ZXJhY3Rpb246MTU4NzAyNDc2NDM3ODAyNjAxNjp0Tlo1VkRHc0puMXJSN2MzUzliU2tiSWN0b2M0bHBpSjh2OUROMXlSM29tb0NWTk5LMjl6WGpDUE91RGh6VVZOWkJsMTdoRzNLZ1RaVk5wNFJib1hWejZDTHN0U0tpN3dRQk1SZ3FGck8xTUdJSE5vU1lhTXFOcTdteVo1bkNUMQ/callback: Malformed HTTP response
+[Mon Dec 28 16:30:09 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 16:30:17 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587024812251947178/aW50ZXJhY3Rpb246MTU4NzAyNDgxMjI1MTk0NzE3ODpvdmFPSzNqNXVBdlVvQ2FqMFhkTHRoZm9GUkdIZU1HNzBRU0dIY1h2UzNNTGFTTmlFMTJGdXVLY3pGRzMydmdQSXV4N1ZyM2Z5ZGU2dHlsejRWa281UHRKY2F4OHZsUkVZVU9sckczS25yZjlwMUJRcERNUGRlZDJPczl2NlRFag/callback: Malformed HTTP response
+[Mon Dec 28 16:30:24 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1566604279396180048/messages: Malformed HTTP response
+[Mon Dec 28 16:30:25 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587024829444263967/aW50ZXJhY3Rpb246MTU4NzAyNDgyOTQ0NDI2Mzk2NzpmM1l1N3NKSzJTZXVTZHJNWmt4aDBmVERjUjFGQnllWEVrcUIySVc5dVU5eTVWYnMxTmtsRjZZZnA3VWY3WmgwZTVGY2xyZFBDcmtZQVl5ajJxYnlpbWxLSzdXYjdnNjFKMUcyN3RENXBhNklRdDBrcHNBU3I5bW9tUWZSS1ptNg/callback: Malformed HTTP response
+[Mon Dec 28 16:30:29 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587024853758648360/aW50ZXJhY3Rpb246MTU4NzAyNDg1Mzc1ODY0ODM2MDpWcWVsT1oyVUo1T09wamhIZEROZUttdmIwcnRPclhmb01qOXRmTWlmZkZ1NDdvOUVxRUJsTm9OZ00wbElyZzZFakI0cU5oSDE2SWMydjlyR05TWHZESjlya2tOV1pCR284MTlHWlJMbXFwazhqZTh6bEc5N2ZZcGFCcW5qMWhWbg/callback: Malformed HTTP response
+[Mon Dec 28 16:30:34 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587024874671710421/aW50ZXJhY3Rpb246MTU4NzAyNDg3NDY3MTcxMDQyMTpjOFhYY2RYNjlMR1dmaExBNXljZnJvUE9GbFp6UnFqeW9WRU53ZWZRWlA5eWR1Y1BmQkJSMVllVjFlSUhsMGh1UW5zcGtqVHdadGU3U2Y5NkRyNmhOZk5yMlZUemY1TlBlMEppWW9qYUJ2TG1OSzBEdG4wRmpPR2FGb0U4UTBxdQ/callback: Malformed HTTP response
+[Mon Dec 28 16:30:37 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587024897572610120/aW50ZXJhY3Rpb246MTU4NzAyNDg5NzU3MjYxMDEyMDpvSEw5V20zd2pZNTFOZmJkUkJ0anl1bHpXNEllNHV0SUZBN3JXeHNoNmZmdk9WMXZ0SjY5SDlKeDU5bEtLRmdId0VVOEhUT3JHTkxleWt1UW96S3pSUE1hRVB6Q2hqdkVrM2ZCUW1hcnM5M255MzRrak9tbjFOMVltWlNlTmV4cg/callback: Malformed HTTP response
+[Mon Dec 28 16:30:45 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587024975439859823/aW50ZXJhY3Rpb246MTU4NzAyNDk3NTQzOTg1OTgyMzo1QkpyZ0FUcTdQdnlJeHZjaGFCUDBIRzlRdGl5SmJqNXVySzQ1NVJTcXRzUnJhSktNOFloV1YzTFV6TlNqaGRHZ0VUc3VuTlMyeTJJNUxoQUNDT2JNVmZ0SE1KVjViNDE1NDN6N3F3NXdEZ25zeTlVNTl4V3pJSk1jZmI4SlBadA/callback: Malformed HTTP response
+[Mon Dec 28 16:30:49 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 16:30:56 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 16:31:05 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:23:06 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:23:12 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038122573701183/aW50ZXJhY3Rpb246MTU4NzAzODEyMjU3MzcwMTE4Mzowd2dKUjF4Q1ZjNUMxOU1COTRjMERISzlqZGRNWFh2Vk5HSWZZSXk4SkJIdThKYXBJQWFidU5FSWl5S0E0ZnBIVldMQ09adlBkN2hGSkszUFNaM2pFMnMxUkJ1VzhIYWtpY2NlUVlZM3ZNc1NieGZ3a0xDQzRkbVRuVHRzbWU0MA/callback: Malformed HTTP response
+[Mon Dec 28 17:23:19 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038161153032354/aW50ZXJhY3Rpb246MTU4NzAzODE2MTE1MzAzMjM1NDozYnVZVFVFNTFVUGE5dlNXMjFwU2w1NHZBVW9XTEdrVlFaWkI3bWEzanBQSENGTnd5dTZpbndhWjRKRGhNakduQWdNS1Ezdk03bm51S3NFU3ZWenlGbm9lbkZTUFdqWXNuYlFRbTY2ak5ONXVQTDRnWG9IakgwaG9rV0FiRXNIVQ/callback: Malformed HTTP response
+[Mon Dec 28 17:23:20 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038167179993200/aW50ZXJhY3Rpb246MTU4NzAzODE2NzE3OTk5MzIwMDo1R0l1d3dkQWtOV3gxTU5tY2FaQjdBT2lkSlNJZjdUdEJpQmFsU2tQTm1zc25RRDl0RVIzZmxFb2tjY0lpQndocTlYaUFmaXBpdTlFNTJleXVIVXM4NHBmWWNLVjlKbTdrbFJkc3ljNHZMNmFwYlRWajI4d1o1bFFPYjRQWGN1ZA/callback: Malformed HTTP response
+[Mon Dec 28 17:23:33 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038194220662935/aW50ZXJhY3Rpb246MTU4NzAzODE5NDIyMDY2MjkzNTo0dXZoZnBscUk3QlF6cVhXTGVQRnBFaGFJVndVaGdnWUVaUGVqdUVEVEdwMk1oYWl6Q1Jrd01VVDBwV3FKZXhScHRTRjlkbGtsUHRPSEpQdXNQZnZycnFOQTZRN20yTVo4Q1lqc2hJUFp4eXM4dmF4MEUyZmVzNjU5SlVtVXNaYw/callback: Malformed HTTP response
+[Mon Dec 28 17:23:33 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038144803643482/aW50ZXJhY3Rpb246MTU4NzAzODE0NDgwMzY0MzQ4MjpxRWlGZjdEeGVzakwxZkJCbDVzTXBmNVphQUlycGpCblg3T282bHdvbFUxNjUzT0lGTlpJN2ZHS2ZlZWRnQmNDUVBoTGgyOWhBS0F3VzF0UUVrMmduSndkY3dXbEoyaDZtUGl1bzBpT3NaS2c3S0h4REwwa0hxbEZBRDB3NVNVQg/callback: Malformed HTTP response
+[Mon Dec 28 17:23:34 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038209542586429/aW50ZXJhY3Rpb246MTU4NzAzODIwOTU0MjU4NjQyOToyaVBqdEpVaU1XVE02QkxiNWoyTkZkMEVUYllSc0dEbERzb3lkcjhTOVZPWm9CRlZnS25GM2EwWm1wV00wMXV6amM0aGxSeFJWTnhJeUZPWnBwRVBCS0JsTEh1VmNXTTQyMFV2WWJGeFdrN1JWbFg0bTF3cld2emhldzI5dHUyNw/callback: Malformed HTTP response
+[Mon Dec 28 17:23:39 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 17:23:39 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038233605316731/aW50ZXJhY3Rpb246MTU4NzAzODIzMzYwNTMxNjczMTpTT1Z0ejMzYVFJV0FFcHY0YmV0M0g4YUVXZlFWN1lZUXczV1pyUzVDV0lkTEg4VW9MeUxZMUNzeWVFMVBZeElRVzFVMUFabGJKTFJVOUMzSTVwbzhzNDNVSTJQUGw3aFV3empVRk5yRVB4TG9NVERBd1NoS3NMb0dOaUhBZW1sVQ/callback: Malformed HTTP response
+[Mon Dec 28 17:23:45 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 17:23:45 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038274902294548/aW50ZXJhY3Rpb246MTU4NzAzODI3NDkwMjI5NDU0ODpveEw2cG5wTlBUQTZneEczN1BHWmdicW45TUpjNXpsemhyd0doM0tTVGU5MFNXUUpvd3YzNVpsaTJ6aEF0enh3dVE2OHZTTzV5QmY5cGlkaXppM1VxbE5EMHFqTE1CYzg4VmUxRlBxWE9ZbGplY3ZvWkVZWkUzMW9EWHAwT0xxQw/callback: Malformed HTTP response
+[Mon Dec 28 17:23:50 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 17:23:55 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 17:23:55 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:23:56 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=60400
+[Mon Dec 28 17:23:56 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 17:23:58 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:23:58 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:23:58 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:23:58 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:23:58 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 17:24:13 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587038191230255104/aW50ZXJhY3Rpb246MTU4NzAzODE5MTIzMDI1NTEwNDpKWnh1SWJWZklDc1Bqb01EaUppVUhYNERncUJMU0RBZTY0enoxekJSSERKYjQ0UjlMeXRpd3NHeEg3Z0RMWkpBeWMxSEpCZHZaWHpEVk40aDhrOW1JRTFKaEdhaUg1Sm90T0tRejVTZXQ4bmpqU25jM1FtS0hkUlNZdHI4N3RjSg/callback: Malformed HTTP response
+[Mon Dec 28 18:17:18 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 18:17:18 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 18:17:25 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 18:17:25 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=63266
+[Mon Dec 28 18:17:25 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 18:17:26 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 20:37:15 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 20:37:15 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 20:37:20 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 20:37:21 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=70213
+[Mon Dec 28 20:37:21 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 20:37:21 2026] ERROR: Error: 10062: Unknown interaction
+[Mon Dec 28 21:45:41 2026] WARN: Rate limited on endpoint /api/v10/channels/1516832192284852316/messages, reset after 4s!
+[Mon Dec 28 21:45:41 2026] DEBUG: Waiting for endpoint /api/v10/channels/1516832192284852316/messages rate limit, next request in 4s
+[Mon Dec 28 21:45:41 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 28 21:45:41 2026] WARN: Rate limited on endpoint /api/v10/channels/1516832192284852316/messages, reset after 4s!
+[Mon Dec 28 21:45:41 2026] DEBUG: Waiting for endpoint /api/v10/channels/1516832192284852316/messages rate limit, next request in 4s
+[Mon Dec 28 21:45:41 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 28 21:45:41 2026] WARN: Rate limited on endpoint /api/v10/channels/1516832192284852316/messages, reset after 4s!
+[Mon Dec 28 21:45:41 2026] DEBUG: Waiting for endpoint /api/v10/channels/1516832192284852316/messages rate limit, next request in 4s
+[Mon Dec 28 21:45:41 2026] ERROR: Error: 0: You are being rate limited.
+[Mon Dec 28 21:45:41 2026] DEBUG: Waiting for endpoint /api/v10/channels/1516832192284852316/messages rate limit, next request in 4s
+[Mon Dec 28 22:22:40 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 22:22:40 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Mon Dec 28 22:22:45 2026] INFO: Reconnecting shard 0
+[Mon Dec 28 22:22:45 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=78686
+[Mon Dec 28 22:22:45 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Mon Dec 28 22:22:46 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 00:01:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ0Nzc3MTA0MTg5NjpjR1JEQnFIQWR2S1lnaWZFbjJYbmFuOVdaNEh1MG5MTG9oblU3bks1aDk3U1hvMExaYUE5anBiNUZoVTN6MGJHcDd4dkx4enp3d3ZFelIyWkEzdXI4aHlJRkdsRWV1ZE1WRERQaUhRMUFhVzkwNEY4aG1GbERLY0Z2eGNXN2o1Yg, reset after 0s!
+[Tue Dec 29 00:01:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ1NDkzNDkyMTI4Nzpxd2tNTUR4RGpNZENNREZTbmpFaUxhdXRPSzR3UUp3N0NBcG9remI1RUJVSFlFY1FvRFRXZ0VoWXhjTDJiUUhWeTBBRDNNRmt4VVJsaENtWThwU1BpQ3JTQmFQem1NN0pnaVlHQXNmU2JTTmhVZ0dBZjhWV1lmRFBCSFdIZFhvaQ, reset after 0s!
+[Tue Dec 29 00:01:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ1NTU1OTczNzU1NTpHUFlkU1k0UnM1MkNKbUlvU0ZFWkZIcXBvWkNjUTdVWDEzUlk0RWNWZ0lpelJVZFpabkY1T0d5c3dvR2Yxc3c5TDI2QVhGYzhmVFpXcXBqRDlCajdyNVh4c0dSN3dmV1Z5TENrY0dEVlBQSDMyV3dTTG9vcE5qU0ZjbVRvcWZsdQ, reset after 0s!
+[Tue Dec 29 00:01:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:35 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ1NTQ1NTE0NjA3NDpRVlRwWmc1UHhOb1Ywb0RvMlk5V3lpU3JDSWFxR3RPcHVCbXcxcmhvbXllcnVHU2pyTG9uWU02NmhCbEkzSk1CSURWVlg3OTRpdHdQQldZU0NVRGFpanprZzlDTldBV3FGNFNoM0tJR0FpZGp4UG83Mm42d09lMHdsSUNaUms2Yg, reset after 0s!
+[Tue Dec 29 00:01:35 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:36 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ1NTM4MzU4MDcxMzpRajVPWDFGQXpBNW01NHBqR3dOVVFlUERCZ2tvTXl4V2luWmlqbENySGZTQVhRVUhNMklYS3dVNWV1SHl2SEFDblo0NGNYQlhTYWt2aDc0bVlUTU1LMzBPd3h3aU4zTU9waVpCaXRBeFl4OWJoOXprSXhsQkdOcGthSDZDbVdUWQ, reset after 0s!
+[Tue Dec 29 00:01:36 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2MjM5NjQ0ODg1OTo2RmY4T0x5aXZDWUpYTEk5SUtWakpqRjZ1SVdSZG5LM1JPUGRueU43NEdSelpVVlFtME9FQVNBdTVoYjRGQUdZSWZiQjJaZGxrSjBvZTZXNVBMUFdwMWR2bkVVU3RCS2tvUXJSckpkZUpNMXhhS0pxUjh2bnBYTWttaW5WcmVVYg, reset after 0s!
+[Tue Dec 29 00:01:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2MjU3Mjc0MDczODp6OEpjTldHTzM3VjRqcXFQenYxTURLQ1lEczVYRUs5clQ5WmlyOFBIOXNwR21uZmp3ZkhHMTFCQXVtN2I0WGJheGZ4d0IyanQ2eVZtOHNCc0VjcHdWdVNobU5iT1pFZE5ia2h5eW1ERWpPT2d0endxR0pHRFN1Y3RWNGplYnpxSA, reset after 0s!
+[Tue Dec 29 00:01:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2MjM4ODMyNjUyMTpxSWxrQXZmSHRKaHZTS1llZVZJM0tBUEFvSVI5WUNpV3Y5Z1l4R0lPNTFFTzJZd3oxaXlhb0pkSmQwcW1UVWxNM01OZ1NvbnRaYmdSeTYzcEdWeFBWWjFZS0RBWlJubVVXRlV2cFVQN1dXbE5KR0N3NjFiUTZWWU94d0tnVHUyaQ, reset after 0s!
+[Tue Dec 29 00:01:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2Mjk3OTQ2MTMyMjpxVkdtRWRBN2Nqa1MzZkdYM29UQXhCaGNXMmVZUDFwSnZuMkxmbWFlem1saVdpc3FWa1JUVGpDODFzaW1TaFh6bTVCWWx5TXZrQTZmSFRSOVhCcFpNdGRwcW1FU0R6Q21IVEhNU3ltMGxzbDN0Z3U2YmNNOVBwYnNITW9mdlQ1UQ, reset after 0s!
+[Tue Dec 29 00:01:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:37 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2MzU5MTgyOTc0NTpDVDhTRENTUTdVZENGbjBWNkEyWEtiMVdBMXJXMnRFMEpJWmgzV29ZR3FDZWltZjMxQkkyN0ladWFIam5wTjlZa2c0N3NmYzNNRDdzSXNFdHdVVFlFa09TUFdXem5aQmlRdjRZMVh2cUhIS21LTWNRY013c3o5dHB5VmdESjNqeQ, reset after 0s!
+[Tue Dec 29 00:01:37 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:38 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2NTA1NTkwMzg3NzpLVVVuSkpBajhTY2FuTzdZdWdXbHpjTzhNYUlFd093ZkZCNkNhNUpHdXlUSXhEV3hEZDkwMDNYdVNYbGxCTWIwc2lDd3JYd0xyNHdObENuRmNjZFRIMGF2cVFlR3JwQnhWeFl6dnpvS2pCUEllQzFORjViZ3A4N0Q4d0Q4RncxQQ, reset after 0s!
+[Tue Dec 29 00:01:38 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:38 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2NDk5NjkyNTQ5MDp2d29xeWk4OFQ0cGlpTjIwTkQ3YVBOaExyWFlJVHoyV2Z5S0h5Z2t2dXFFd1VqdFdybGd5VlhUekxrUjA2djJJMXlHVExvMWp1YTVRRE1rTGVRRTk4MW92dmpCVHJWd2NFZWlVZXFmdllUc2NPOFpVNm5BMTVCT2VmcHNVb1FYWg, reset after 0s!
+[Tue Dec 29 00:01:38 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:38 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2MzM2NTU5NTMwNzpVS09wNERqckkzaVkycnQwZnBPVE1kQUZpOTFHMU1VUzNPUzlTbTU0c3p5MnZ1ekpNRjRsZ0lsUUxGdVR3bFJYOUsxY3R0WXp2dFFtdUMxWFFWMG1yc1FldXNRYTRyNkZlV3Q1WW5UbzE2VWFBT1ZQcUhQZkVNUzdPNEdxcnRJZw, reset after 0s!
+[Tue Dec 29 00:01:38 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:38 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ2MzY3NTk4MTkwNDozYkxVQVdvRVlqd05xaFBmY2pTNFU3eThJOUV4VjZGd2VVYmpRYWkyY09PSHlOR0ZiVkdneG9rUndNenlWaGpuS2R5ckZ4NWluTXBoWGpVVEVJOExQSFp3Z2oxU281WjlRWFFJR2F5WFNQbUxDYW94R1drT0s0eklOdDFKczdvbw, reset after 0s!
+[Tue Dec 29 00:01:38 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:39 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ3MTIwNDYyMjQ1NjpDYnpvd00wTmhUdmtpdjhaNFM4TXJMNVc1Q09jV0NXOHFqbURIRUdWOUVwRnhwRXplYlVUalBobmtTWndNSGROQ2xvdzdwbVhmdGlXRW91djlySkNJa3pNMzdBWTBreGtKbjlja0FrWFNwZDZqSTJzMTVUblVzaTY0RzBzS2pOYw, reset after 0s!
+[Tue Dec 29 00:01:39 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:01:40 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODQ3MzQxOTIxMDc3MjpoUjJ4N2NORm9ydTVYNUNZTEt6RjVjd3IxQlplajVkZU4wOFdHb0Iwd3l2SlpCM0IwaUtZa3Q2RXdaRExIMHdvZXhUaU5RV3lMbHVaNXNwQ29FSDZtOFd2OVZHc3ZwTnVZU2laUVZLYXhnZ21GQmkyRUV1YTdyU2ltMWhmSWdtYQ, reset after 0s!
+[Tue Dec 29 00:01:40 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:11 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODg1NjA2MTM3NDY2NzphMG5GcW9LYmg5UElMTllOb2RDMGg4aWpxNU51T0lrN1IzTTluZU51bkxGZ3lRZkZza3VLVW9PVHFyU3J1akpqdVk0RTE4VU1BaWJNSWpyUU9qUGN3bWpsbk9WSkxMaEZFWk4zUm1jMlVOTHVkNHJrbkFXNEhnRXNkWXlEcGlrSQ, reset after 0s!
+[Tue Dec 29 00:03:11 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:11 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODg1NjkxNzEzOTU0NzphMnd1UFBsZU5DeXFKeEF1TWNzbFFnYXQzNTRCdUIzaFV5M3BGaFZMOEg3MzZUMDVISGRwYTJISXZ4VlRxa3B5UUM2eEEwV2xYSUYxaUh5ZDhiUzllU29FVUdoT2pIczg5aUN4dVZrN2FwR0hlTlcxdHdhQmhidkhGZUJUd1dSQw, reset after 0s!
+[Tue Dec 29 00:03:11 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:13 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODg2MTQwMDU5NjY2MDpBVzByZmhqRzFreVp0Uktqd1c2MVZ2NzJoN1VrbUFLOW5WNzNvT0MzalpSdkJOVGxJdFV3VHpiTndyblYwcmxUWlpoZkxKdVJNUURSQjlIUU4wNUxYaXN0OTFxYWtiVWJ2b21UYXhxWVNZb2hZdU5tQlNRZEV2ZHdSbFlBN1VQZA, reset after 0s!
+[Tue Dec 29 00:03:13 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:13 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODg2MzQ4NTQxOTY4MTpzdWNVSEExY2dFWGRUSWVkcU9pNExoRWZYNVJXWXVZeHlCWDNuTExGWk9OaGtHTm84c2FsTzVPYXVldVVlTExkT1dOSXlTVEh4aE1UaXZGaG1MTWwxejVld1JUYUdrbm5ZRWx4U3I4WW1sSEdVVDVtVkdXWElVUkFnVnltcnVBSQ, reset after 0s!
+[Tue Dec 29 00:03:13 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:13 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzODg2NjMzNzI4NDI2Njp5UmFTRlBkdXE4Z0J2WDdPckxDdVA4NzJMMG1lMTByRjVDTmd3Qk5TajJDQWJpQmdaSW1PSXFQMDBpRFQybW5WU2o4ZTJmTzFmdUhGMjRIbHVTcThxbWt0VUgzOUdUbml6NXBsQTJadk92WnQ3Zzl5bHJteEg3cXhaWHJpVWhLdw, reset after 0s!
+[Tue Dec 29 00:03:13 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:58 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA1MzM0MDQ2NzI4MTpHWG4xdTZhRTNseVRyYzVNaDA3ajBKWXZIN0JuSTZxcEhTWG1ETWJUV0VzWk9BVXlBOURpemU2VTMwNkdGMkF2NFpkRFpmY3ZYMmFjcUtUV0xKMXFCVkNDaUhicHJQYk1ZbzY3aHRpekROamlrU0lFS0Q1WmpjUHBHbDJtMWNaVg, reset after 0s!
+[Tue Dec 29 00:03:58 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:58 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA1MTgzMDY0ODgzMjppdnRYVGR2dHNmYjdWeU1YdEpuUTJhUzhaYnJLUXExd2lURTBLZEtQSDFiZjFQdG1rdFFOMVpzeEZCQ252T3I5MUUya29BRHV0Mmo1STBOQnZJOTFlellrenBZdFdkV3ozZkEwdm8zY1RsMUp5ZmlEUllHRGI1YUl2cmFXbUZhRQ, reset after 0s!
+[Tue Dec 29 00:03:58 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:58 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA1MzE0NzM5NDA5ODpjalJqUFMxbXpHWDg1V3d1bkV3M1R6M2RQSnBNaTI3NHFrV0lVTW1tcTNqUkZHdWQ5UE5QNGNjWlRNMnNaWmc3dzhORkZJMTNKNFFsZHl1SEZjMnh5RjdWYmZOTUdRRjhkOTdRVG1OTGFHVXVKV2R1QnJSQktZTVpyQ1VzNXhzdg, reset after 0s!
+[Tue Dec 29 00:03:58 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:59 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA1NzQxNzMyNjY1MzozYjNtTW1QeDNOeVZFcGVIdk81N1IzRVBVWWZFb1JpQUg5V29uNjF1d3E4ZERibGJQdHlYbjFPVUUxY3NIVVFSS25RMWtTdUJ0QWdrcnFUYVU4RjZmbnF4SzFOWU9QSjFhd1N6blBUWGp6ZkgzNXZYaG5xbmZvUW1pUzRIeGtsVw, reset after 0s!
+[Tue Dec 29 00:03:59 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:03:59 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA1NzkzMzIyMjA1MDpyQTQ3YlNQemhpbkpqVVNxWkFnTnNIS3VibjM0dDVGUnRaY2lGU2dvbXFRV1ZHSmRLZzN2WG1TdjZNNXZ3TkEybFdkQ2JsZXZrcjZjQ2lzcEhlTkNEVG50YkNPZ0c2YmlXQ0JBaUd4WjBwTXk4aEVjdkNiakYxaElBUVJRakV5cg, reset after 0s!
+[Tue Dec 29 00:03:59 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:04:00 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA2MzYxNjM4MDk2ODozTFVMMXNzc3h5TjB2eHFDWHhYN0tUd0Z4WFdwZEltakZRa0R6VURsSk5iWlBWOHIwc1p4YmhDd2ZwYnBtcWJzOEYxZzVxb0VwZU5UbHcyOHlLRm1vSGoxemd6c3d6OFlJSW9Edjl3VDM5ZTRleGFlZTFxVGhrbHRRUlpOWXZqUw, reset after 0s!
+[Tue Dec 29 00:04:00 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:04:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA2NTA3MTgwMDM3Mjplendkc0xIbFp3c0thb2VGdHJaMk9IM3hwU2NKdDIzeU1ScjAyU3FETmJQYVpGOHlBTEljVDdPTWU2VXFMSlFzYTR6RDZQaTM3UURJbWRJTEExd2lDalE1YWZyTE9yM1duSHpYMzczUUdBQW04RU5wVHVXZjJjcUJldTZabHJBUQ, reset after 0s!
+[Tue Dec 29 00:04:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:04:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA2NTk0ODQwNTkzMToxVWN1ajREQlhQclBydlVwMkNMS29NSko2cGo2TWZlaFVlc0xad2I2MXNwbjZPVDdOY3J0dmp2ZGV1dGo5eXd4Yng1dzJIb1J5UFdqd3FwU1ZYNHNTV0VHeFhZcm5ZcVFVY1FxcGluSDZoRlV2RVFZU1FxV0hXbEJ2aWQ3dGJzMw, reset after 0s!
+[Tue Dec 29 00:04:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:04:03 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA3NTAxMjMwNDk5NjpWOXh0OXVlZ2dadXhDdmx2d0NudVlBS3VwQXpGcVZLSGF3YmxIQmZpTHhYdkwyZUFmRUxoV0xIdzlwNE81N0ZBaHVoZkhGaVlDc2Y2ZlNUSHQwSVdiMm04RzFJWUF1REZEZmlsSnE5ejFxNXJGSE1jakd3djh5V0I4UEpSa25aRA, reset after 0s!
+[Tue Dec 29 00:04:03 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:04:03 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTA3NTA1NDIzOTc5NDpDQVFFRFV5ZTQxWkJNTDR1ZTRUY2VHTzZMeUE0RnoxbEF6NE93SVpUbmFkcllDcmNPOG93M05CZUJ4RHlaajROY1E1VW5UbVN5Sk14UjMxMTdjTVAyRE44UGRLZWJjbENLdDVMVEpKdWtjejRNOHkzMXpRQmZ1Q1NOUXlYSGFZOA, reset after 0s!
+[Tue Dec 29 00:04:03 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:06:14 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTYyNTQ5Mzg2MDU1Mzp2aTJIaU1zdUdsT3R2bm9YZENCaGJOUGJ4d0Rac0YxU1J1YXlkM25pdWdKWndIMjVZT2NGQmhJenp4dFVsa3l4aWJ1QzF0TWVIbkI3dmZWcWpiYzNqNkdsYkN0aWk3VHp4SDhnVmVxN3RYSXA3dGpOOHpVYTQwcTlLTm8zekI5Qw, reset after 0s!
+[Tue Dec 29 00:06:14 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:06:16 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTYzNDY3OTI1NTA3MjpzQW14bVJQbnhnUE1Za094eWpmVUZJa3RhQ0NBWXZFc3NNN3dtRFlEOTUzTmJaeFZYWDhKU25HQktBaTMwZ0lBSmNEOVFFNWlJVzlndXVaZ29jVlBtOVdDNW1iSEl4cWc4d2w1MkxtU1hud1lobVF6VkJOdDZOM2U1RU5sSm5QVw, reset after 0s!
+[Tue Dec 29 00:06:16 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:06:17 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTYzNTgxMTcyMTIxNjpkcmNPRUt2R3lOc1dxOUpUQmJnNzJXM0hmTVVWRExLQ0JZVU12UWk1TDU2dk9PQUE4NTZhWFJYdFJ6SFEwNVloQno1MmFjbGJGcFhUZUpQNXh6WDRRQWFZTGsxcTd5blZ4Z21nNHByUEVzMGd3ZUVHbGYyc1Nodnp4b1dCWVJtQQ, reset after 0s!
+[Tue Dec 29 00:06:17 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:06:18 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTY0MjcxNTUzNzU0OTo1bEhxN1hXMEloanRpRElNYkdCSW40TnU5V2YybEhLV2F0M0FHMGxkS1M0eGR5VE9ndEh4eVZtY3hFRlJPZ1FkaGQ4U1FLcVAxWGlpNllvc3BLNzZPOFZCM0g0ZDZ0aTIzbVFsTHVtOVVZUG1Fc3NjQnNDMzNPZzNXSENrTklGSQ, reset after 0s!
+[Tue Dec 29 00:06:18 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:06:19 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzEzOTY0MzEwNTYxNjAxNTpXaEFnbWZDc2lnQ3VHdkVsVFZyZmxQWWNHOG5jZDZieWpWN2gxM2ppZWhlam9RZGtNdnFubHpPZkxnWkNqaGg0VWNaUkJYNmhGMURzQVRlaEhMcHNrZFNzVFFCNXNkUGN3c2NYTzBZYTEzZjAzOEo2WUZDbHFWRVBMczZqbVBxRA, reset after 0s!
+[Tue Dec 29 00:06:19 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:49 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjc5MDc0MjI3ODMxNTpSelM2bVljMERpSERrbnlXSWp3aWFvaWJ3dkhPYWI0STVYa0xZT3BUNGwzaUNXYmRyYlgwNmVVWHJqbXgyUzhRMUg4N2ZqYWNHRUF1a3hGRUpOVndDZGVjbUdiTElodlpEWVJSSlhqUms3Z2t6Ulc5c21lZkhEdjI5ODE1dmw1QQ, reset after 0s!
+[Tue Dec 29 00:18:49 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:49 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjc5MTMzNzg3NzY5NjpKbVVSbndrYmg1dEtiTEVQQlVYQ2xBOWtGN0lwQW9IM0daQjRPRTlUSHpUN01aNU9BZTQ0N3hQT2t6RDNNN3pGemlTUFAyaTNxbTN4RDFGcGlTemV2d3UySUlwTUJwOFRSQlZodmt4NDQ5VnB0a3lXNlhZVWQwYXZaZVVuckM1ZQ, reset after 0s!
+[Tue Dec 29 00:18:49 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:51 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjc5Njc0ODI2MzU0NTpkUEU1djRzQndsUWRUbzdPbWJjQ3BYaUZVRlJtZmx1bXp3QmxGMUxOZVcyeHFJSFdTOFhxOEpKQjFuWFJNNXpFMWtPN2drbEFKRkNqWDJYTVVPYnN3alJ5dGdBTTZVc0lTNXVQM0o5ZUxTZGZ1MTVzdEdrRG9oTVFpOHdsUTd1Nw, reset after 0s!
+[Tue Dec 29 00:18:51 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgwMDQ2MDM1Nzc4Mzo5QmhhRUpCSXowdktEdDRmUXRwOXMyeDU4aU5IUkFEN1hKUGJRODZ1eXdnYVg4ZzBuNHpmOUlnNGh0eU9EYnpUTFBtQkh2RFREZHV1QWRlMnhDanlEbGJqY3lFNEQyV3hwS3Jnc0dJNDNsdVZYekxWeHE5Vk5QRnJtNVBpUEhteA, reset after 0s!
+[Tue Dec 29 00:18:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:52 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgwMDY5MDkxMzM2MzpkQXRndm5TRmxoT09xTnNqbzFqUklRSGp6WGRsYmlPanJFTmdiOE14QXBGa0ZPVGNqMUMwM2Fjc1pWYm5hYjRpTDBEUkVZS1dHT0RuRlhIT0pLanA2OE5UcU1iMXl4RGx5OHRqbkVzQVdHSlgzbG1sd0FwU2tJbWVNblRPMHBhbw, reset after 0s!
+[Tue Dec 29 00:18:52 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:53 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgwNDY1MDMzMjMzMzpwakNmUklMdVZuYXZIR2Q1Z2ZWM1ZzaGJ6azBVSmtrMWgzdHUyT002Znd0YVpZdERYQnlweFc0Q0ZnM25XV2hCUVZBaFUxUTllYTJWVlFsY1lLZHNCSFFNZ2JGV011UWNxdmx6VHlvaGQySmgwbEwwSWgzTlBwT2h5dVo3YU5vWA, reset after 0s!
+[Tue Dec 29 00:18:53 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:53 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgwNzY1MzQ1Nzk5Mzp6NW9JaXc3NzJYdHhxYUNBOFZHSVUwcTUyY2NHbFdwa0dxOEpZaTZjRWFPa3B4SExQWG5aYWNkN0hxOWlaeWhtWG9JWTNIQ0tWdHZ6VTVxU3A5bk43elRPTzZlVzkzc0JoWk1qV0huSmtMMTVSbUdCVEs5WWRvTW1IQmowYkRIbg, reset after 0s!
+[Tue Dec 29 00:18:53 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:53 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgwNzgxNzE2Mjc5NDpxYnZDbGV5ekt1dlpPSzk0dGZtTXZybTNDNmpHS202NklJbFYxQW9RaG9BRmhaMmJVcGhoVzNEa3g5RksxbTRtekV6c0NFTkpIM1p4WmVIZnc5QTV1TkJ4UWtTMnZYVE41S2E4UTlieXdzODhaQzdMRU50azdYMXlzN3E4WUxMQw, reset after 0s!
+[Tue Dec 29 00:18:53 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:54 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgxMDc2NTc1ODQ3NDo2amhSRUk3M2tPMUw4T21hbjZhejUza3BQQURwY1RyZWxsTU5mZmdJUjRqNnpVeWwxb2I5TEZmWkRCZ2h5UDZHenppSWswTk01T1E0NWJQTXFCVUVPcWNNajVMdnVHeVRVQkxHdnpmNmd2TFh0Skx5aFJOYmF0T1ZkbWIyMjBKZw, reset after 0s!
+[Tue Dec 29 00:18:54 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:54 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgxMzcxNDIyMzE4NTo4QVpvOTBkQXgxbUVsVmtYc2RWemhicllBbjhNcXZOZmZITGRtOWZTd0hlQUlRdTRtME13WGc1bFZPQU9BWVBzTnQzR2tHRGtNOXpNMUtYZmpvVDdMemNpclR6MGJBQjNRM3h6WjQ4VTJvSmYyZTVPZkprQktSVkNXY3FGUXdoOQ, reset after 0s!
+[Tue Dec 29 00:18:54 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:55 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgxNTExNTEyNDc3NjoxYlJSeEdObE1NNTdsUldUWDVxRjhTZFlneG5CR2xRQVNGQThoVEQybW8ydWdjRTNScHkyNjNjWHVmREFTRWZhNGlNam5DbWFPT2o2M3hDbTZ5RkVaYlVPSTVkaFdjWjFnTnNSSWllWm15S0tNTXRnUWlDZVNzU0tDNGRVOHg4Qw, reset after 0s!
+[Tue Dec 29 00:18:55 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:55 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgxNzgxMjA1ODIxNDptNk95SHhhelZGWWpibW9zNHdHVG5Jc0xNelVzdVpQc0doZEQyYzBWWnlVQWhBbHlwRnkwb0VSZmdFTFZkNGtxSTZLaG5ZSEFwcnRxcU1UbVM5ZHc4MUhqeVczaTBHd0hYMGs3T0J1Mmo1RVFQb2JlZHkxb0lzcUxKM29iRHVpOA, reset after 0s!
+[Tue Dec 29 00:18:55 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:56 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgxNTE4NjQyMzk1MDpYZ3VrMXFKUVBISXpnVlJtQW10MkY3TmkyTXU3TjNqMHNUOFBVbFhzRXBwakdwZDhLQ3kxdmVhZ3NhTWJqQ2dVUHZFeGtmU0piUFpoOWdZcmR4eTNUUk9STHlmQWhCenBzVGxNZjJGc2k2WU9EYkQyUWNyVTZQeWpaN2JhMndwTA, reset after 0s!
+[Tue Dec 29 00:18:56 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:56 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgxODY3MjAyMTUwNDprb1U5WXl3enZ5ZmkyeXN4QndjYnR3SFJ1YlFFa0Z2c1k5ZXhhMHN2NFU0Sk5MWHBta3FUWE1JWDRnOFFLNHloanJwaTJKUU5vdjZ0UHBwZnRPUk1MSTducGk4MGlSakFOZ2RVbkpKRmMzSjRXSGtjb2FiV0ZOMHdwU1JrWGs0bQ, reset after 0s!
+[Tue Dec 29 00:18:56 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:56 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgxOTM4OTM4MjcwNjpiSE81Yzg1Y0k2NUpvOGFnZDY5Z3ByeDlyYXJybk5IQXJRZlNUQ2VTVmJYZW0yRjhPMnc3TVo5NWIzZUdlZnU5T1FDdlJ5eHNaY3Q0cTBncUdGeTJ3VDVEcG5JdWFyUmNkM201bTlZTE1PYmRINVlNMTkwZkhDNWN5VGVmcENkUA, reset after 0s!
+[Tue Dec 29 00:18:56 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:18:58 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgyNzk5MTg5MjEwOTpPbXphNW44VXR3ZksxMFRJOUsyQ0dwNWtiMXVEUEVoSG5vdk5TRXZJcGUyN3lmTFBKTnNNZ0Y0SVV2ZEc0am5GdUgzSVU5S3pKMkFwcUJGSTI0SldPN1h3NmxOT3Zxb3RYbzIyb1pwMFI1REdFRVJwOVQwYnFIekUyeEV3U3FXbw, reset after 0s!
+[Tue Dec 29 00:18:58 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:00 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgzOTM1NDI2OTc4ODpPaXF0U3FSN1lvcWI2ZG1qckhJQ2JmeXNUTk8zR2VkTWQ3bjVDdHZCN0VmcHR4QVQ1RmdLVENCTmhBaDhSTGVXMjZPVERUZ2NRcFJkaG0wa1MySFZRUnBvWlFmZFVESUtjYzF0amY4NXkxc2IzM1VjRUZlWHFDTzc0NFdUR21ycA, reset after 0s!
+[Tue Dec 29 00:19:00 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgzOTM4NzU1NzkxODpndDZLOXhnRHJBVUNRTU9KYmh5alJ4Qk1zZTZCZlhtSk5uQTRaWEZOQlFoMEdwOUd5djA3djZXdlczd1JTTlNGN3p3NW5DV1NyZDVLMU1GMHFGeDNPOWtuYlpuUHpJeElOYnZpcXA2aEJxRnMzNVZ4eHZSY0hMVHBHMlcxaHFOZA, reset after 0s!
+[Tue Dec 29 00:19:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjg0MDAyNTA5MjEyNjpKUDlpYjMyZzlINnppaFg2M244WHRJczNOcDVpNjZvb29STHZJT1pNdE00dGhWZ2k3YTB4ZXgwZHJPcnNLeDg1bmZ3SklDYk5paXFiYkhTNlVqZmhBendScWVEOFhLc2VWamc2YUpKMEpmZVNCNXMzS1RCUm1iMUQ4U0Z6QlV3VQ, reset after 0s!
+[Tue Dec 29 00:19:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgzODk4NTE3MTAyNjpWalA0b2tWbmRKZnMySVA5a2tpWW1RaUFpcXpzYUI4dkc3empOVVhuc1ZycmM4QkJ6Mkc3QVRQSHV6TkVueloweG83VWd3dldGYmtDbm13akNITW1XUGdLOUYycFpadU5PdFltVElZYW5OOGQ3VjJNUkdXUUo2RTJianM1QlBFcw, reset after 0s!
+[Tue Dec 29 00:19:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjg0MDAxNjk2MTY5OTo4VWxUdFB0R3djOThPZGRHcmVoMkxKb202TjdIYmIwYko2aFNsR0lRYzk5a2FUM1d1b2dSeGt3RzNwQ2pic3VTWUFhWWVDbXNLVnp4RThRUUpnV2cxWGhzZGZRYk02M09lT2hUeTdBZW5iaUttMzhPaE9GbFRTaEhibFZJamJWdw, reset after 0s!
+[Tue Dec 29 00:19:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgzOTQwODUzMzUzNzptSlExbGV3aGlSV21Vb1hUUzY3b0gxRkxiQUx4WEowWVplMHNMaHgzN09EbFFuVkJGNkpqeDJQb2ExOWRDMjJPczFnZnZlenBnM2haamxvQjBDVjRzcExjWDFuS25KZWM1VnhEbVkzazY1b0U1ZXp5WGFZbEtPYjN6VFA5MHF4ZA, reset after 0s!
+[Tue Dec 29 00:19:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0MjgzOTc5NDU0MDc1NzpNd3VHbnFjWFlneXlidHV3MHd4SENWbndmWjl5WUZ2NFpOOFJ5M2Jrd2NpMEF0SWZsVEFydzkzZ3RWOFA5SHhrSkQzTnZJWG9KMElSaUNETlF5VFZ2ZmtGY0lYdTdqWFNmQlBlN3hlTXJJTzh4ZElOWmVlSXhMd1IyZmoxakt0Qw, reset after 0s!
+[Tue Dec 29 00:19:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:01 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjg0MTA0MDM3MTgyNTpEMGk1RlI4SnhHRkg4VjdqTU9OT0tNUko2dmFTSzE4dHVMWGtoek5KZlYwV1ZodHAzaUVMU0FUemtDTHV5NG80bUtkSm1aekRlbXc2TGZqU3JqNmFrdmJSQXFmSjBlT09FVWFhTFRGdzMwaXYwa0JlMFhBZk1ZNmw1WXcyZWUyOA, reset after 0s!
+[Tue Dec 29 00:19:01 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:02 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjg0NzQyMzg0MDQxOTpCbHhaWVk5dTVVY1pLaFNUZUg0OVFaWTNTaXA5dzhjekhwRkFEeHRWYmcyWVF6Y2ZTWkR4dzVUdTN5ZUh0U0EycGlsSk5NNVFCR0RUakdvR3VMMlZFZkdFekRXR2wxd2VrT2NhS3Y1ckwzcklMSE1LeFcySkNlYUZvUzRGN3VNeQ, reset after 0s!
+[Tue Dec 29 00:19:02 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:19:02 2026] WARN: Rate limited on endpoint /api/v10/webhooks/1514922035372101684/aW50ZXJhY3Rpb246MTU4NzE0Mjg0NzY3OTY5NjkyNjozdWJ3dkRpcWp0Z29Pbm50dWFNQ3JtOTA1aVY4Z3FQb01zUmVGVFFLSmRwMHNFRHBzR1U4cGkwaE1TMEVjODRud0FHMTloVExFOXV1NVJ2dmpEamxLd092NjZmQktucnZWWWZNVmV1YzBSU0RlUGtpU0ZSS1E2bE1oeDAxNGt2cQ, reset after 0s!
+[Tue Dec 29 00:19:03 2026] ERROR: Error: 0: The resource is being rate limited.
+[Tue Dec 29 00:45:41 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 00:45:41 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 00:45:50 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 00:45:50 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=87105
+[Tue Dec 29 00:45:50 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 00:45:51 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 01:12:42 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 01:13:02 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587156370476761271/aW50ZXJhY3Rpb246MTU4NzE1NjM3MDQ3Njc2MTI3MTo3b1pDZVVzNnJobkxhQ2h5RGY0ZDI2N01HbXBHRWI1QlZncHpvVExRMHdKbjhvalVXa2dvZ0k5MEtqOUlGcmNMcno3SjI2WmlTYjZKNHExWUdjUUg3aTd5aWgwUE1naXZHam1ydVdxa0dNQ0RiU3pGM1VEV25vUFAzZGh4NUJjWA/callback: Malformed HTTP response
+[Tue Dec 29 01:13:02 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587156373009993889/aW50ZXJhY3Rpb246MTU4NzE1NjM3MzAwOTk5Mzg4OTpoU1FKWURWY01KamRXamdLRzNUNVRQS2ZYWDRaNHB0alJ2MVdPRHZxNjJjZVh4Qm5QNndMaWx1eUJCUlRCVTBYYVI0bTV0WDNQOVkwcnVMd05iWHJ6NU85NGVoMG5wc2ljV1BPWDVBc1B5VFBUUXpzenVVWGJTaUFSc0FDY1ZDRw/callback: Malformed HTTP response
+[Tue Dec 29 01:13:02 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587156334418333777/aW50ZXJhY3Rpb246MTU4NzE1NjMzNDQxODMzMzc3NzptYVlXUUhHbkRQOUR2Y0NhQ0VtQjdBUlRsaHpNbDk4RWJ5MUNqZERMMGRCanVkZXRxVGZkcjU5U1JabWl2NHE1VlhOVHBuQWNwTTk4MUhUaGt0dXgxRWc0d3kyUDhZeTVveENud1MwdERqWk9rbDBINFdrQVkzaERjc1lxQnJ3eg/callback: Malformed HTTP response
+[Tue Dec 29 01:13:07 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587156428815208468/aW50ZXJhY3Rpb246MTU4NzE1NjQyODgxNTIwODQ2ODoxWVFBeWtra0RhSXpqMjNLSVRpUmRGY1NUWmtIMU41cEVDSTRTb2tuNTdzdEdoUHBvRkNNVUJYem1panZNUXRpUDFueXpJZk95QmlwUVdHWnNiUnVrQXNndWRnN2ZzSFB1dkZVV09aUGNBNHNDTkk2ZE5wQVhPcFR6V1VwYWpucA/callback: Malformed HTTP response
+[Tue Dec 29 01:13:08 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587156399182446773/aW50ZXJhY3Rpb246MTU4NzE1NjM5OTE4MjQ0Njc3Mzp2Zkk1SkFHTlV6aEt5QW5YWlNtZ2VZS1phSEh5T2hiYVpGQ1BDdFAxdUJRWDN6TnNqNmpNa0EwQVRkdzNiRmlYUEJ3dGowZk1SZnNad3JhczZEZGxnUEQ2YWp4MzZLQnNwb2tZU1BzN2M3UGhMQ1ZvU2NJWFE0VHM3S2VuUnpjUg/callback: Malformed HTTP response
+[Tue Dec 29 01:13:13 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587156416903254078/aW50ZXJhY3Rpb246MTU4NzE1NjQxNjkwMzI1NDA3ODpHdE42WW9Xamk5ekpTSkhhMEZUY3B3dEFWVEJ3bmJ3dmg0Tk5HQzZDSjlHdXYyTnI5TFFmdEVocTVlTFpTQUk4YlVFMDlmVVl0dXJ5U1BLOERVbnhENmVFMFR0NG9PbDNjelF0TGFDcjhOWThodUllOFlGYmpxcFRsZFBhTTBoOA/callback: Malformed HTTP response
+[Tue Dec 29 01:13:19 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 01:13:21 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587156436188790885/aW50ZXJhY3Rpb246MTU4NzE1NjQzNjE4ODc5MDg4NTpzM1RqZkdGY25RQm95aDN1aGpNVlZPeGxSS2pOSXYyRWplMmNFN2V5SGo3YXpjbGZlY1NENUJFUEVRRUJOTEhsa21IRmZQWXVPRm84TTZLUW1qRkxaMXI2NjR4Zkp5TEZqRWhFejlQOXNmM2Z3cVU2SUlrd0lSWm4yUmNodGdqSw/callback: Malformed HTTP response
+[Tue Dec 29 01:13:22 2026] ERROR: HTTP(S) error on https connection to DELETE discord.com:443/api/v10/channels/1557303770478682122/messages/1587156448566186066: Malformed HTTP response
+[Tue Dec 29 01:13:25 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 01:13:29 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=88416
+[Tue Dec 29 01:13:29 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 01:13:29 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1557303770478682122/messages: Malformed HTTP response
+[Tue Dec 29 01:27:14 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 01:27:29 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587160004899897558/aW50ZXJhY3Rpb246MTU4NzE2MDAwNDg5OTg5NzU1ODpEd29JSFBtRXJaWm5qck15eHJQdGk0ZUoyb2FteHgwT2NYRm9wNmM1MzRpejZIVkxSa2phVzZ1eXAwbW1ZaHdLb2tMMlptcTYzMElkRTFIN3h5eGZjdjdlRDZYaVlZM1hHanVobFl0dHRRWkpXOVlvQzBqZndhVzFibDhSNnczTw/callback: Malformed HTTP response
+[Tue Dec 29 01:27:42 2026] DEBUG: Receiving exception: Received invalid opcode on websocket for session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 01:27:42 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 01:27:48 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587160091583324250/aW50ZXJhY3Rpb246MTU4NzE2MDA5MTU4MzMyNDI1MDpWdFBNM3d1Mm14ZVZ3enM1MjJxcmV3Tk85Qm1IR3hicjdvbDZtQkhnS1RtYThEU1VpSnpjVkhaUEhac0FsNThkUlhvMEo2c2luaUtNQmxBWmI5RjUxcDd2ZEU5ZWQ1UmdkMWtqeTlacGdCTG9HWXQxUGJETHZ0MGxodDQ0UDlhSw/callback: Malformed HTTP response
+[Tue Dec 29 01:27:50 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 01:27:53 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=88600
+[Tue Dec 29 01:28:08 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 01:36:37 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 01:36:38 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 01:36:45 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 01:36:45 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=88986
+[Tue Dec 29 01:36:46 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 01:36:46 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 01:36:47 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 01:36:47 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 01:55:27 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587167002827690136/aW50ZXJhY3Rpb246MTU4NzE2NzAwMjgyNzY5MDEzNjpEV3ZqWnFSMGhPMXJOTVBWOEpOSGM3ZjRFSkI0NDVmNmQ2QTMxRzNablI4ZVlGSDR0VkkxRmJndW9Pemo0dDV0VUdMS2t2SHZ5UThJT0UzY292N05PdnI1Y1I0TjZEUkJBMHowenBFWEZFRjdscTNSRmE2dTcycU95WmkxQUprYQ/callback: Malformed HTTP response
+[Tue Dec 29 01:55:36 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587167077679239300/aW50ZXJhY3Rpb246MTU4NzE2NzA3NzY3OTIzOTMwMDpndGRoSWdFd2hTbXZhb3NnbUFlNXpoU0NBR3ZWbEpUNm9vODRqME1qSDlJQko2T3lkbTVvbXlwT21ZeGoxYTRhYVFOYTFZZGVOSHZWblhLMVFmZWtLMkkyS2RLS05IQWRmVzVMWUF2RGhsM2lmQVp0NVNDcjBGdmQ3QzdnWFdkYw/callback: Malformed HTTP response
+[Tue Dec 29 01:55:43 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587167086763835443/aW50ZXJhY3Rpb246MTU4NzE2NzA4Njc2MzgzNTQ0MzpDY0FOeXE1SXU5R3VMUXBuRUo3NHBhSWg0S2M0OEVZS1pNaEVwNHlsUExMeGFmNFBpNWJ3VkFZbk05bFRwdVFYRHpROE92QkpmOGt3Rk5zY0RmQU9pYllrNlZTYzhFaEIyWWpHeXlwNTVpemhxRk1yUTJab210OUNrVEpaVXlhNg/callback: Malformed HTTP response
+[Tue Dec 29 01:55:48 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1516832192284852316/messages: Malformed HTTP response
+[Tue Dec 29 01:55:50 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587167141113766011/aW50ZXJhY3Rpb246MTU4NzE2NzE0MTExMzc2NjAxMTpxVE5yeVBrQURCUlQ1aml4VEpmcDZGUVVzcTVGWk5lb2VjSXM2Skg0NEMxSTFMbElhVkFiOElWcnphQUp1Uzk0V1lXZG5YM0U3VmFONXdOdDBHbGExNWVYSVh4Y3pPeEp6ZFRjSVRHMFpPVXlNRUF2R1pLQ0poU1QzNVZxOXBHcg/callback: Malformed HTTP response
+[Tue Dec 29 01:56:03 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/channels/1566329952767316121/messages: Malformed HTTP response
+[Tue Dec 29 02:22:20 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 02:22:25 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 02:22:26 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=90161
+[Tue Dec 29 02:22:26 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 03:13:24 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 03:13:30 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 03:13:35 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 03:13:40 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 03:13:43 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=90596
+[Tue Dec 29 03:13:44 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 05:11:32 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 05:11:36 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 05:11:37 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 05:32:10 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 05:32:10 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 05:32:15 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 05:32:16 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=91901
+[Tue Dec 29 05:32:16 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 07:04:28 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 07:04:35 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 07:04:35 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=93176
+[Tue Dec 29 07:04:36 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 07:50:23 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 08:00:26 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 08:00:26 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 08:00:35 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 08:00:35 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=94104
+[Tue Dec 29 08:00:36 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 10:07:23 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 10:07:23 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 10:07:30 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 10:07:30 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=96194
+[Tue Dec 29 10:07:31 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 13:12:10 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 13:12:10 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 13:12:15 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 13:12:15 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=101490
+[Tue Dec 29 13:12:15 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 13:46:10 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 13:46:10 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 13:46:15 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 13:46:16 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=103632
+[Tue Dec 29 13:46:16 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 13:46:16 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 15:55:27 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 16:20:52 2026] ERROR: HTTP(S) error on https connection to GET discord.com:443/api/v10/guilds/555383406830288907/members?after=0&limit=1000: Malformed HTTP response
+[Tue Dec 29 16:20:59 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 16:21:05 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 16:21:09 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=111333
+[Tue Dec 29 16:21:09 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 16:21:13 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587384928721567744/aW50ZXJhY3Rpb246MTU4NzM4NDkyODcyMTU2Nzc0NDpHckpZYlRUeDhWRVpwaHA5c0JaZTN3TlZvUkkza0FLUE41bnRYaTU1bWtTUms0QlVLeHo2V2NLTGU1c29FOENDWXFxNUFQeFV3SERFTGxNV2dHcm1aVzNESDhyRVpFUU90UExBMjdaTVQ2cEg5MHdGek93ekROVVhlcU5IRDB2bg/callback: Malformed HTTP response
+[Tue Dec 29 16:21:19 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587384971503468675/aW50ZXJhY3Rpb246MTU4NzM4NDk3MTUwMzQ2ODY3NTpXU0lkVHl5OG5ubUdMWXdxRnpjRU0yZTRTZGd3MFVCN3FPSFJidHRlN0dRcjBCZTZHc2hKcmdUNk9VNG02MDAxRzgyVFJBV3lkcTUxaHRpTlRVajZUODFhbmcxWUQ4aXhISFl3UW9qdkRPbTJCdjhVUVpCZjdOUlFhWEhhUWhqSQ/callback: Malformed HTTP response
+[Tue Dec 29 16:21:27 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587385000851148840/aW50ZXJhY3Rpb246MTU4NzM4NTAwMDg1MTE0ODg0MDpZdDhWZTV6M1lOem9XOUJFOXVYeTlUQjkxUDNFWE5NZEVkUDR0cm80aUhzejN3WnRGa1pnWDRzSjNHYWluNWJtVjU5Um00WlVmTHI2cENjbjBxUm5EMlQ1ejR4ZUVHS0c5VjV6YW1rZWJNNkdwdzNUVm9saWFZZE5PdjNRTHlkaA/callback: Malformed HTTP response
+[Tue Dec 29 16:21:28 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587384949139308715/aW50ZXJhY3Rpb246MTU4NzM4NDk0OTEzOTMwODcxNTpISk52S0lHMzYyZzVtb2NwSVZNd0tYSkxHWkF1M1hJRlZLQUhPb2lsaERUWmNCbGVZRWdwcm5lZjEyM3EyUVFVUmdhOFlSN25KcXM2N01iUHlPYVczYWZld1FieHQ1a1VHRmczbjNVdnNLbHpMZHZUR0VWZjd3ZVhpNnRXeXBFVQ/callback: Malformed HTTP response
+[Tue Dec 29 16:21:32 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 16:21:34 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 16:21:35 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 20:16:28 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 20:16:28 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 20:16:35 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 20:16:36 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=120859
+[Tue Dec 29 20:16:36 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 20:16:37 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 20:40:04 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 20:40:04 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 20:40:10 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 20:40:10 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=121239
+[Tue Dec 29 20:40:10 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 22:47:32 2026] ERROR: Error: 10062: Unknown interaction
+[Tue Dec 29 23:24:05 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 23:24:05 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Tue Dec 29 23:24:10 2026] INFO: Reconnecting shard 0
+[Tue Dec 29 23:24:11 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=127144
+[Tue Dec 29 23:24:11 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Tue Dec 29 23:24:12 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 01:23:00 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 01:23:00 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 01:23:05 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 01:23:06 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=134251
+[Wed Dec 30 01:23:06 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 02:54:19 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 02:54:19 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 02:54:25 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 02:54:25 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=136147
+[Wed Dec 30 02:54:25 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 02:54:25 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 05:52:10 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 05:52:10 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 05:52:15 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 05:52:15 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=138756
+[Wed Dec 30 05:52:16 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 06:53:39 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 06:53:39 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 06:53:45 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 06:53:45 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=139500
+[Wed Dec 30 06:53:46 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 06:53:46 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 08:40:16 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 08:40:16 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 08:40:25 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 08:40:25 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=141487
+[Wed Dec 30 08:40:25 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 10:31:30 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 10:31:30 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 10:31:35 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 10:31:35 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=144766
+[Wed Dec 30 10:31:35 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 10:31:35 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 10:31:36 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 10:36:41 2026] ERROR: HTTP(S) error on https connection to GET query1.finance.yahoo.com:443/v8/finance/chart/0050.TW?interval=1d&range=1d: Malformed HTTP response
+[Wed Dec 30 11:06:26 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 11:06:26 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 11:06:35 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 11:06:35 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=146341
+[Wed Dec 30 11:06:36 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 12:30:18 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 12:51:01 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 12:51:01 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 12:51:10 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 12:51:10 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=148650
+[Wed Dec 30 12:51:11 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 13:42:19 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 13:42:19 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 13:42:25 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 13:42:26 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=149791
+[Wed Dec 30 13:42:26 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 13:42:26 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 14:23:59 2026] ERROR: Error: 50003: Cannot execute action on a DM channel
+[Wed Dec 30 14:32:05 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 14:32:05 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 14:32:10 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 14:32:11 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=152592
+[Wed Dec 30 14:32:11 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 14:32:12 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 14:32:12 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 14:49:48 2026] ERROR: Error: 50003: Cannot execute action on a DM channel
+[Wed Dec 30 15:10:53 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 15:10:53 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 15:11:00 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 15:11:00 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=155044
+[Wed Dec 30 15:11:01 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 15:11:01 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 17:00:03 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 17:00:03 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 17:00:10 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 17:00:10 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=158686
+[Wed Dec 30 17:00:10 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 17:27:03 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 17:27:03 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 17:27:10 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 17:27:10 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=159963
+[Wed Dec 30 17:27:11 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 17:27:11 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 17:27:11 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 17:27:11 2026] ERROR: Error: 10062: Unknown interaction
+[Wed Dec 30 20:42:45 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Wed Dec 30 20:42:45 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Wed Dec 30 20:42:50 2026] INFO: Reconnecting shard 0
+[Wed Dec 30 20:42:50 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=165104
+[Wed Dec 30 20:42:51 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 00:22:22 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 00:22:22 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec 31 00:22:30 2026] INFO: Reconnecting shard 0
+[Thu Dec 31 00:22:30 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=172288
+[Thu Dec 31 00:22:30 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 00:33:00 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:08 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:09 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:09 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587871102380540084/aW50ZXJhY3Rpb246MTU4Nzg3MTEwMjM4MDU0MDA4NDpnQkFNaTdBVjZqYzJ0Y25YVkJHYXVlTUF6bWtEUWdmS3h2aFA0bDZhZFNXblZFT01qZWFCN1B0eGdSTTRBellxcEJwUHd4S3pCb1FidHBOdjdXaElZanJGV1o5SlR2VzM5SHdaRkgyekloMW1QOE80ZU9oSEM4RndveUFXNmk4Rg/callback: Malformed HTTP response
+[Thu Dec 31 00:33:14 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:31 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587871200405889125/aW50ZXJhY3Rpb246MTU4Nzg3MTIwMDQwNTg4OTEyNTozSkdCNXhROGZsN2lzT1JwNjNVMzRKaTFucU1GU0lJVXM4REVBV2d3dkRla2xKODNNcUdEeHpDUzVWTkVwcXdTT2dPb2c0S09RbWVKaWNaOXhqTnJrZUJOMWJJQnpsWk5aSDVkRVM4eHc1UE5FdGc1ckNmNFU2MGFWdld0OGVuQw/callback: Malformed HTTP response
+[Thu Dec 31 00:33:33 2026] ERROR: HTTP(S) error on https connection to POST discord.com:443/api/v10/interactions/1587871227106824273/aW50ZXJhY3Rpb246MTU4Nzg3MTIyNzEwNjgyNDI3MzpaYzk0ekJZQVJHcjBaSzFLZk1aYzFlV1ZWQTFRQTBMYTlnNUV5ZFpHdEFQUnRpQ0puZTZkMjllb1pZMHppWmNCUHJnOFN0ZWptRGdnV3ZXTjlVd28zSWY0U1VETU91aFRHc0hEcG1WMVJ6eG5CUHJmakF3OGw5aE83QU81VkNuRg/callback: Malformed HTTP response
+[Thu Dec 31 00:33:36 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:49 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:49 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:50 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 00:33:51 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 01:37:14 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 04:02:02 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 04:02:02 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec 31 04:02:10 2026] INFO: Reconnecting shard 0
+[Thu Dec 31 04:02:10 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=178526
+[Thu Dec 31 04:02:10 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 04:02:11 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 07:40:12 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 07:40:12 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec 31 07:40:20 2026] INFO: Reconnecting shard 0
+[Thu Dec 31 07:40:21 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=180738
+[Thu Dec 31 07:40:21 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 10:49:38 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec 31 10:49:45 2026] INFO: Reconnecting shard 0
+[Thu Dec 31 10:49:45 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=186887
+[Thu Dec 31 10:49:45 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 10:49:46 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 10:49:46 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 10:49:46 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 10:49:47 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 14:03:33 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 14:03:33 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec 31 14:03:40 2026] INFO: Reconnecting shard 0
+[Thu Dec 31 14:03:40 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=191535
+[Thu Dec 31 14:03:40 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 15:48:25 2026] DEBUG: Receiving exception: Reconnection requested, closing session cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 15:48:25 2026] DEBUG: Lost connection to websocket on shard 0, reconnecting...
+[Thu Dec 31 15:48:30 2026] INFO: Reconnecting shard 0
+[Thu Dec 31 15:48:31 2026] DEBUG: Resuming session cb98ca5a1b38e835f4d3a04eee8e3616 with seq=195398
+[Thu Dec 31 15:48:31 2026] DEBUG: Successfully resumed session id cb98ca5a1b38e835f4d3a04eee8e3616
+[Thu Dec 31 15:48:31 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 15:48:31 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 15:48:31 2026] ERROR: Error: 10062: Unknown interaction
+[Thu Dec 31 15:54:58 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next request in 4s
+[Thu Dec 31 15:54:59 2026] DEBUG: Waiting for endpoint /api/v10/channels/1521890393002872952/messages rate limit, next req

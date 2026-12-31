@@ -2,20 +2,20 @@
   "stock_0050": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1798371941,
-    "prev_close": 87,
-    "price": 89,
-    "real_prev": 87.05,
-    "real_price": 89.25
+    "last_update": 1798724741,
+    "prev_close": 92,
+    "price": 91,
+    "real_prev": 91.5,
+    "real_price": 90.9
   },
   "stock_btc": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1798371941,
-    "prev_close": 49297,
-    "price": 49815,
-    "real_prev": 49297.465,
-    "real_price": 49814.86
+    "last_update": 1798724741,
+    "prev_close": 49941,
+    "price": 50800,
+    "real_prev": 49941.16,
+    "real_price": 50800.23
   },
   "stock_catbro": {
     "day_number": 20764,
@@ -38,29 +38,29 @@
   "stock_mstr": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1798371941,
-    "prev_close": 61,
-    "price": 66,
-    "real_prev": 61.41,
-    "real_price": 65.9
+    "last_update": 1798724741,
+    "prev_close": 63,
+    "price": 62,
+    "real_prev": 62.61,
+    "real_price": 62.42
   },
   "stock_ntdo": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1798371941,
-    "prev_close": 9330,
-    "price": 9452,
-    "real_prev": 9330.0,
-    "real_price": 9452.0
+    "last_update": 1798724741,
+    "prev_close": 9548,
+    "price": 9707,
+    "real_prev": 9548.0,
+    "real_price": 9707.0
   },
   "stock_nvda": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1798371941,
-    "prev_close": 141,
-    "price": 142,
-    "real_prev": 140.81,
-    "real_price": 141.83
+    "last_update": 1798724741,
+    "prev_close": 140,
+    "price": 137,
+    "real_prev": 140.11,
+    "real_price": 136.67
   },
   "stock_purse": {
     "day_number": 20734,
@@ -74,19 +74,19 @@
   "stock_tsmc": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1798371941,
-    "prev_close": 2065,
-    "price": 2120,
-    "real_prev": 2065.0,
-    "real_price": 2120.0
+    "last_update": 1798724741,
+    "prev_close": 2175,
+    "price": 2150,
+    "real_prev": 2175.0,
+    "real_price": 2150.0
   },
   "stock_yageo": {
     "day_number": 0,
     "day_open_price": 0,
-    "last_update": 1798371941,
-    "prev_close": 319,
-    "price": 323,
-    "real_prev": 319.0,
-    "real_price": 323.0
+    "last_update": 1798724741,
+    "prev_close": 339,
+    "price": 334,
+    "real_prev": 338.5,
+    "real_price": 334.0
   }
 }
